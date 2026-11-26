@@ -399,7 +399,8 @@ Both suites must be green; extension build also runs bundled-syntax and no-CDP i
 ├── skills/                             # agent skills (copy into ~/.openclaude/skills/)
 │   ├── using-fastmcp-browser/SKILL.md
 │   ├── automating-google-sheets/SKILL.md
-│   └── automating-google-docs/SKILL.md
+│   ├── automating-google-docs/SKILL.md
+│   └── downloading-paper-pdfs/         # SKILL.md + scripts/match_downloads.py
 ├── docs/
 │   ├── banner.png                      # README hero
 │   ├── teaser.gif                      # README teaser (10s loop, embeds inline)
