@@ -1,0 +1,16 @@
+{
+  "name": "@openclaude-plugins/mcp-cli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Call this marketplace's stdio MCP servers from any client that does not support MCP.",
+  "type": "module",
+  "bin": {
+    "mcp-cli": "mcp-cli.mjs"
+  },
+  "scripts": {
+    "servers": "node mcp-cli.mjs servers"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

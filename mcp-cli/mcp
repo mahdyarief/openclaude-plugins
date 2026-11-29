@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Thin bash launcher for mcp-cli.mjs so non-MCP clients can do: ./mcp call <server> <tool> '{...}'
+set -euo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec node "$DIR/mcp-cli.mjs" "$@"

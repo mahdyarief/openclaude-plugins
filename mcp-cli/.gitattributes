@@ -1,0 +1,6 @@
+# The bash launcher must keep LF endings or its shebang breaks on checkout.
+mcp text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+mcp.cmd text eol=crlf

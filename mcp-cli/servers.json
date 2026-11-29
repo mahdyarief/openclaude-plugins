@@ -1,0 +1,81 @@
+{
+  "servers": {
+    "context7": {
+      "description": "Library documentation lookup (ctx7_* tools)",
+      "command": "node",
+      "args": ["${ROOT}/context7/server.js"]
+    },
+    "web-access": {
+      "description": "Web search, URL fetching, GitHub search",
+      "command": "node",
+      "args": ["${ROOT}/web-access/server.js"],
+      "env": {
+        "TAVILY_API_KEYS": "${env:TAVILY_API_KEYS}",
+        "EXA_API_KEYS": "${env:EXA_API_KEYS}",
+        "WEB_SEARCH_PROVIDER": "${env:WEB_SEARCH_PROVIDER}"
+      }
+    },
+    "vision-ocr": {
+      "description": "Extract text from images/PDFs (RapidOCR)",
+      "command": "node",
+      "args": ["${ROOT}/vision-ocr/server.js"],
+      "timeout": 300000
+    },
+    "markdown-preview": {
+      "description": "Markdown to PDF/HTML/PNG",
+      "command": "node",
+      "args": ["${ROOT}/markdown-preview/server.js"],
+      "env": {
+        "MD2PDF_PATH": "md2pdf",
+        "MD2PDF_NO_SANDBOX": "1",
+        "PANDOC_PATH": "pandoc"
+      },
+      "timeout": 300000
+    },
+    "scispace": {
+      "description": "SciSpace literature search via headless browser",
+      "command": "node",
+      "args": ["${ROOT}/scispace/server.js"],
+      "timeout": 300000
+    },
+    "fastmcp-browser": {
+      "description": "Drive a real logged-in browser through its extension",
+      "command": "node",
+      "args": ["${ROOT}/fastmcp-browser/launch.mjs"],
+      "timeout": 300000
+    },
+    "office-mcp": {
+      "description": "Word/Excel/PowerPoint document tools (47 tools)",
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "--no-project",
+        "--python",
+        "3.12",
+        "--with",
+        "mcp[cli]>=1.27,<2",
+        "--with",
+        "python-docx",
+        "--with",
+        "openpyxl",
+        "--with",
+        "python-pptx",
+        "--with",
+        "xlsxwriter",
+        "--with",
+        "mammoth",
+        "--with",
+        "defusedxml",
+        "--with",
+        "pydantic",
+        "${ROOT}/office-mcp/server.py"
+      ],
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "timeout": 300000
+    }
+  }
+}
