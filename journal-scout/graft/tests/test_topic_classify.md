@@ -1,0 +1,15 @@
+# tests/test_topic_classify.py
+
+- _topic · function · L7-L22 — def _topic(topic_id, name, score=0.9, cited_by_count=100)
+- _client · function · L25-L26 — def _client(handler)
+- test_classify_topics_returns_ranked_candidates · function · L29-L67 — async def test_classify_topics_returns_ranked_candidates()
+- handler · function · L32-L44 — def handler(request)
+- test_classify_topics_falls_back_to_topics_on_matching_works · function · L70-L114 — async def test_classify_topics_falls_back_to_topics_on_matching_works()
+- handler · function · L73-L92 — def handler(request)
+- test_classify_topics_subfield_fallback_inherits_primary_topic_score · function · L117-L145 — async def test_classify_topics_subfield_fallback_inherits_primary_topic_score()
+- handler · function · L118-L133 — def handler(request)
+- test_classify_topics_supports_coarser_taxonomy_levels · function · L148-L184 — async def test_classify_topics_supports_coarser_taxonomy_levels()
+- handler · function · L151-L169 — def handler(request)
+- test_classify_topics_honours_limit · function · L187-L201 — async def test_classify_topics_honours_limit()
+- handler · function · L190-L193 — def handler(request)
+- test_classify_topics_rejects_unknown_level · function · L204-L211 — async def test_classify_topics_rejects_unknown_level()

@@ -1,0 +1,18 @@
+# tests/test_csl.py
+
+- test_paper_to_csl_maps_core_fields · function · L5-L26 — def test_paper_to_csl_maps_core_fields()
+- test_paper_to_csl_falls_back_to_title_when_doi_missing · function · L29-L32 — def test_paper_to_csl_falls_back_to_title_when_doi_missing()
+- test_paper_to_csl_omits_issued_when_year_missing · function · L35-L37 — def test_paper_to_csl_omits_issued_when_year_missing()
+- test_paper_to_csl_handles_single_token_author · function · L40-L42 — def test_paper_to_csl_handles_single_token_author()
+- test_paper_to_csl_coerces_iso_and_drops_unparseable_years · function · L45-L49 — def test_paper_to_csl_coerces_iso_and_drops_unparseable_years()
+- test_builtin_styles_are_declared · function · L63-L64 — def test_builtin_styles_are_declared()
+- test_render_apa_uses_family_and_initials · function · L67-L72 — def test_render_apa_uses_family_and_initials()
+- test_render_vancouver_uses_family_and_initials_without_period · function · L75-L78 — def test_render_vancouver_uses_family_and_initials_without_period()
+- test_render_chicago_quotes_the_title · function · L81-L84 — def test_render_chicago_quotes_the_title()
+- test_render_empty_input_returns_empty_string · function · L87-L88 — def test_render_empty_input_returns_empty_string()
+- test_render_accepts_a_custom_style_dict · function · L91-L104 — def test_render_accepts_a_custom_style_dict()
+- test_render_rejects_a_style_missing_required_keys · function · L107-L113 — def test_render_rejects_a_style_missing_required_keys()
+- test_render_rejects_unknown_part_order_entries · function · L116-L133 — def test_render_rejects_unknown_part_order_entries()
+- test_csl_formats_are_registered · function · L136-L137 — def test_csl_formats_are_registered()
+- test_csl_format_is_dispatchable_through_format_papers · function · L140-L142 — def test_csl_format_is_dispatchable_through_format_papers()
+- test_legacy_formats_are_untouched · function · L145-L146 — def test_legacy_formats_are_untouched()

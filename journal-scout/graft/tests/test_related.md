@@ -1,0 +1,18 @@
+# tests/test_related.py
+
+- _work · function · L23-L24 — def _work(work_id)
+- RelatedProvider · class · L27-L39 — class RelatedProvider(ProviderBase)
+- __init__ · method · L31-L35 — def __init__(self, name, doi)
+- related · method · L37-L39 — async def related(self, identifier, limit)
+- NonRelatedProvider · class · L42-L46 — class NonRelatedProvider(ProviderBase)
+- related · method · L45-L46 — async def related(self, identifier, limit)
+- test_get_related_queries_only_capable_providers · function · L49-L60 — async def test_get_related_queries_only_capable_providers()
+- test_provider_without_related_flag_is_never_called · function · L63-L66 — async def test_provider_without_related_flag_is_never_called()
+- test_openalex_related_hydrates_batched_filter · function · L69-L90 — async def test_openalex_related_hydrates_batched_filter()
+- handler · function · L72-L76 — def handler(request)
+- test_openalex_related_respects_limit · function · L93-L110 — async def test_openalex_related_respects_limit()
+- handler · function · L96-L101 — def handler(request)
+- test_openalex_related_missing_field_returns_empty · function · L113-L127 — async def test_openalex_related_missing_field_returns_empty()
+- handler · function · L116-L118 — def handler(request)
+- test_openalex_related_empty_list_returns_empty · function · L130-L146 — async def test_openalex_related_empty_list_returns_empty()
+- handler · function · L133-L137 — def handler(request)

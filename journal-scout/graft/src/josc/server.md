@@ -1,0 +1,23 @@
+# src/josc/server.py
+
+- _id_metric_schema · function · L152-L157 — def _id_metric_schema(id_name: str) -> Dict[str, Any]
+- _lookup_schema · function · L160-L165 — def _lookup_schema() -> Dict[str, Any]
+- _search_tool · function · L168-L169 — def _search_tool(name: str, description: str, schema: Dict[str, Any]) -> types.Tool
+- _finalize_payload · function · L187-L211 — def _finalize_payload(arguments: Dict[str, Any], payload: Dict[str, Any]) -> Dict[str, Any]
+- _trim_search_payload · function · L214-L247 — def _trim_search_payload(payload: Dict[str, Any], results: List[Dict[str, Any]]) -> Dict[str, Any]
+- _tool_list · function · L250-L686 — def _tool_list() -> List[types.Tool]
+- _watch_store · function · L689-L693 — def _watch_store() -> WatchStore
+- build_json · function · L696-L976 — async def build_json(name: str, arguments: Dict[str, Any], providers, scopus_provider) -> Dict[str, Any]
+- runner · function · L700-L706 — async def runner(watch)
+- _build_server · function · L979-L1066 — async def _build_server()
+- _list_tools · function · L1005-L1006 — async def _list_tools() -> List[types.Tool]
+- _client_roots · function · L1008-L1018 — async def _client_roots() -> List[str]
+- _request_headers · function · L1020-L1025 — def _request_headers() -> Dict[str, str]
+- _call_tool · function · L1028-L1056 — async def _call_tool(tool_name: str, arguments: Dict[str, Any]) -> List[types.TextContent]
+- _list_prompts · function · L1059-L1060 — async def _list_prompts() -> List[types.Prompt]
+- _get_prompt · function · L1063-L1064 — async def _get_prompt(name: str, arguments: Optional[Dict[str, Any]]) -> types.GetPromptResult
+- _run_stdio · function · L1069-L1077 — async def _run_stdio() -> None
+- _run_http · function · L1080-L1147 — async def _run_http(host: str, port: int, token: Optional[str]) -> None
+- _send_json · function · L1094-L1105 — async def _send_json(send, status: int, payload: bytes) -> None
+- app · function · L1107-L1139 — async def app(scope, receive, send) -> None
+- start · function · L1150-L1158 — def start() -> None

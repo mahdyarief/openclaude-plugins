@@ -19,11 +19,11 @@ server performed, but through the file system instead of a running process.
 
 ## Install
 
-Register this folder as a local marketplace, then enable the plugin:
+This plugin ships in the `mahdyarief` marketplace. Add the marketplace, then install:
 
 ```
-/plugin marketplace add D:\Work\Nusantech\dashboard-rs\basecoat-ui-mcp
-/plugin install basecoat-ui@basecoat-ui
+/plugin marketplace add mahdyarief/openclaude-plugins
+/plugin install basecoat-ui@mahdyarief
 ```
 
 Or add it to `~/.openclaude/settings.json`:
@@ -31,11 +31,11 @@ Or add it to `~/.openclaude/settings.json`:
 ```json
 {
   "extraKnownMarketplaces": {
-    "basecoat-ui": {
-      "source": { "source": "git", "url": "file:///D:/Work/Nusantech/dashboard-rs/basecoat-ui-mcp" }
+    "mahdyarief": {
+      "source": { "source": "github", "repo": "mahdyarief/openclaude-plugins" }
     }
   },
-  "enabledPlugins": { "basecoat-ui@basecoat-ui": true }
+  "enabledPlugins": { "basecoat-ui@mahdyarief": true }
 }
 ```
 

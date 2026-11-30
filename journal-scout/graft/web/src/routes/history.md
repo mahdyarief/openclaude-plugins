@@ -1,0 +1,22 @@
+# web/src/routes/history.tsx
+
+- saveJson · function · L31-L45 — function saveJson(value: unknown, filename: string)
+- formatTimestamp · function · L47-L49 — function formatTimestamp(timestamp: number): string
+- formatAge · function · L51-L56 — function formatAge(seconds: number): string
+- filterEntries · function · L59-L63 — function filterEntries(row: SearchHistoryRow): [string, string][]
+- HistoryPage · function · L65-L668 — function HistoryPage()
+- toggleRow · function · L108-L115 — function toggleRow(id: string)
+- fetchArchive · function · L117-L123 — async function fetchArchive(row: SearchHistoryRow): Promise<SearchArchive>
+- exportArchive · function · L125-L137 — async function exportArchive(row: SearchHistoryRow)
+- mergeSelected · function · L139-L175 — async function mergeSelected()
+- importArchive · function · L177-L195 — async function importArchive(file: File)
+- importFile · function · L197-L212 — async function importFile(file: File)
+- splitRow · function · L214-L234 — async function splitRow(row: SearchHistoryRow)
+- duplicateRow · function · L236-L249 — async function duplicateRow(row: SearchHistoryRow)
+- deleteRow · function · L251-L274 — async function deleteRow(row: SearchHistoryRow)
+- replayRow · function · L276-L290 — async function replayRow(row: SearchHistoryRow)
+- exportWorkspace · function · L292-L309 — async function exportWorkspace()
+- importWorkspace · function · L311-L329 — async function importWorkspace(file: File)
+- reload · function · L331-L346 — function reload(row: SearchHistoryRow)
+- text · function · L333-L334 — text = (value: unknown): string | undefined
+- loadCached · function · L350-L352 — function loadCached(row: SearchHistoryRow)

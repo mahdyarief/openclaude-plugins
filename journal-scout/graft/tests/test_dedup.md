@@ -1,0 +1,17 @@
+# tests/test_dedup.py
+
+- test_paper_to_dict_exposes_isbn · function · L7-L9 — def test_paper_to_dict_exposes_isbn()
+- test_crossref_reads_isbn_from_book_items · function · L12-L22 — def test_crossref_reads_isbn_from_book_items()
+- test_same_work_rejects_conflicting_dois · function · L25-L28 — def test_same_work_rejects_conflicting_dois()
+- test_same_work_rejects_conflicting_isbns · function · L31-L34 — def test_same_work_rejects_conflicting_isbns()
+- test_same_work_rejects_year_gap_greater_than_one · function · L37-L40 — def test_same_work_rejects_year_gap_greater_than_one()
+- test_same_work_accepts_year_gap_of_one · function · L43-L46 — def test_same_work_accepts_year_gap_of_one()
+- test_same_work_matches_when_both_have_no_creators · function · L49-L52 — def test_same_work_matches_when_both_have_no_creators()
+- test_same_work_rejects_when_only_one_side_has_creators · function · L55-L58 — def test_same_work_rejects_when_only_one_side_has_creators()
+- test_same_work_matches_on_last_name_and_first_initial · function · L61-L64 — def test_same_work_matches_on_last_name_and_first_initial()
+- test_same_work_rejects_disjoint_creator_lists · function · L67-L70 — def test_same_work_rejects_disjoint_creator_lists()
+- test_merge_papers_keeps_distinct_works_with_identical_titles · function · L73-L79 — def test_merge_papers_keeps_distinct_works_with_identical_titles()
+- test_merge_papers_still_folds_matching_doi · function · L82-L89 — def test_merge_papers_still_folds_matching_doi()
+- test_merge_papers_uses_year_tolerance_within_bucket · function · L92-L99 — def test_merge_papers_uses_year_tolerance_within_bucket()
+- test_merge_papers_joins_doi_less_record_to_its_doi_twin · function · L102-L115 — def test_merge_papers_joins_doi_less_record_to_its_doi_twin()
+- test_merge_two_keeps_isbn_from_either_side · function · L118-L125 — def test_merge_two_keeps_isbn_from_either_side()

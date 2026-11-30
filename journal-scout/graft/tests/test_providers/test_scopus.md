@@ -1,0 +1,39 @@
+# tests/test_providers/test_scopus.py
+
+- test_search_maps_entries_to_paper · function · L14-L35 — async def test_search_maps_entries_to_paper(monkeypatch)
+- handler · function · L17-L19 — def handler(request)
+- test_search_parses_open_access_and_author_count · function · L38-L66 — async def test_search_parses_open_access_and_author_count(): # Scopus search entries already carry ``openaccess`` and ``author-count``; # they were ignored, so the UI could not show OA status for Scopus hits.
+- handler · function · L57-L58 — def handler(request)
+- test_tech_only_adds_subjarea · function · L69-L82 — async def test_tech_only_adds_subjarea()
+- handler · function · L72-L74 — def handler(request)
+- test_scopus_provider_has_detail_helpers · function · L85-L88 — def test_scopus_provider_has_detail_helpers()
+- test_search_sends_start_for_pagination · function · L91-L104 — async def test_search_sends_start_for_pagination()
+- handler · function · L94-L96 — def handler(request)
+- test_abstract_endpoint_collects_all_authors · function · L107-L133 — async def test_abstract_endpoint_collects_all_authors(): # The abstracts-retrieval endpoint exposes a full author array; every # co-author must survive, not just the first (dc:creator).
+- handler · function · L110-L125 — def handler(request)
+- test_abstract_endpoint_flattens_dict_dc_creator · function · L136-L173 — async def test_abstract_endpoint_flattens_dict_dc_creator(): # Real Elsevier abstract retrieval nests the author list inside a *dict* # dc:creator with ce:-prefixed keys; those names must be flattened, not # leaked as a raw dict.
+- handler · function · L140-L165 — def handler(request)
+- test_get_degrades_to_default_view_when_full_is_unauthorized · function · L176-L213 — async def test_get_degrades_to_default_view_when_full_is_unauthorized(): # ``view=FULL`` carries the abstract but a key without that entitlement # answers 401; get() must fall back to the default view, not error out.
+- handler · function · L181-L199 — def handler(request)
+- test_get_routes_doi_to_doi_endpoint · function · L216-L238 — async def test_get_routes_doi_to_doi_endpoint()
+- handler · function · L219-L228 — def handler(request)
+- test_get_routes_scopus_id_to_scopus_id_endpoint · function · L241-L254 — async def test_get_routes_scopus_id_to_scopus_id_endpoint()
+- handler · function · L244-L246 — def handler(request)
+- test_get_returns_none_for_unsupported_identifier · function · L257-L270 — async def test_get_returns_none_for_unsupported_identifier()
+- handler · function · L260-L262 — def handler(request)
+- test_citations_resolves_doi_to_scopus_id_before_ref_query · function · L273-L298 — async def test_citations_resolves_doi_to_scopus_id_before_ref_query()
+- handler · function · L276-L287 — def handler(request)
+- test_citations_returns_empty_when_doi_cannot_be_resolved · function · L301-L315 — async def test_citations_returns_empty_when_doi_cannot_be_resolved()
+- handler · function · L304-L306 — def handler(request)
+- test_citations_uses_scopus_id_for_ref_query · function · L318-L331 — async def test_citations_uses_scopus_id_for_ref_query()
+- handler · function · L321-L323 — def handler(request)
+- test_search_author_uses_auth_clause · function · L334-L348 — async def test_search_author_uses_auth_clause()
+- handler · function · L337-L339 — def handler(request)
+- test_search_author_keeps_full_name_inside_auth_clause · function · L351-L364 — async def test_search_author_keeps_full_name_inside_auth_clause()
+- handler · function · L354-L356 — def handler(request)
+- test_references_reports_missing_ref_entitlement_clearly · function · L367-L401 — async def test_references_reports_missing_ref_entitlement_clearly(): # A key without the ``view=REF`` entitlement answers 401 with a raw # service-error body. The graph UI shows that string verbatim, so it has to # become an actionable sentence instead of an HTTP dump.
+- handler · function · L371-L383 — def handler(request)
+- test_references_stops_retrying_after_entitlement_failure · function · L404-L429 — async def test_references_stops_retrying_after_entitlement_failure(): # A citation graph calls references() once per citing paper and once per # seed reference. Once the key is known to lack view=REF, every further # call must fail locally instead of burning the quota on a guaranteed 401.
+- handler · function · L410-L415 — def handler(request)
+- test_search_paginates_in_chunks_of_25 · function · L432-L454 — async def test_search_paginates_in_chunks_of_25(): # The API key's service level rejects count > 25, so a larger limit has # to be split into successive ``start`` windows.
+- handler · function · L437-L445 — def handler(request)

@@ -1,0 +1,33 @@
+# tests/test_providers/test_crossref.py
+
+- test_search_maps_items_to_paper · function · L11-L33 — async def test_search_maps_items_to_paper(monkeypatch)
+- handler · function · L14-L15 — def handler(request)
+- test_search_sends_offset_for_pagination · function · L36-L49 — async def test_search_sends_offset_for_pagination()
+- handler · function · L39-L41 — def handler(request)
+- test_search_author_sends_query_author · function · L52-L65 — async def test_search_author_sends_query_author()
+- handler · function · L55-L57 — def handler(request)
+- test_search_by_doi_drops_text_query · function · L68-L90 — async def test_search_by_doi_drops_text_query(): # Crossref ANDs ``query`` into the relevance ranking, so a doi filter plus # a text query returns zero rows for a DOI that does exist. The DOI alone # must be sent, with no ``query`` parameter at all.
+- handler · function · L74-L81 — def handler(request)
+- test_search_author_by_doi_drops_author_query · function · L93-L110 — async def test_search_author_by_doi_drops_author_query()
+- handler · function · L96-L101 — def handler(request)
+- _record_payload · function · L113-L123 — def _record_payload(doi="10.1234/abc", title="A Recovered Record", year=2021)
+- test_search_by_doi_falls_back_to_record_endpoint · function · L126-L147 — async def test_search_by_doi_falls_back_to_record_endpoint(): # The search index can lag behind /works/<doi>; an empty filter result is # not proof the DOI is absent.
+- handler · function · L131-L135 — def handler(request)
+- test_search_author_by_doi_falls_back_to_record_endpoint · function · L150-L163 — async def test_search_author_by_doi_falls_back_to_record_endpoint()
+- handler · function · L151-L154 — def handler(request)
+- test_search_by_doi_does_not_fall_back_when_paginating · function · L166-L182 — async def test_search_by_doi_does_not_fall_back_when_paginating(): # A fallback on a later page would re-return the same single record and # corrupt pagination semantics.
+- handler · function · L171-L173 — def handler(request)
+- test_search_by_doi_fallback_honors_year_bounds · function · L185-L197 — async def test_search_by_doi_fallback_honors_year_bounds()
+- handler · function · L186-L189 — def handler(request)
+- test_search_sends_native_year_filter · function · L200-L213 — async def test_search_sends_native_year_filter()
+- handler · function · L203-L205 — def handler(request)
+- test_search_omits_filter_when_no_year_bounds · function · L216-L230 — async def test_search_omits_filter_when_no_year_bounds()
+- handler · function · L219-L222 — def handler(request)
+- test_search_author_also_honors_year_filter · function · L233-L246 — async def test_search_author_also_honors_year_filter()
+- handler · function · L236-L238 — def handler(request)
+- test_search_parses_retraction_and_subject_fields_already_in_payload · function · L249-L286 — async def test_search_parses_retraction_and_subject_fields_already_in_payload(): # Crossref ships ``update-to`` (retraction notices), ``subject``, ``license`` # and ``funder``; none of them used to reach the Paper model.
+- handler · function · L274-L275 — def handler(request)
+- test_search_keeps_subtitle_publisher_and_approved_date · function · L289-L323 — async def test_search_keeps_subtitle_publisher_and_approved_date(): # BSI standards carry only "Data quality" in ``title``; the part name lives # in ``subtitle`` and the only date is ``approved``/``created``. Without # these fields four different standards render as identical bare rows.
+- handler · function · L310-L311 — def handler(request)
+- test_search_drops_container_records_without_title · function · L326-L353 — async def test_search_drops_container_records_without_title(): # Crossref returns journal-issue records with ``title: []`` for broad # queries; they are not articles and must not reach the result list.
+- handler · function · L329-L345 — def handler(request)

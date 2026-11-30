@@ -1,0 +1,18 @@
+# tests/test_query_ast.py
+
+- _cond · function · L19-L20 — def _cond(field, value, operator="AND")
+- test_parse_conditions_accepts_dicts_and_drops_blanks · function · L23-L35 — def test_parse_conditions_accepts_dicts_and_drops_blanks()
+- test_parse_conditions_rejects_unknown_field · function · L38-L40 — def test_parse_conditions_rejects_unknown_field()
+- test_compile_scopus_scopes_title · function · L43-L50 — def test_compile_scopus_scopes_title()
+- test_compile_pubmed_scopes_author · function · L53-L57 — def test_compile_pubmed_scopes_author()
+- test_compile_arxiv_scopes_title · function · L60-L63 — def test_compile_arxiv_scopes_title()
+- test_compile_joins_conditions_with_operators · function · L66-L76 — def test_compile_joins_conditions_with_operators()
+- test_compile_scopus_turns_not_into_and_not · function · L79-L85 — def test_compile_scopus_turns_not_into_and_not()
+- test_compile_degrades_unsupported_field_to_free_text · function · L88-L95 — def test_compile_degrades_unsupported_field_to_free_text()
+- test_compile_mixed_support_reports_both · function · L98-L105 — def test_compile_mixed_support_reports_both()
+- test_field_capabilities_cover_every_searchable_provider · function · L108-L119 — def test_field_capabilities_cover_every_searchable_provider()
+- RecordingProvider · class · L122-L132 — class RecordingProvider(ProviderBase)
+- __init__ · method · L125-L128 — def __init__(self, name)
+- search · method · L130-L132 — async def search(self, query, limit, **kwargs)
+- test_search_all_compiles_conditions_per_provider · function · L136-L155 — async def test_search_all_compiles_conditions_per_provider()
+- test_search_all_without_conditions_leaves_scoping_empty · function · L159-L165 — async def test_search_all_without_conditions_leaves_scoping_empty()
