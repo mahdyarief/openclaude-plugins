@@ -50,9 +50,9 @@ Do not invent a new criteria file unless the user asks for one.
 3. **Candidates**: turn a theme into at most three candidate research questions, each with problem, proposed artifact and context. Confirm them with the user.
 4. **Gather evidence** for every sub-criterion: search literature, regulations and public data; read primary sources where it matters. Ask the user the `ask_user` items in one batch.
 5. **Write the assessment** to `research-starter/<slug>/assessment.json` in the user's project (schema below).
-6. **Run** `python <this skill's directory>/scripts/score.py research-starter/<slug>/assessment.json` from the user's project. It writes `report.md` next to the assessment. If it reports errors, fix the assessment and rerun; do not work around the validator.
+6. **Run** `python <this skill's directory>/scripts/score.py research-starter/<slug>/assessment.json` from the user's project. It writes `report.md` (decision matrix) and `kertas-kerja.md` (the worksheet: every sub-criterion with score, evidence and source) next to the assessment. Both are regenerated on every run, so never edit them by hand; change `assessment.json` and rerun. If it reports errors, fix the assessment and rerun; do not work around the validator.
 7. **Report**: the decision matrix, each candidate's decision, strengths, weaknesses with the improvement strategy, the sensitivity result (say plainly when a weight shift changes the decision or the ranking), and the items only the user can confirm. Lead with the recommended candidate and its weakest criterion.
-8. **Sharpen the chosen candidate with PICOC** (Population, Intervention, Comparison, Outcome, Context) and state the final research question: "For [P] in [Context], does [I], compared with [C], produce [O]?" Append it to `report.md` under a "Pertanyaan Penelitian" heading.
+8. **Sharpen the chosen candidate with PICOC** (Population, Intervention, Comparison, Outcome, Context) and state the final research question: "For [P] in [Context], does [I], compared with [C], produce [O]?" Put both in `assessment.json` as `picoc` and `research_question`, then rerun the script; it renders them in `report.md`.
 
 ## assessment.json
 
@@ -65,7 +65,10 @@ Do not invent a new criteria file unless the user asks for one.
     "W_F": { "value": 30, "basis": "B2: rubrik penilaian, implementasi 40%" }
   },
   "locked_at": "YYYY-MM-DD",
-  "revisions": [],
+  "rater": "…",
+  "revisions": [{ "date": "YYYY-MM-DD", "kind": "skor | parameter", "what": "…", "why": "…" }],
+  "picoc": { "population": "…", "intervention": "…", "comparison": "…", "outcome": "…", "context": "…" },
+  "research_question": "…",
   "candidates": [
     {
       "id": "A",

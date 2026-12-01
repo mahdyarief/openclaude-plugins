@@ -17,8 +17,9 @@ Hasil disimpan di proyek pengguna:
 
 ```
 research-starter/<slug>/
-├── assessment.json   skor, bukti, sumber, dan parameter
-└── report.md         matriks keputusan dan rekomendasi
+├── assessment.json   skor, bukti, sumber, dan parameter (sumber data)
+├── kertas-kerja.md   kertas kerja: tiap sub-kriteria dengan skor, bukti, dan sumber
+└── report.md         matriks keputusan, rekomendasi, dan pertanyaan penelitian PICOC
 ```
 
 ## Pemakaian

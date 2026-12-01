@@ -196,7 +196,59 @@ def render(field, data, out):
     L.append("Keputusan bergantung pada bobot." if any(s["flips"] for s in out["sensitivity"]) else "Keputusan tidak berubah pada semua pergeseran bobot.")
     for a, b in out["ties"]:
         L.append(f"Kandidat {a} dan {b} setara: selisih skor total kurang dari {p['M_SETARA']}.")
+    pic = data.get("picoc") or {}
+    if pic or data.get("research_question"):
+        L += ["", "## Pertanyaan Penelitian", ""]
+        if pic:
+            L += ["| Unsur | Isi |", "|---|---|"]
+            L += [f"| {k.capitalize()} | {cell(pic[k])} |" for k in ("population", "intervention", "comparison", "outcome", "context") if pic.get(k)]
+            L.append("")
+        if data.get("research_question"):
+            L.append(cell(data["research_question"]))
     return "\n".join(L) + "\n"
+
+
+def cell(x):
+    return str(x if x is not None else "").replace("|", "\\|").replace("\r", " ").replace("\n", " ").strip()
+
+
+def worksheet(field, data, out):
+    """The scoring worksheet: every sub-criterion with its score, evidence and source."""
+    name = {c: field["criteria"][c]["name"] for c in CRIT}
+    by = {r["id"]: r for r in out["results"]}
+    L = ["# Kertas Kerja Penilaian Topik Penelitian", ""]
+    if data.get("theme"):
+        L += [f"Tema: {cell(data['theme'])}", ""]
+    L += [f"Bidang: {field['label']}", ""]
+    meta = dict(data.get("context") or {})
+    for k in ("rater", "locked_at"):
+        if data.get(k):
+            meta[k] = data[k]
+    if meta:
+        L += ["| Hal | Isi |", "|---|---|"] + [f"| {cell(k)} | {cell(v)} |" for k, v in meta.items()] + [""]
+    L += ["Skala: 0 tidak terpenuhi atau tanpa bukti; 1 sebagian atau asumsi; 2 bukti sekunder atau pernyataan peneliti; 3 bukti primer.",
+          "G = syarat mutlak. P = hanya dapat dipastikan peneliti.", ""]
+    for c in data.get("candidates", []):
+        r = by[c["id"]]
+        L += [f"## Kandidat {c['id']}. {cell(c.get('title', ''))}", ""]
+        if c.get("question"):
+            L += [f"Pertanyaan: {cell(c['question'])}", ""]
+        for k in CRIT:
+            L += [f"### {name[k]} (skor {rnd(r['cs'][k])})", "", "| ID | Sub-kriteria | Tanda | Skor | Bukti | Sumber |", "|---|---|---|---|---|---|"]
+            for s in field["subcriteria"]:
+                if s["criterion"] != k:
+                    continue
+                e = c["scores"][s["id"]]
+                tag = " ".join(t for t, on in (("G", s.get("gate")), ("P", s.get("ask_user"))) if on)
+                L.append(f"| {s['id']} | {s['text']} | {tag} | {e['score']} | {cell(e.get('evidence'))} | {cell(e.get('source'))} |")
+            L.append("")
+        L += [f"Skor total {rnd(r['total'])}. Keputusan: **{r['decision']}**.", ""]
+    revs = data.get("revisions") or []
+    if revs:
+        L += ["## Revisi", "", "| Tanggal | Jenis | Perubahan | Alasan |", "|---|---|---|---|"]
+        L += [f"| {cell(v.get('date'))} | {cell(v.get('kind'))} | {cell(v.get('what'))} | {cell(v.get('why'))} |" for v in revs if isinstance(v, dict)]
+        L.append("")
+    return "\n".join(L).rstrip() + "\n"
 
 
 def selftest():
@@ -240,6 +292,14 @@ def selftest():
     up = next(s for s in o2["sensitivity"] if s["criterion"] == "F" and s["delta"] > 0)
     assert up["flips"] == ["A"] and up["decisions"]["A"] == "Lanjut" and not up["rank_changed"]
     assert "Keputusan bergantung pada bobot." in render(field, {}, o2)
+    d = {"candidates": [cand("A", 2)], "picoc": {"population": "p|q"}, "research_question": "rq?",
+         "revisions": [{"date": "d", "kind": "skor", "what": "w", "why": "y"}]}
+    d["candidates"][0]["scores"]["F2"] = {"score": 1, "evidence": "a|b\nc"}
+    o3, errs = evaluate(field, d)
+    assert not errs, errs
+    ws = worksheet(field, d, o3)
+    assert "| F1 |" in ws and "| G P |" in ws and "a\\|b c" in ws and "## Revisi" in ws
+    assert ws.count("| F") == 12 and "p\\|q" in render(field, d, o3) and "rq?" in render(field, d, o3)
     assert "Matriks Keputusan" in render(field, {}, out)
     print("selftest ok")
 
@@ -266,10 +326,12 @@ def main():
         sys.exit(1)
     report = render(field, data, out)
     dest = a.out or os.path.join(os.path.dirname(os.path.abspath(a.assessment)), "report.md")
-    with open(dest, "w", encoding="utf-8", newline="\n") as f:
-        f.write(report)
+    sheet = os.path.join(os.path.dirname(os.path.abspath(dest)), "kertas-kerja.md")
+    for path, text in ((dest, report), (sheet, worksheet(field, data, out))):
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
     print(report)
-    print(f"Tersimpan: {dest}")
+    print(f"Tersimpan: {dest}\nTersimpan: {sheet}")
 
 
 if __name__ == "__main__":
