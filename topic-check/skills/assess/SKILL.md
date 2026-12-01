@@ -30,7 +30,7 @@ Do not invent a new criteria file unless the user asks for one.
 
 ## Rules
 
-1. **Parameters first.** Show the defaults from `criteria/digital.json` and ask whether to change any. A changed value needs a stated basis: B1 equal weights, B2 derived from a reference document (grading rubric, grant rules, journal scope), B3 direct allocation of 100 points, B4 AHP pairwise comparison; for thresholds A1 scale anchor, A2 calibration against known past topics, A3 panel agreement, A4 relative ranking. Once the first score is given, parameters are frozen. A later change is a revision: record why, and report results under both the old and new values.
+1. **Parameters first.** Show the defaults from `criteria/digital.json` and ask whether to change any. A changed value needs a stated basis: B1 equal weights, B2 derived from a reference document (grading rubric, grant rules, journal scope), B3 the researcher's direct allocation of 100 points with a reason for each weight, B4 AHP pairwise comparison; for thresholds A1 scale anchor, A2 calibration against known past topics, A3 the researcher's stated judgment, A4 relative ranking. Once the first score is given, parameters are frozen. A later change is a revision: record why, and report results under both the old and new values.
 2. **Scores follow evidence.**
    - 0: not met, or no evidence.
    - 1: partly met, or only an assumption. This is the ceiling for anything you did not look up.

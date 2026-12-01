@@ -1,6 +1,6 @@
 {
   "name": "topic-check",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Assess and recommend research themes or topics with an academic, traceable method: FINER criteria scored on evidence, must-have gates, weighted decision matrix, sensitivity check, and a PICOC research question.",
   "author": {
     "name": "mahdyarief",
