@@ -111,6 +111,8 @@ table:not(:has(~ table)) td {
 }
 table:not(:has(~ table)) tbody tr:first-child td { padding-top: 5em; vertical-align: bottom; }
 
+/* Gambar (lampiran, denah) dan keterangannya di tengah. */
+p:has(> img) { text-align: center; }
 hr { border: none; border-top: 0.6pt solid #000; height: 0; background: none; margin: 1.4em 0; }
 pre { font-size: 9.5pt; border: 0.6pt solid #bbbbbb; }
 a { color: #000; text-decoration: none; }
