@@ -1,5 +1,7 @@
 # Handover: markdown-preview enhancements, Fase D dan E
 
+> **Status 2026-12-01: selesai, tidak ada yang perlu dilanjutkan.** Fase D dan E tuntas, berikut pekerjaan susulan yang diminta pemilik repo (lihat "Pekerjaan susulan" di berkas rencana). Brief di bawah disimpan sebagai catatan; bagian "Keadaan saat ini" menggambarkan titik awal sesi, bukan keadaan sekarang.
+
 Kamu melanjutkan pekerjaan di plugin `markdown-preview` (MCP server Node.js yang mengubah Markdown menjadi PDF/HTML/PNG lewat md2pdf) di repo `D:\Github\openclaude-plugins`. Fase A, B, dan C dari rencana peningkatan sudah selesai dan di-push (v2.7.1). Kerjakan sisanya, Fase D lalu Fase E, sampai selesai dalam satu sesi.
 
 ## Yang harus dikerjakan

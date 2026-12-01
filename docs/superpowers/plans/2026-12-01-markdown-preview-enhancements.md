@@ -211,6 +211,21 @@ Yang sudah diketahui: `pandoc` pertama di PATH mesin pengembang melaporkan versi
 
 ---
 
+## Pekerjaan susulan (2026-12-01, v2.9.0)
+
+Dikerjakan atas permintaan pemilik repo setelah Fase D dan E. Semuanya diuji dengan merender, bukan hanya dengan tes.
+
+- **`theme:` di front matter diabaikan** (v2.8.1): lihat Temuan E1 butir 1.
+- **Dependensi di folder data plugin.** Titik masuk server MCP adalah `launch.cjs`. Ia memasang dependensi ke `${CLAUDE_PLUGIN_DATA}` dengan `npm ci` saat pertama jalan dan hanya memasang ulang bila `package-lock.json` berubah, jadi pembaruan plugin tidak memasang ulang apa pun. `package-lock.json` kini di-commit. `package.json` tidak lagi memuat `version`, supaya ia dan lockfile tidak berubah tiap rilis; versi hanya ada di `.claude-plugin/plugin.json`.
+- **md2pdf milik plugin sendiri yang dipakai.** Pencarian lama (`require.resolve("@amitdevx/md2pdf/package.json")`) selalu gagal karena `exports` md2pdf menyembunyikan `package.json`, sehingga plugin diam-diam bergantung pada md2pdf global. Instalasi global tidak lagi diperlukan.
+- **Halaman sampul** untuk `laporan-tugas` dan `tugas-kuliah`: front matter `sampul: true` + `judul` (dan `jenis`, `logo`, `penulis`, `nim`, `pembimbing`, `prodi`, `fakultas`, `institusi`, `kota`, `tahun`) menghasilkan sampul lewat `--cover-page`. Tanpa `sampul: true` tidak ada yang berubah. Front matter dibaca dengan parser `kunci: nilai` satu tingkat, bukan `gray-matter`, karena semua kunci sampul berupa nilai tunggal.
+- **`kontrak` + `autoNumberCaptions`**: tabel tanda tangan tidak lagi diberi "Tabel N." (`signatureTable: true` di registri).
+- **Diperiksa, tanpa perubahan:** `tugas-kuliah` dengan `toc: false` tidak menghasilkan halaman kosong; tiga tema baru dengan gambar lokal, Mermaid, rumus, dan teks panjang.
+
+Tidak dikerjakan: DOCX (keputusan pemilik repo) dan blok tanda tangan dari front matter (konvensinya sudah ada di isi dokumen).
+
+---
+
 ## Temuan Fase E (2026-12-01)
 
 Semua uji dijalankan di mesin pengembang (Windows 11, md2pdf 0.9.11 global, Node 25.5). Tiap butir diberi tanda **[diuji]** bila hasilnya dilihat langsung dari keluaran, atau **[dibaca]** bila hanya disimpulkan dari kode atau ingatan.
