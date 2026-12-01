@@ -160,10 +160,10 @@ Setiap tema baru berarti: `themes/<nama>.css`, entri registri, `previews/samples
 
 ### Tugas D3: `cv` — riwayat hidup
 
-- [ ] Sans 10pt, rapat, target 1–2 halaman.
-- [ ] H1 nama besar; paragraf sesudahnya baris kontak. `##` kepala bagian: kapital kecil dengan garis tipis. `###` jabatan atau gelar; paragraf miring tepat sesudahnya menjadi baris periode/tempat berwarna redup.
-- [ ] Daftar poin rapat. Tanpa warna latar, supaya aman dicetak.
-- [ ] Registri: tanpa TOC, `defaults: { margin: "15mm", pageNumbers: false }`.
+- [x] Sans 10pt, rapat, target 1–2 halaman.
+- [x] H1 nama besar; paragraf sesudahnya baris kontak. `##` kepala bagian: kapital kecil dengan garis tipis. `###` jabatan atau gelar; paragraf miring tepat sesudahnya menjadi baris periode/tempat berwarna redup.
+- [x] Daftar poin rapat. Tanpa warna latar, supaya aman dicetak.
+- [x] Registri: tanpa TOC, `defaults: { margin: "15mm", pageNumbers: false }`.
 
 ### Tugas D4: Rilis
 

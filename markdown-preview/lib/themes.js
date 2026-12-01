@@ -39,6 +39,13 @@ const THEMES = {
     mermaid: "neutral",
     tocTitle: "Daftar Isi",
   },
+  cv: {
+    description: "compact resume: sans 10pt, small-caps section heads, 1-2 pages, print-safe",
+    conventions: ["H1 nama, paragraf setelahnya baris kontak", "## kepala bagian", "### jabatan atau gelar", "paragraf miring tepat setelah ### menjadi baris periode/tempat"],
+    toc: false,
+    mermaid: "neutral",
+    defaults: { margin: "15mm", pageNumbers: false },
+  },
   default: {
     description: "clean general-purpose documentation",
     conventions: ["Markdown umum", "daftar isi aktif"],

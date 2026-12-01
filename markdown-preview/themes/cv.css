@@ -1,0 +1,86 @@
+/* CV — "Riwayat Hidup". Compact resume: sans 10pt, rapat, target 1–2 halaman.
+   H1 is the name, h1+p the contact line, ## a small-caps section head with a
+   thin rule, ### a role or degree, and an italic paragraph right after it
+   (*2022 – sekarang · Bandung*) becomes a muted period/place line. Tight
+   bullets, no background fills, safe to print. */
+:root {
+  --md2pdf-font-family-body: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --md2pdf-font-family-heading: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --md2pdf-font-family-mono: 'Consolas', 'Cascadia Mono', monospace;
+  --md2pdf-font-size: 10pt;
+  --md2pdf-line-height: 1.35;
+  --md2pdf-color-bg: #ffffff;
+  --md2pdf-color-text: #1a1a1a;
+  --md2pdf-color-heading: #111111;
+  --md2pdf-color-text-muted: #666666;
+  --md2pdf-color-link: #111111;
+  --md2pdf-color-link-visited: #111111;
+  --md2pdf-color-code-bg: #ffffff;
+  --md2pdf-color-code-text: #111111;
+  --md2pdf-color-border: #999999;
+  --md2pdf-color-blockquote-border: #cccccc;
+  --md2pdf-color-hr: #999999;
+  --md2pdf-accent-color: #333333;
+  --md2pdf-accent-text: #ffffff;
+  --md2pdf-table-header-bg: #ffffff;
+  --md2pdf-table-stripe-bg: #ffffff;
+  --md2pdf-code-border-radius: 0;
+  --md2pdf-callout-border-radius: 0;
+  --md2pdf-blockquote-border-width: 2pt;
+}
+
+body { text-align: left; }
+p { margin: 0 0 0.45em; }
+h1, h2, h3, h4 { border: none !important; padding: 0; page-break-after: avoid; color: #111 !important; }
+
+h1 { font-size: 24pt; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; margin: 0 0 0.15em; }
+h1 + p { font-size: 9pt; color: #555555; margin: 0 0 1.2em; }
+h1 + p a { color: inherit !important; }
+
+/* Kepala bagian: kapital kecil dengan garis tipis. */
+h2 {
+  font-size: 12pt;
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  margin: 1.1em 0 0.45em;
+  padding-bottom: 1pt;
+  border-bottom: 0.6pt solid #999999 !important;
+}
+h3 { font-size: 10.5pt; font-weight: 600; margin: 0.8em 0 0.1em; }
+h4 { font-size: 10pt; font-weight: 600; margin: 0.6em 0 0.1em; }
+
+/* Paragraf miring tepat setelah jabatan atau gelar: baris periode/tempat. */
+h3 + p:has(> em:only-child) { margin: 0 0 0.3em; }
+h3 + p > em:only-child { font-size: 9.5pt; color: #666666; }
+
+ul, ol { margin: 0.2em 0 0.7em; padding-left: 1.1em; }
+li, li + li { margin: 0.08em 0; }
+li > p { margin: 0; }
+
+blockquote {
+  border: none !important;
+  margin: 0.6em 0;
+  padding: 0;
+  font-style: italic;
+  color: #444444 !important;
+}
+blockquote p { margin: 0 0 0.3em; }
+
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin: 0.5em 0 0.8em; }
+table tr { border: none; }
+table th, table td {
+  border: none !important;
+  border-bottom: 0.5pt solid #cccccc !important;
+  padding: 3pt 5pt 3pt 0;
+  text-align: left;
+  vertical-align: top;
+  background: #ffffff !important;
+  color: #1a1a1a !important;
+}
+table th { font-weight: 600; }
+
+hr { border: none; border-top: 0.6pt solid #999999; height: 0; background: none; margin: 1em 0; }
+pre { font-size: 9pt; border: 0.6pt solid #dddddd; }
+code { border: 0.5pt solid #cccccc; }
+a { color: #111; text-decoration: none; }
