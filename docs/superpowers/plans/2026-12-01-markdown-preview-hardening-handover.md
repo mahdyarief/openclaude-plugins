@@ -24,7 +24,7 @@ Tujuan rencana ini: menutup empat bug renderer yang sudah terbukti dan kekuranga
 - `node previews/build.cjs` merender 21 tema dalam sekitar 2 menit dan butuh `pdftoppm` di PATH (sudah ada). Peringatan "Bad bounding box in Type 3 glyph" dari pdftoppm tidak berbahaya.
 - Platformnya Windows 11 dengan Git Bash. Bug di Tugas 1 hanya muncul di Windows, jadi reproduksinya harus dijalankan di sini.
 - Catatan sesi sebelumnya ada di `.trail/learnings/2026-12-01-tema-markdown-preview-hanya-boleh-memakai-mahdy.md`.
-- Folder `markdown-preview/graft/` berisi kartu ringkasan kode buatan alat graft dan ikut di-commit di repo ini.
+- `markdown-preview/graft/` di-gitignore (cache lokal alat graft); abaikan dan jangan di-commit.
 
 ## Sebelum Tugas 1
 
