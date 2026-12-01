@@ -4,6 +4,7 @@ const assert = require("node:assert");
 const {
   hasManualHeadingNumbers,
   applyThemeDefaults,
+  themeKeyOf,
   assertShellSafe,
 } = require("./lib/render-pdf.js");
 
@@ -43,6 +44,17 @@ for (const h of unnumbered) {
 if (failed === 0) {
   console.log(`PASS  ${numbered.length + unnumbered.length} heading cases`);
 }
+
+// Theme keys: bare name, .css name and a path all map to the same entry.
+for (const [input, expected] of [
+  ["jurnal", "jurnal"],
+  ["jurnal.css", "jurnal"],
+  ["D:/x/themes/jurnal.css", "jurnal"],
+  ["/x/themes/tugas-kuliah.CSS", "tugas-kuliah"],
+]) {
+  assert.strictEqual(themeKeyOf(input), expected, `themeKeyOf(${input})`);
+}
+console.log("PASS  theme keys");
 
 // Theme page defaults: applied unless the caller set any margin of their own.
 {

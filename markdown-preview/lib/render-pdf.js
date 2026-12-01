@@ -231,6 +231,12 @@ function applyThemeDefaults(themeKey, options) {
   return out;
 }
 
+// Bare theme name used for the lookup maps: "jurnal", "jurnal.css" and
+// "D:/x/themes/jurnal.css" all become "jurnal".
+function themeKeyOf(name) {
+  return basename(`${name ?? ""}`.trim()).replace(/\.css$/i, "");
+}
+
 // Playwright fills these CSS classes (not brace tokens) in header/footer
 // templates. The tool documents {title} etc., so map them before passing the
 // template to md2pdf.
@@ -328,7 +334,7 @@ async function renderPdf(markdown, outputPath, options = {}) {
 
   // Look up by bare theme name so "jurnal", "jurnal.css" and a path to
   // themes/jurnal.css all map to the same entry.
-  const themeKey = basename(themeName).replace(/\.css$/i, "");
+  const themeKey = themeKeyOf(themeName);
   options = applyThemeDefaults(themeKey, options);
 
   // Avoid double numbering: themes that add their own counters are neutralised
@@ -338,8 +344,8 @@ async function renderPdf(markdown, outputPath, options = {}) {
     theme = await suppressAutoNumbering(theme, autoSelectors, tmpDir);
   }
   const mermaidTheme =
-    options.mermaidTheme || MERMAID_THEMES[themeName] || MERMAID_THEMES.default;
-  const toc = options.toc ?? !NO_TOC_THEMES.has(themeName);
+    options.mermaidTheme || MERMAID_THEMES[themeKey] || MERMAID_THEMES.default;
+  const toc = options.toc ?? !NO_TOC_THEMES.has(themeKey);
 
   // Generic pass-through for scalar CLI flags. Key = option name as accepted
   // by markdown_to_pdf callers; value = md2pdf CLI flag.
@@ -387,7 +393,7 @@ async function renderPdf(markdown, outputPath, options = {}) {
     "--theme", theme,
     "--mermaid-theme", mermaidTheme,
     ...(toc ? ["--toc"] : []),
-    ...(toc && TOC_TITLES[themeName] ? ["--toc-title", TOC_TITLES[themeName]] : []),
+    ...(toc && TOC_TITLES[themeKey] ? ["--toc-title", TOC_TITLES[themeName]] : []),
     ...formatArgs,
     "--page-numbers",
     // md2pdf's cache keys on markdown content only, so edited theme CSS would be ignored.
@@ -428,5 +434,6 @@ module.exports = {
   MERMAID_THEMES,
   hasManualHeadingNumbers,
   applyThemeDefaults,
+  themeKeyOf,
   assertShellSafe,
 };
