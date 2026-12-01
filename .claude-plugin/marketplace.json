@@ -129,6 +129,12 @@
       "source": "./topic-check",
       "description": "Assess and recommend research themes or topics with an academic, traceable method: FINER criteria scored on evidence, must-have gates, weighted decision matrix, sensitivity check, and a PICOC research question. File-based, Python stdlib scoring script. 1 skill, no MCP server.",
       "category": "research"
+    },
+    {
+      "name": "dsrm-checker",
+      "source": "./dsrm-checker",
+      "description": "Check whether an Information Systems article or proposal that uses DSRM is aligned end to end: problem, objectives, research questions, artifact, demonstration, evaluation and contribution. Verbatim quotes verified against the manuscript, claim-versus-evidence checks, equal-weight score with a gate. File-based, Python stdlib scoring script. 1 skill, no MCP server.",
+      "category": "research"
     }
   ]
 }

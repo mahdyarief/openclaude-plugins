@@ -1,0 +1,28 @@
+# Penerapan Deep Learning untuk Klasifikasi Keluhan Pelanggan
+
+Naskah ini rekaan, dibuat untuk contoh pemeriksaan.
+
+## 1. Pendahuluan
+
+Keluhan pelanggan semakin banyak dan perlu ditangani dengan lebih baik.
+Deep learning telah banyak digunakan di berbagai bidang.
+Penelitian ini menggunakan metode DSRM.
+
+## 2. Tinjauan Pustaka
+
+Penelitian A (2021) menggunakan CNN untuk klasifikasi teks.
+Penelitian B (2022) menggunakan LSTM.
+Penelitian C (2023) menggunakan BERT.
+
+## 3. Metode
+
+Data keluhan diunduh dari sebuah situs dan dibagi menjadi data latih dan data uji.
+Model BERT dilatih selama lima epoch.
+
+## 4. Hasil
+
+Model mencapai akurasi 91%.
+
+## 5. Kesimpulan
+
+Model deep learning terbukti efektif meningkatkan kualitas layanan pelanggan dan dapat diterapkan di semua perusahaan.

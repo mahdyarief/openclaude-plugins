@@ -1,0 +1,86 @@
+{
+  "label": "Keselarasan artikel Sistem Informasi berbasis DSRM",
+  "groups": [
+    { "id": "K1", "name": "Masalah dan konteks", "stage": 1, "next": "Kumpulkan KPI, nilai awal, target, dan bukti masalah dari organisasi yang diteliti (data, observasi, atau wawancara)." },
+    { "id": "K2", "name": "Keselarasan judul, masalah, tujuan, RQ, dan DSRM", "stage": 2, "next": "Tulis ulang tujuan dan RQ dari masalah dan gap, lalu buat tabel RQ, tujuan, dan tahap DSRM yang menjawabnya." },
+    { "id": "K3", "name": "State of the art dan research gap", "stage": 2, "rank": 0, "next": "Lakukan telaah literatur sistematis, susun tabel perbandingan penelitian terdahulu, lalu rumuskan gap." },
+    { "id": "K4", "name": "Desain artefak", "stage": 3, "next": "Turunkan kebutuhan dari RQ, catat alasan tiap keputusan desain, dan lengkapi arsitektur artefak." },
+    { "id": "K5", "name": "Implementasi dan demonstrasi", "stage": 4, "next": "Jalankan artefak pada satu kasus nyata dan dokumentasikan konteks, data, dan skenarionya." },
+    { "id": "K6", "name": "Evaluasi", "stage": 5, "next": "Beri tiap tujuan satu metrik dengan pembanding, dan pastikan tiap RQ dijawab oleh satu hasil." },
+    { "id": "K7", "name": "Kontribusi", "stage": 6, "next": "Lunakkan klaim yang melebihi bukti atau tambah buktinya, lalu nyatakan kontribusi artefak, keilmuan, dan praktik secara terpisah." },
+    { "id": "K8", "name": "Struktur IMRAD dan konsistensi DSRM", "stage": 6, "next": "Susun ulang naskah mengikuti pemetaan IMRAD ke DSRM dan jelaskan apa yang dikerjakan di tiap tahap." }
+  ],
+  "stages": [
+    "Identifikasi masalah dan motivasi",
+    "Tujuan solusi",
+    "Desain dan pengembangan",
+    "Demonstrasi",
+    "Evaluasi",
+    "Komunikasi"
+  ],
+  "rows": [
+    { "id": "N1", "group": "K1", "name": "Imperatif bisnis", "test": "Naskah menyebut organisasi atau sektor, KPI, nilai awal, dan target.", "basis": "R" },
+    { "id": "N2", "group": "K1", "name": "Masalah", "test": "Masalah spesifik dengan bukti awal (data, observasi, atau wawancara).", "basis": "P07 tahap 1; R" },
+    { "id": "E1", "group": "K1", "name": "Imperatif bisnis -> masalah", "test": "Masalah diturunkan dari KPI di imperatif bisnis.", "basis": "R" },
+
+    { "id": "N4", "group": "K2", "name": "Tujuan solusi", "test": "Tujuan dinyatakan satu per satu dan masing-masing dapat diukur.", "basis": "P07 tahap 2" },
+    { "id": "N5", "group": "K2", "name": "Pertanyaan riset", "test": "RQ dinyatakan satu per satu dan spesifik.", "basis": "R" },
+    { "id": "N12", "group": "K2", "name": "Judul", "test": "Judul menyebut masalah, artefak, dan konteks.", "basis": "R" },
+    { "id": "E3", "group": "K2", "name": "Masalah -> tujuan", "test": "Setiap tujuan menjawab masalah yang dinyatakan.", "basis": "P07" },
+    { "id": "E4", "group": "K2", "name": "Tujuan <-> RQ <-> tahap DSRM", "test": "Setiap RQ terpetakan ke satu tujuan dan ke satu tahap DSRM.", "basis": "R (titik lemah 2); TDA19" },
+    { "id": "E11", "group": "K2", "name": "Judul <-> isi", "test": "Masalah, artefak, dan konteks di judul sama dengan yang dikerjakan di naskah.", "basis": "R" },
+
+    { "id": "N3", "group": "K3", "name": "SoTA dan gap", "test": "Penelitian terdahulu dibandingkan secara kritis dan gap dinyatakan eksplisit.", "basis": "R; GH13 Tabel 3; P07 kegiatan 2" },
+    { "id": "E2", "group": "K3", "name": "Gap -> tujuan", "test": "Tujuan solusi menutup gap yang dinyatakan.", "basis": "R; GH13" },
+
+    { "id": "N6", "group": "K4", "name": "Kebutuhan desain", "test": "Apa yang dibutuhkan solusi. Untuk artefak analitik: kebutuhan data (sumber, atribut, mutu) dan kebutuhan analitik (deskriptif, diagnostik, prediktif, preskriptif).", "basis": "R; perluasan ke artefak non-analitik: D" },
+    { "id": "N7", "group": "K4", "name": "Keputusan desain", "test": "Pilihan yang diambil, alternatif yang dipertimbangkan, dan alasannya dengan merujuk teori atau penelitian terdahulu. Untuk artefak analitik: model atau algoritma dan alasan pemilihannya.", "basis": "R; H04 pedoman 5 dan 6" },
+    { "id": "N8", "group": "K4", "name": "Artefak", "test": "Jenis artefak (konstruk, model, metode, atau instansiasi), komponennya, dan arsitekturnya.", "basis": "H04; P07 tahap 3" },
+    { "id": "E5", "group": "K4", "name": "RQ -> kebutuhan -> keputusan desain", "test": "Setiap keputusan desain dibenarkan oleh kebutuhan, bukan oleh popularitas metode.", "basis": "R" },
+    { "id": "E6", "group": "K4", "name": "Tujuan -> artefak", "test": "Setiap tujuan diwujudkan oleh satu komponen artefak, dan tidak ada komponen tanpa tujuan.", "basis": "D" },
+
+    { "id": "N9", "group": "K5", "name": "Demonstrasi", "test": "Artefak dijalankan pada satu kasus: konteks, data, dan skenario.", "test_proposal": "Bab 3 merencanakan kasus, data, dan skenario demonstrasi.", "basis": "P07 tahap 4" },
+    { "id": "E7", "group": "K5", "name": "Artefak -> demonstrasi", "test": "Yang didemonstrasikan adalah artefak yang dirancang, dalam konteks masalah yang dinyatakan.", "test_proposal": "Rencana demonstrasi memakai artefak yang dirancang, dalam konteks masalah yang dinyatakan.", "basis": "P07 tahap 4" },
+
+    { "id": "N10", "group": "K6", "name": "Evaluasi", "test": "Metrik, cara mengukur, pembanding, dan hasil.", "test_proposal": "Bab 3 merencanakan metrik, cara mengukur, dan pembanding.", "basis": "P07 tahap 5; V16" },
+    { "id": "E8", "group": "K6", "gate": true, "name": "Tujuan dan RQ -> evaluasi", "test": "Setiap tujuan punya metrik, dan setiap RQ dijawab oleh satu hasil evaluasi.", "test_proposal": "Setiap tujuan punya metrik yang direncanakan, dan setiap RQ punya rencana evaluasi yang menjawabnya.", "basis": "P07; R" },
+    { "id": "E9", "group": "K6", "proposal_na": true, "name": "Evaluasi -> imperatif bisnis", "test": "Hasil evaluasi dikembalikan ke target KPI di awal.", "basis": "R; N15; GH13 Tabel 3" },
+
+
+    { "id": "N11", "group": "K7", "name": "Kontribusi", "test": "Kontribusi artefak, keilmuan SI, dan praktis dinyatakan terpisah.", "test_proposal": "Kontribusi yang diharapkan (artefak, keilmuan SI, praktis) dinyatakan terpisah.", "basis": "GH13; R" },
+    { "id": "E10", "group": "K7", "derived": "claims", "proposal_na": true, "name": "Evaluasi -> klaim", "test": "Setiap klaim di kontribusi dan kesimpulan didukung bukti yang cukup. Status baris ini dihitung skrip dari daftar klaim.", "basis": "D, bersandar pada N15" },
+
+    { "id": "L1", "group": "K8", "name": "Struktur pelaporan", "test": "Pendahuluan memuat masalah, SoTA, gap, tujuan, dan RQ; Metode memuat DSRM dan desain artefak; Hasil memuat demonstrasi dan evaluasi; Pembahasan memuat kontribusi. Tidak ada bagian yang tercampur.", "test_proposal": "Bab 1 memuat masalah, tujuan, dan RQ; Bab 2 memuat SoTA dan gap; Bab 3 memuat DSRM, desain artefak, dan rencana evaluasi.", "basis": "R (titik lemah 8); GH13 Tabel 3; P07 kegiatan 6" },
+    { "id": "L2", "group": "K8", "name": "Tahapan DSRM", "test": "Keenam tahap DSRM dijelaskan dengan isi yang dikerjakan di tiap tahap, bukan hanya disebut.", "basis": "P07; GH13 Tabel 3; R" },
+    { "id": "E12", "group": "K8", "scored": false, "name": "Evaluasi -> perbaikan artefak", "test": "Bila evaluasi menemukan kekurangan, artefak diperbaiki dan iterasinya dicatat. Dicatat saja, tidak masuk skor.", "basis": "P07; H04 pedoman 6" }
+  ],
+  "claims": {
+    "keberadaan": { "meaning": "Artefak dapat dibangun dan dijalankan", "needs": "demonstrasi" },
+    "kinerja": { "meaning": "Artefak berkinerja baik atau lebih baik", "min_level": 2 },
+    "dampak": { "meaning": "Artefak mengubah KPI bisnis", "min_level": 3, "soften_level": 2 },
+    "kepatuhan": { "meaning": "Artefak patuh regulasi atau standar", "needs": "daftar kontrol yang diperiksa, masing-masing merujuk pasal atau klausul, dengan hasil per kontrol" },
+    "generalisasi": { "meaning": "Artefak berlaku di konteks lain", "needs": "lebih dari satu konteks, atau dinyatakan sebagai keterbatasan" }
+  },
+  "levels": [
+    "B0: pernyataan tanpa data",
+    "B1: terukur, tanpa pembanding",
+    "B2: terukur, dengan pembanding atau baseline",
+    "B3: terukur di lingkungan nyata, dengan desain yang memisahkan efek artefak (uji A/B, atau sebelum-sesudah dengan kelompok kontrol)"
+  ],
+  "contribution_types": {
+    "perbaikan": "Solusi baru untuk masalah yang sudah dikenal",
+    "invensi": "Solusi baru untuk masalah baru",
+    "eksaptasi": "Solusi yang sudah dikenal dipakai untuk masalah atau konteks baru",
+    "rutin": "Solusi yang sudah dikenal untuk masalah yang sudah dikenal",
+    "tidak_dinyatakan": "Naskah tidak menyatakan apa yang baru"
+  },
+  "hevner": [
+    { "id": 1, "name": "Desain sebagai artefak", "rows": ["N8"] },
+    { "id": 2, "name": "Relevansi masalah", "rows": ["N1", "N2", "E1"] },
+    { "id": 3, "name": "Evaluasi desain", "rows": ["N9", "N10", "E8"] },
+    { "id": 4, "name": "Kontribusi riset", "rows": ["N11", "E10"] },
+    { "id": 5, "name": "Ketelitian riset", "rows": ["N3", "N7", "N10"], "note": "tercakup sebagian" },
+    { "id": 6, "name": "Desain sebagai proses pencarian", "rows": ["N7", "E12"] },
+    { "id": 7, "name": "Komunikasi riset", "rows": ["L1", "L2", "N12"], "note": "tercakup sebagian" }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Contoh rekaan: deep learning untuk klasifikasi keluhan pelanggan",
+  "manuscript_text": "naskah.txt",
+  "kind": "artikel",
+  "entry_point": "berawal dari metode (deep learning)",
+  "contribution_type": "tidak_dinyatakan",
+  "rows": {
+    "N1": { "status": "tidak_ada", "weakness": "Tidak ada organisasi, KPI, nilai awal, atau target.", "fix": "Sebut organisasi yang diteliti dan KPI-nya, misalnya waktu penyelesaian keluhan saat ini dan targetnya." },
+    "N2": { "status": "sebagian", "quote": "Keluhan pelanggan semakin banyak dan perlu ditangani dengan lebih baik.", "location": "Bab 1", "weakness": "Masalah umum, tanpa bukti awal.", "fix": "Spesifikkan masalahnya dan sertakan data yang menunjukkannya." },
+    "E1": { "status": "tidak_ada", "weakness": "Tidak ada KPI untuk menurunkan masalah.", "fix": "Turunkan masalah dari KPI organisasi." },
+    "N4": { "status": "tidak_ada", "weakness": "Tidak ada tujuan solusi.", "fix": "Tulis tujuan bernomor yang terukur." },
+    "N5": { "status": "tidak_ada", "weakness": "Tidak ada pertanyaan riset.", "fix": "Tulis RQ bernomor yang spesifik." },
+    "N12": { "status": "sebagian", "quote": "Penerapan Deep Learning untuk Klasifikasi Keluhan Pelanggan", "location": "Judul", "weakness": "Judul menyebut metode dan tugasnya, tetapi tidak menyebut masalah, artefak, dan konteks.", "fix": "Sebut masalah yang diselesaikan, artefak yang dihasilkan, dan organisasi atau sektornya." },
+    "E3": { "status": "tidak_ada", "weakness": "Tanpa tujuan, tidak ada yang menjawab masalah.", "fix": "Turunkan tujuan dari masalah." },
+    "E4": { "status": "tidak_ada", "weakness": "Tanpa RQ dan tujuan, tidak ada pemetaan ke tahap DSRM.", "fix": "Buat tabel RQ, tujuan, dan tahap DSRM." },
+    "E11": { "status": "terpenuhi", "quote": "Model BERT dilatih selama lima epoch.", "location": "Bab 3" },
+    "N3": { "status": "sebagian", "quote": "Penelitian A (2021) menggunakan CNN untuk klasifikasi teks.", "location": "Bab 2", "weakness": "Hanya mendaftar penelitian, tanpa perbandingan dan tanpa gap.", "fix": "Bandingkan penelitian terdahulu dan nyatakan gap yang ditutup." },
+    "E2": { "status": "tidak_ada", "weakness": "Tanpa gap dan tujuan, tidak ada sambungan.", "fix": "Nyatakan gap, lalu tujuan yang menutupnya." },
+    "N6": { "status": "sebagian", "quote": "Data keluhan diunduh dari sebuah situs dan dibagi menjadi data latih dan data uji.", "location": "Bab 3", "weakness": "Sumber data tidak jelas dan kebutuhan analitik tidak dinyatakan.", "fix": "Sebut sumber, jumlah, dan mutu data, serta pertanyaan analitik yang ingin dijawab." },
+    "N7": { "status": "sebagian", "quote": "Model BERT dilatih selama lima epoch.", "location": "Bab 3", "weakness": "Model dipilih tanpa alasan dan tanpa alternatif.", "fix": "Jelaskan mengapa BERT dipilih dibanding CNN dan LSTM yang disebut di Bab 2." },
+    "N8": { "status": "sebagian", "quote": "Model BERT dilatih selama lima epoch.", "location": "Bab 3", "weakness": "Hanya model, tanpa komponen lain dan tanpa arsitektur.", "fix": "Jelaskan artefak sebagai sistem: dari masuknya keluhan sampai hasil klasifikasi dipakai." },
+    "E5": { "status": "tidak_ada", "weakness": "Pilihan model tidak dihubungkan ke kebutuhan.", "fix": "Tunjukkan kebutuhan yang dijawab pilihan model." },
+    "E6": { "status": "tidak_ada", "weakness": "Tanpa tujuan, komponen artefak tidak dapat ditelusuri.", "fix": "Petakan tiap tujuan ke komponen artefak." },
+    "N9": { "status": "tidak_ada", "weakness": "Tidak ada demonstrasi.", "fix": "Jalankan artefak pada satu kasus nyata dan jelaskan skenarionya." },
+    "E7": { "status": "tidak_ada", "weakness": "Tanpa demonstrasi, tidak ada sambungan.", "fix": "Demonstrasikan artefak dalam konteks masalah." },
+    "N10": { "status": "sebagian", "quote": "Model mencapai akurasi 91%.", "location": "Bab 4", "weakness": "Satu metrik, tanpa pembanding dan tanpa cara mengukur.", "fix": "Tambahkan baseline, metrik lain, dan penjelasan data uji." },
+    "E8": { "status": "tidak_ada", "weakness": "Tidak ada tujuan dan RQ, jadi evaluasi tidak menjawab apa pun.", "fix": "Tetapkan tujuan dan RQ, lalu beri tiap tujuan satu metrik dan tiap RQ satu hasil." },
+    "E9": { "status": "tidak_ada", "weakness": "Hasil tidak dihubungkan ke KPI.", "fix": "Ukur dampak pada KPI yang ditetapkan di awal." },
+    "N11": { "status": "tidak_ada", "weakness": "Kontribusi tidak dinyatakan.", "fix": "Nyatakan kontribusi artefak, keilmuan SI, dan praktik." },
+    "L1": { "status": "sebagian", "quote": "Model mencapai akurasi 91%.", "location": "Bab 4", "weakness": "Bagian-bagiannya ada, tetapi tidak ada pembahasan dan isinya sangat tipis.", "fix": "Isi tiap bagian sesuai pemetaan IMRAD ke DSRM dan tambahkan pembahasan." },
+    "L2": { "status": "sebagian", "quote": "Penelitian ini menggunakan metode DSRM.", "location": "Bab 1", "weakness": "DSRM disebut, tetapi tidak satu pun tahapnya dijelaskan.", "fix": "Jelaskan keenam tahap dan apa yang dikerjakan di tiap tahap." },
+    "E12": { "status": "tidak_ada", "weakness": "Tidak ada iterasi.", "fix": "Catat perbaikan artefak setelah evaluasi." }
+  },
+  "claims": [
+    { "type": "kinerja", "quote": "Model mencapai akurasi 91%.", "location": "Bab 4", "level": 1, "basis": "Satu angka tanpa pembanding." },
+    { "type": "dampak", "quote": "terbukti efektif meningkatkan kualitas layanan pelanggan", "location": "Bab 5", "level": 0, "basis": "Tidak ada pengukuran dampak pada layanan." },
+    { "type": "generalisasi", "quote": "dapat diterapkan di semua perusahaan", "location": "Bab 5", "supported": false, "basis": "Satu kumpulan data, tanpa konteks kedua, dan tidak dinyatakan sebagai keterbatasan." }
+  ]
+}
