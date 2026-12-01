@@ -123,6 +123,12 @@
       "source": "./slr-assist",
       "description": "Systematic literature review assistant: Kitchenham (conduct) + PRISMA 2020 (report). File-based tools without a server (slr.py, Python stdlib): search log, RIS/BibTeX/CSV/JSON import with dedup, staged screening with protocol exclusion codes and researcher sign-off, quality appraisal, extraction, PRISMA flow + Mermaid diagram, BibTeX/RIS export. 1 skill, /slr command.",
       "category": "research"
+    },
+    {
+      "name": "research-starter",
+      "source": "./research-starter",
+      "description": "Assess and recommend research themes or topics with an academic, traceable method: FINER criteria scored on evidence, must-have gates, weighted decision matrix, sensitivity check, and a PICOC research question. File-based, Python stdlib scoring script. 1 skill, no MCP server.",
+      "category": "research"
     }
   ]
 }

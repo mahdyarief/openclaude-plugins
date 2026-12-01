@@ -1,0 +1,75 @@
+# research-starter
+
+Plugin Claude untuk menilai dan merekomendasikan tema atau topik penelitian dengan pendekatan akademis yang dapat ditelusuri.
+
+Cakupan saat ini: Sistem Informasi, Informatika, Teknologi, AI, dan bidang digital serumpun. Bidang lain dapat ditambahkan dengan berkas kriteria baru di `skills/assess/criteria/`.
+
+## Cara kerja
+
+1. Parameter (bobot dan ambang) ditetapkan dan dikunci sebelum penilaian.
+2. Tiap kandidat topik dinilai pada 30 sub-kriteria FINER dengan skor 0–3 yang mengikuti kekuatan bukti.
+3. Empat syarat mutlak menggugurkan kandidat bila berskor 0.
+4. Skrip menghitung skor per kriteria, skor total berbobot, kekuatan, kelemahan, peringkat, keputusan, dan uji sensitivitas.
+5. Kandidat terpilih dipertajam menjadi pertanyaan penelitian dengan PICOC.
+
+Hasil disimpan di proyek pengguna:
+
+```
+research-starter/<slug>/
+├── assessment.json   skor, bukti, sumber, dan parameter
+└── report.md         matriks keputusan dan rekomendasi
+```
+
+## Pemakaian
+
+```bash
+openclaude plugin install research-starter@mahdyarief
+```
+
+Di Claude Code:
+
+```
+/plugin install research-starter --marketplace mahdyarief/openclaude-plugins
+```
+
+Lalu di sesi:
+
+```
+/research-starter:assess <tema atau kandidat topik>
+```
+
+Skrip skor dapat dijalankan langsung:
+
+```
+python skills/assess/scripts/score.py research-starter/<slug>/assessment.json
+python skills/assess/scripts/score.py --selftest
+```
+
+## Struktur
+
+```
+.claude-plugin/plugin.json
+skills/assess/
+├── SKILL.md               alur kerja dan aturan penilaian
+├── criteria/digital.json  sub-kriteria, parameter bawaan, strategi perbaikan
+└── scripts/score.py       perhitungan dan validasi (Python, tanpa dependensi)
+```
+
+## Dasar konseptual
+
+| Unsur | Sumber |
+|---|---|
+| Kriteria FINER | Hulley et al., *Designing Clinical Research*; lembar kerja Fraser Health, SSIH, University of Colorado, University of Saskatchewan |
+| PICOC | Kitchenham & Charters (2007) |
+| Kelayakan proyek ML pada kriteria Feasible | Panduan kelayakan ML Google |
+| Syarat mutlak terpisah dari kriteria berbobot | Kepner-Tregoe |
+| Penjumlahan berbobot dan uji sensitivitas | Analisis keputusan multikriteria |
+| Bobot bawaan sama rata | Dawes (1979) |
+
+Sub-kriteria berdasar `A` pada `criteria/digital.json`, skala 0-3, ambang, dan aturan parameter adalah rancangan plugin ini.
+
+## Keterbatasan
+
+- Skala 0–3, ambang, batas bobot, dan aturan parameter adalah rancangan kerangka ini dan belum divalidasi secara empiris.
+- Sub-kriteria berdasar `A` adalah adaptasi untuk bidang digital, bukan dari sumber FINER.
+- Penilaian oleh AI dihitung sebagai satu penilai. Penggabungan skor beberapa penilai belum didukung.

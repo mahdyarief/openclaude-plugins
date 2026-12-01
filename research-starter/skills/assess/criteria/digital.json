@@ -1,0 +1,75 @@
+{
+  "field": "digital",
+  "label": "Sistem Informasi, Informatika, Teknologi, AI, dan bidang digital serumpun",
+  "criteria": {
+    "F": {
+      "name": "Feasible",
+      "strategy": "Bangun PoC kecil pada sebagian data; pakai desain yang lebih murah; sempitkan cakupan atau kriteria data."
+    },
+    "I": {
+      "name": "Interesting",
+      "strategy": "Konfirmasi masalah ke pemangku kepentingan; ukur besarnya masalah."
+    },
+    "N": {
+      "name": "Novel",
+      "strategy": "Tinjau literatur untuk menemukan celah; minta arahan peneliti berpengalaman."
+    },
+    "E": {
+      "name": "Ethical",
+      "strategy": "Pelajari pedoman etika; peroleh izin sebelum penelitian; ganti data riil dengan data sintetis; tambahkan tinjauan manusia."
+    },
+    "R": {
+      "name": "Relevant",
+      "strategy": "Petakan literatur, kebijakan, dan proses kerja yang berjalan."
+    }
+  },
+  "parameters": {
+    "W_F": { "default": 20, "meaning": "Bobot Feasible" },
+    "W_I": { "default": 20, "meaning": "Bobot Interesting" },
+    "W_N": { "default": 20, "meaning": "Bobot Novel" },
+    "W_E": { "default": 20, "meaning": "Bobot Ethical" },
+    "W_R": { "default": 20, "meaning": "Bobot Relevant" },
+    "T_KUAT": { "default": 67, "meaning": "Skor kriteria minimum untuk disebut kekuatan" },
+    "T_LEMAH": { "default": 50, "meaning": "Skor kriteria di bawah ini disebut kelemahan" },
+    "T_LANJUT": { "default": 67, "meaning": "Skor total minimum untuk keputusan lanjut" },
+    "T_TOLAK": { "default": 50, "meaning": "Skor total di bawah ini berarti tidak lanjut" },
+    "M_SETARA": { "default": 5, "meaning": "Selisih skor total yang dianggap setara" },
+    "D_BOBOT": { "default": 10, "meaning": "Pergeseran bobot pada uji sensitivitas" }
+  },
+  "subcriteria": [
+    { "id": "F1", "criterion": "F", "gate": true, "ask_user": true, "basis": "FH, GG", "text": "Data tersedia dan dapat diakses secara sah" },
+    { "id": "F2", "criterion": "F", "basis": "FH, GG", "text": "Jumlah dan kualitas data cukup untuk pengembangan dan evaluasi" },
+    { "id": "F3", "criterion": "F", "basis": "A", "text": "Label atau ground truth tersedia, atau dapat disusun dan divalidasi" },
+    { "id": "F4", "criterion": "F", "basis": "GG", "text": "Kompleksitas masalah sepadan dengan kemampuan metode yang ada" },
+    { "id": "F5", "criterion": "F", "basis": "GG", "text": "Kualitas keluaran yang dibutuhkan realistis untuk dicapai" },
+    { "id": "F6", "criterion": "F", "basis": "GG", "text": "Kebutuhan teknis terpenuhi: komputasi, infrastruktur, latensi" },
+    { "id": "F7", "criterion": "F", "ask_user": true, "basis": "FH", "text": "Tim menguasai stack, metode, dan domain" },
+    { "id": "F8", "criterion": "F", "ask_user": true, "basis": "SSH, A", "text": "Ahli domain atau validator dapat diakses" },
+    { "id": "F9", "criterion": "F", "gate": true, "ask_user": true, "basis": "FH, US", "text": "Selesai dalam durasi proyek" },
+    { "id": "F10", "criterion": "F", "ask_user": true, "basis": "FH, US, GG", "text": "Biaya terhitung dan terjangkau: komputasi, API model, penyimpanan" },
+    { "id": "F11", "criterion": "F", "basis": "FH, US", "text": "Cakupan terkendali; hal yang tidak dicakup dinyatakan" },
+    { "id": "F12", "criterion": "F", "basis": "A", "text": "Artefak dapat di-deploy dan direproduksi" },
+
+    { "id": "I1", "criterion": "I", "ask_user": true, "basis": "FH, SSH, US", "text": "Peneliti cukup tertarik untuk mencurahkan sumber daya" },
+    { "id": "I2", "criterion": "I", "basis": "UC, HV", "text": "Masalahnya penting bagi organisasi atau pengguna" },
+    { "id": "I3", "criterion": "I", "ask_user": true, "basis": "A", "text": "Pemangku kepentingan mengonfirmasi kebutuhannya" },
+    { "id": "I4", "criterion": "I", "basis": "UC", "text": "Artefak berdampak positif bagi pengguna" },
+
+    { "id": "N1", "criterion": "N", "basis": "FH, US, HV", "text": "Jenis kebaruan jelas: mengonfirmasi atau membantah temuan terdahulu, memperluasnya ke konteks baru, atau memberi temuan baru" },
+    { "id": "N2", "criterion": "N", "basis": "SSH, UC", "text": "Celah ditunjukkan lewat tinjauan literatur" },
+    { "id": "N3", "criterion": "N", "basis": "A", "text": "Berbeda dari sistem atau produk yang sudah ada" },
+
+    { "id": "E1", "criterion": "E", "gate": true, "basis": "SSH, US", "text": "Dapat dilakukan tanpa melanggar prinsip etika penelitian" },
+    { "id": "E2", "criterion": "E", "gate": true, "basis": "A", "text": "Pemrosesan data pribadi patuh pada regulasi pelindungan data pribadi yang berlaku" },
+    { "id": "E3", "criterion": "E", "basis": "UC, A", "text": "Data sintetis, teranonimisasi, atau berizin dari pemilik data" },
+    { "id": "E4", "criterion": "E", "basis": "UC, A", "text": "Tidak ada keputusan otomatis yang merugikan individu tanpa tinjauan manusia" },
+    { "id": "E5", "criterion": "E", "basis": "A", "text": "Risiko bias dan ketidakadilan model diidentifikasi" },
+    { "id": "E6", "criterion": "E", "basis": "A", "text": "Risiko keamanan diidentifikasi: kebocoran data, prompt injection" },
+
+    { "id": "R1", "criterion": "R", "basis": "FH, US", "text": "Relevan bagi ilmu pengetahuan di bidangnya" },
+    { "id": "R2", "criterion": "R", "basis": "FH, US", "text": "Relevan bagi kebijakan organisasi atau regulasi" },
+    { "id": "R3", "criterion": "R", "basis": "SSH, UC, HV", "text": "Relevan bagi praktik: dapat dipakai dalam proses kerja nyata" },
+    { "id": "R4", "criterion": "R", "basis": "FH, US", "text": "Relevan bagi arah penelitian selanjutnya" },
+    { "id": "R5", "criterion": "R", "ask_user": true, "basis": "A", "text": "Sesuai dengan cakupan jurnal atau prosiding target" }
+  ]
+}
