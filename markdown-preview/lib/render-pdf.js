@@ -4,7 +4,6 @@ const { tmpdir } = require("node:os");
 const { join, basename } = require("node:path");
 
 const { existsSync, readdirSync, statSync } = require("node:fs");
-const { createRequire } = require("node:module");
 const path = require("node:path");
 
 const PLUGIN_ROOT = path.resolve(__dirname, "..");
@@ -44,14 +43,11 @@ function resolveMd2pdfCmd() {
   if (fromEnv && fromEnv.toLowerCase().endsWith(".js") && existsSync(fromEnv)) {
     return { cmd: process.execPath, extraArgs: [fromEnv], viaShell: false };
   }
-  try {
-    const require = createRequire(__filename);
-    const pkgDir = path.dirname(require.resolve("@amitdevx/md2pdf/package.json"));
-    const cliEntry = path.join(pkgDir, "dist", "cli", "index.js");
-    if (existsSync(cliEntry)) return { cmd: process.execPath, extraArgs: [cliEntry], viaShell: false };
-  } catch {
-    // fall through to the global install
-  }
+  // Looked up by path: md2pdf's "exports" hides package.json, so
+  // require.resolve("@amitdevx/md2pdf/package.json") always throws.
+  const localEntry = path.join(PLUGIN_ROOT, "node_modules", "@amitdevx", "md2pdf", "dist", "cli", "index.js");
+  if (existsSync(localEntry)) return { cmd: process.execPath, extraArgs: [localEntry], viaShell: false };
+
   const globalEntry = findGlobalCliEntry();
   if (globalEntry) return { cmd: process.execPath, extraArgs: [globalEntry], viaShell: false };
 
