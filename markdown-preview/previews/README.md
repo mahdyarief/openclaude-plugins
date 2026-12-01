@@ -43,6 +43,29 @@ Samples double as ready-to-use templates:
 - [apa7](samples/apa7.md) — APA 7 student paper
 - [cv](samples/cv.md) — one-page resume
 
+## Cover page
+
+`laporan-tugas` and `tugas-kuliah` add a cover page when the front matter asks for one. Only `sampul` and `judul` are required; a `;` inside a value starts a new line.
+
+```yaml
+---
+sampul: true
+judul: Judul Laporan
+jenis: Laporan Praktik Kerja Lapangan
+logo: logo.png            # relative to the document
+penulis: Nama Satu; Nama Dua
+nim: 2026010147
+pembimbing: Dr. Nama Pembimbing
+prodi: Program Studi
+fakultas: Fakultas
+institusi: Universitas
+kota: Kota
+tahun: 2026
+---
+```
+
+The cover is unnumbered and the body starts at page 1. A logo only loads when the document is passed as a file path.
+
 ## Regenerate
 
 ```bash
