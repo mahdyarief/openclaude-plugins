@@ -190,7 +190,7 @@ Yang sudah diketahui: `pandoc` pertama di PATH mesin pengembang melaporkan versi
 
 - [x] Pastikan pandoc mana yang dipakai plugin dan versinya; tentukan versi minimum.
 - [x] Uji `sample.md` → DOCX dengan satu dokumen acuan (`--reference-doc`) untuk gaya laporan Indonesia. Nilai hasilnya pada tabel, rumus, dan Mermaid.
-- [ ] Putuskan bersama pemilik repo: layak dikerjakan atau tidak. Tampilan DOCX tidak akan mengikuti tema CSS; butuh satu dokumen acuan Word per keluarga tema.
+- [x] Putuskan bersama pemilik repo: layak dikerjakan atau tidak. **Keputusan pemilik repo (2026-12-01): tidak dikerjakan; plugin cukup Markdown ke PDF.** Tampilan DOCX tidak akan mengikuti tema CSS; butuh satu dokumen acuan Word per keluarga tema.
 
 ---
 
@@ -289,7 +289,7 @@ Dokumen acuan dibuat dari `reference.docx` bawaan pandoc dengan menyunting `word
 
 Yang tidak ikut sama sekali, karena berasal dari CSS tema atau opsi md2pdf: penomoran otomatis heading, margin 4/3/3/4 cm, daftar isi, nomor halaman, keterangan Gambar/Tabel otomatis, dan semua konvensi posisi (kop surat, kolom tanda tangan, halaman judul). Margin, nomor halaman, dan penomoran heading bisa dibawa oleh dokumen acuan [dibaca; tidak diuji]. Gambar tidak teruji karena `sample.md` tidak memuat gambar.
 
-**3. Keputusan (menunggu pemilik repo).**
+**3. Keputusan: DOCX tidak dikerjakan** (pemilik repo, 2026-12-01: cukup Markdown ke PDF). Catatan di bawah disimpan sebagai alasan bila pertanyaannya muncul lagi.
 
 DOCX dari pandoc layak sebagai "draf yang bisa disunting di Word", bukan sebagai padanan tema. Biaya yang terlihat dari uji ini:
 
