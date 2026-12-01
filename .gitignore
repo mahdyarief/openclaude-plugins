@@ -43,3 +43,7 @@ Thumbs.db
 # graft graph cache artifacts (regenerable — source files ARE committed)
 **/graft/.graph/
 **/graft/.cache/
+
+# Python build artifacts
+__pycache__/
+*.egg-info/
