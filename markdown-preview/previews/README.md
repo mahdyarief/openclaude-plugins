@@ -1,6 +1,6 @@
 # Theme Previews
 
-Every theme rendered from the same [`sample.md`](sample.md). Click a thumbnail for the full PDF.
+Each theme is rendered from [`sample.md`](sample.md), or from its own file in [`samples/`](samples/) when the theme has a convention of its own. Click a thumbnail for the full PDF.
 
 ## Plugin themes
 
@@ -21,6 +21,23 @@ Every theme rendered from the same [`sample.md`](sample.md). Click a thumbnail f
 | [![dracula](dracula.png)](dracula.pdf)<br>**dracula** | [![nord](nord.png)](nord.pdf)<br>**nord** | |
 
 The built-in "dark" themes use a white page in print by design; only accents change.
+
+## Templates per theme
+
+Samples double as ready-to-use templates:
+
+- [surat-dinas](samples/surat-dinas.md) — official letter
+- [notulen](samples/notulen.md) — meeting minutes
+- [memo](samples/memo.md) — executive briefing
+- [teknis](samples/teknis.md) — SOP / technical note
+- [proposal](samples/proposal.md) — grant proposal
+- [laporan-tugas](samples/laporan-tugas.md) — Indonesian academic report
+- [tugas-kuliah](samples/tugas-kuliah.md) — Indonesian campus report
+- [naskah](samples/naskah.md) — short-story manuscript
+- [artikel](samples/artikel.md) — magazine long-form
+- [zine](samples/zine.md) — opinion essay
+- [tufte](samples/tufte.md) — lecture notes with sidenotes
+- [catatan-buku](samples/catatan-buku.md) — reading notes
 
 ## Regenerate
 
