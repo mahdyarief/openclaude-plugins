@@ -239,5 +239,27 @@ console.log("PASS  theme keys");
   console.log("PASS  document title");
 }
 
+// Front-matter `theme:` must not override the theme chosen through the tool.
+{
+  const { withoutFrontMatterTheme } = require("./lib/render-pdf.js");
+  assert.strictEqual(
+    withoutFrontMatterTheme("---\ntitle: T\ntheme: github\nauthor: Budi\n---\n# J\n"),
+    "---\ntitle: T\nauthor: Budi\n---\n# J\n"
+  );
+  // Nothing left in the block: drop it, or "---\n---" prints as two rules.
+  assert.strictEqual(withoutFrontMatterTheme("---\ntheme: github\n---\n# J\n"), "# J\n");
+  assert.strictEqual(withoutFrontMatterTheme("---\r\ntheme: x\r\ntitle: T\r\n---\r\n# J\r\n"), "---\ntitle: T\n---\n# J\r\n");
+  // Untouched: no front matter, no theme key, a nested key, body text.
+  for (const same of [
+    "# J\n\ntheme: github\n",
+    "---\ntitle: T\n---\n# J\n",
+    "---\nmermaid:\n  theme: dark\n---\n# J\n",
+    "---\ntitle: T\n---\n\ntheme: github\n",
+  ]) {
+    assert.strictEqual(withoutFrontMatterTheme(same), same);
+  }
+  console.log("PASS  front-matter theme");
+}
+
 process.exit(failed === 0 ? 0 : 1);
 

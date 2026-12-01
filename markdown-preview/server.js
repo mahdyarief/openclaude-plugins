@@ -21,7 +21,7 @@ const PLUGIN_THEMES = THEME_NAMES.filter((name) => !THEMES[name].builtin);
 const THEME_DESCRIPTION =
   `Theme. Plugin themes: ${PLUGIN_THEMES.map((name) => `${name} (${THEMES[name].description})`).join("; ")}. ` +
   `md2pdf built-ins: ${BUILTIN_THEMES.join(", ")}. ` +
-  "Or an absolute path to a .css file. Defaults to 'default'.";
+  "Or an absolute path to a .css file. Defaults to 'default'. A `theme:` key in the document's front matter is ignored.";
 const NO_TOC_DESCRIPTION = THEME_NAMES.filter((name) => THEMES[name].toc === false).join(", ");
 
 const TOOLS = [

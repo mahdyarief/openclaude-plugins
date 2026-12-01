@@ -231,7 +231,9 @@ Dokumen yang sama dirender lewat `renderPdf(..., { theme: "kontrak" })` dengan l
 
 Akibatnya: dokumen dari Obsidian atau alat lain yang kebetulan punya kunci `theme` akan salah tema, atau gagal dirender bila nilainya bukan nama tema bawaan md2pdf. Nama tema plugin (`kontrak`, `jurnal`, ...) di front matter juga gagal, karena md2pdf mencarinya di daftar bawaannya sendiri.
 
-Perbaikan yang disarankan (belum dikerjakan): buang baris `theme:` dari front matter salinan markdown sebelum render, di tempat yang sama dengan `withTitle()`. Kalau pemilik repo ingin front matter boleh memilih tema, plugin yang harus membacanya lalu meneruskannya ke `resolveTheme()`, dengan aturan "argumen tool menang".
+**Diperbaiki di v2.8.1** atas permintaan pemilik repo: `withoutFrontMatterTheme()` di `lib/render-pdf.js` membuang baris `theme:` dari salinan yang dirender. Kelima kasus di atas dirender ulang dan semuanya memakai `kontrak`; `title:` buatan penulis tetap dipakai. Batasnya: hanya `theme: nilai` satu baris yang dibuang.
+
+Perbaikan yang disarankan semula: buang baris `theme:` dari front matter salinan markdown sebelum render, di tempat yang sama dengan `withTitle()`. Kalau pemilik repo ingin front matter boleh memilih tema, plugin yang harus membacanya lalu meneruskannya ke `resolveTheme()`, dengan aturan "argumen tool menang".
 
 **2. Membaca kunci lain tanpa dependensi baru.** [diuji]
 

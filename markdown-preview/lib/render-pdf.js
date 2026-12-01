@@ -384,6 +384,21 @@ function autoNumberCaptions(md) {
   return out.join("\n");
 }
 
+// md2pdf lets a front-matter `theme:` override --theme, and fails the render
+// when the name is not one of its built-ins. The theme chosen through the tool
+// must win, so the key is dropped from the copy that gets rendered.
+// shortcut: only a one-line `theme: value` is removed; a YAML block value would leave its continuation lines behind
+function withoutFrontMatterTheme(markdown) {
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(markdown);
+  if (!fm) return markdown;
+  const lines = fm[1].split(/\r?\n/);
+  const kept = lines.filter((line) => !/^theme\s*:/.test(line));
+  if (kept.length === lines.length) return markdown;
+  const rest = markdown.slice(fm[0].length);
+  // An emptied block is removed whole: "---\n---" would print as two rules.
+  return kept.some((line) => line.trim()) ? `---\n${kept.join("\n")}\n---\n${rest}` : rest;
+}
+
 // md2pdf takes the document title, which {title} in a header/footer prints,
 // from front-matter `title`, else from the file name. Supply the first H1
 // when the author set no title.
@@ -413,7 +428,7 @@ async function renderPdf(markdown, outputPath, options = {}) {
     markdown = autoNumberCaptions(markdown);
   }
 
-  markdown = withTitle(markdown);
+  markdown = withTitle(withoutFrontMatterTheme(markdown));
 
   // md2pdf only loads local images from the markdown file's own folder, so a
   // document read from disk is rendered from a hidden copy beside it.
@@ -539,6 +554,7 @@ async function renderPdf(markdown, outputPath, options = {}) {
 
 module.exports = {
   withTitle,
+  withoutFrontMatterTheme,
   renderPdf,
   DEFAULT_THEME,
   hasManualHeadingNumbers,
