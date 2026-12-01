@@ -1,3 +1,15 @@
+---
+sampul: true
+judul: Laporan Praktik Kerja Lapangan di Perpustakaan Kota Sukamaju
+jenis: Laporan Praktik Kerja Lapangan
+penulis: Bima Prasetya; Saraswati Anggraeni
+pembimbing: Dr. Laksmi Wardhani, M.Hum.
+prodi: Program Studi Ilmu Perpustakaan
+institusi: Universitas Nusaraya
+kota: Sukamaju
+tahun: 2026
+---
+
 # Pendahuluan
 
 ## Latar Belakang

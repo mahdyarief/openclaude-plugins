@@ -267,5 +267,26 @@ console.log("PASS  theme keys");
   console.log("PASS  front-matter theme");
 }
 
+// Cover page: only on request, only with a title, values escaped.
+{
+  const { frontMatterValues, coverHtml, checkStructure } = require("./lib/render-pdf.js");
+  const doc = '---\nsampul: true\njudul: "Uji <A> & B"\npenulis: Budi; Siti\nnim: 123\ntahun: 2026\n---\n# Isi\n';
+  const values = frontMatterValues(doc);
+  assert.deepStrictEqual(values, { sampul: "true", judul: "Uji <A> & B", penulis: "Budi; Siti", nim: "123", tahun: "2026" });
+  assert.deepStrictEqual(frontMatterValues("# Tanpa front matter\n\njudul: x\n"), {});
+  const html = coverHtml(values);
+  assert.ok(html.includes('<p class="sampul-judul">Uji &lt;A&gt; &amp; B</p>'), html);
+  assert.ok(html.includes("<strong>Budi<br>Siti</strong><br>NIM 123"), html);
+  assert.ok(html.includes('<p class="sampul-lembaga">2026</p>'), html);
+  assert.ok(!html.includes("sampul-logo") && !html.includes("sampul-pembimbing"), html);
+  assert.strictEqual(coverHtml({ judul: "Tanpa permintaan" }), null);
+  assert.strictEqual(coverHtml({ sampul: "true" }), null);
+
+  assert.deepStrictEqual(checkStructure("laporan-tugas", doc), []);
+  assert.ok(checkStructure("laporan-tugas", "---\nsampul: true\n---\n# Isi\n").some((w) => w.includes("butuh kunci `judul`")));
+  assert.ok(checkStructure("memo", doc).some((w) => w.includes("tidak punya halaman sampul")));
+  console.log("PASS  cover page");
+}
+
 process.exit(failed === 0 ? 0 : 1);
 

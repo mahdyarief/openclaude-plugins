@@ -217,6 +217,16 @@ function checkStructure(themeKey, markdown) {
     }
   }
 
+  // A requested cover page that will not appear, and why.
+  const fm = frontMatterValues(markdown);
+  if (`${fm.sampul}`.toLowerCase() === "true") {
+    if (!config.cover) {
+      warnings.push(`Sampul: tema ${themeKey} tidak punya halaman sampul; pakai laporan-tugas atau tugas-kuliah.`);
+    } else if (!fm.judul) {
+      warnings.push("Sampul: `sampul: true` butuh kunci `judul` di front matter; halaman sampul tidak dibuat.");
+    }
+  }
+
   // Front matter that belongs before the chapters must not sit at chapter level.
   if (themeKey === "laporan-tugas") {
     for (const line of lines) {
@@ -402,6 +412,55 @@ function withoutFrontMatterTheme(markdown) {
   return kept.some((line) => line.trim()) ? `---\n${kept.join("\n")}\n---\n${rest}` : rest;
 }
 
+// Top-level `key: value` pairs of the front matter, as strings.
+// shortcut: no nested YAML or lists; switch to md2pdf's gray-matter when a key needs structure
+function frontMatterValues(markdown) {
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(markdown);
+  const values = {};
+  if (!fm) return values;
+  for (const line of fm[1].split(/\r?\n/)) {
+    const m = /^([A-Za-z_][\w-]*)\s*:\s*(.*)$/.exec(line);
+    if (m) values[m[1]] = m[2].trim().replace(/^(["'])(.*)\1$/, "$2");
+  }
+  return values;
+}
+
+// Cover page for the report themes, built from front matter when the author
+// asks for it with `sampul: true`. Returned as HTML for md2pdf's --cover-page,
+// which renders it with the theme, leaves it unnumbered and starts the body
+// at page 1. The theme styles the .sampul classes. ";" in a value breaks the line.
+function coverHtml(values) {
+  if (`${values.sampul}`.toLowerCase() !== "true" || !values.judul) return null;
+  // Split on ";" before escaping, or the ";" of "&lt;" would break the line too.
+  const esc = (text) =>
+    `${text}`
+      .split(/\s*;\s*/)
+      .map((part) => part.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"))
+      .join("<br>");
+  const lines = (...parts) => parts.filter(Boolean).join("<br>");
+  const blocks = [
+    ["sampul-judul", esc(values.judul)],
+    ["sampul-jenis", values.jenis && esc(values.jenis)],
+    ["sampul-logo", values.logo && `<img src="${esc(values.logo)}" alt="">`],
+    [
+      "sampul-penulis",
+      values.penulis && lines("Oleh:", `<strong>${esc(values.penulis)}</strong>`, values.nim && `NIM ${esc(values.nim)}`),
+    ],
+    ["sampul-pembimbing", values.pembimbing && lines("Pembimbing:", esc(values.pembimbing))],
+    [
+      "sampul-lembaga",
+      lines(
+        ...["prodi", "fakultas", "institusi", "kota", "tahun"].map((key) => values[key] && esc(values[key]))
+      ),
+    ],
+  ];
+  const body = blocks
+    .filter(([, html]) => html)
+    .map(([name, html]) => `<p class="${name}">${html}</p>`)
+    .join("\n");
+  return `<div class="sampul">\n${body}\n</div>\n`;
+}
+
 // md2pdf takes the document title, which {title} in a header/footer prints,
 // from front-matter `title`, else from the file name. Supply the first H1
 // when the author set no title.
@@ -420,6 +479,7 @@ function withTitle(markdown) {
 async function renderPdf(markdown, outputPath, options = {}) {
   const tmpDir = await mkdtemp(join(tmpdir(), "md-preview-pdf-"));
   let besidePath = null;
+  let coverPath = null;
   try {
   let mdPath = join(tmpDir, "input.md");
   const pdfPath = outputPath || join(tmpDir, "output.pdf");
@@ -465,6 +525,14 @@ async function renderPdf(markdown, outputPath, options = {}) {
     }
     const mermaidTheme = options.mermaidTheme || config.mermaid || "default";
     const toc = options.toc ?? (config.toc !== false);
+
+  // Written next to the document so a relative logo path resolves like any
+  // other local image.
+  const cover = config.cover ? coverHtml(frontMatterValues(markdown)) : null;
+  if (cover) {
+    coverPath = join(path.dirname(mdPath), `.${basename(tmpDir)}-sampul.md`);
+    await writeFile(coverPath, cover, "utf-8");
+  }
 
   // Generic pass-through for scalar CLI flags. Key = option name as accepted
   // by markdown_to_pdf callers; value = md2pdf CLI flag.
@@ -514,6 +582,7 @@ async function renderPdf(markdown, outputPath, options = {}) {
     "--mermaid-theme", mermaidTheme,
     ...(toc ? ["--toc"] : []),
           ...(toc && config.tocTitle ? ["--toc-title", config.tocTitle] : []),
+    ...(coverPath ? ["--cover-page", coverPath] : []),
     ...formatArgs,
     // Some clients send booleans as strings; anything else is a position.
     ...(pageNumbers === "false"
@@ -554,12 +623,15 @@ async function renderPdf(markdown, outputPath, options = {}) {
     // folder is safe to remove. Otherwise it contains the returned file.
     if (outputPath) await rm(tmpDir, { recursive: true, force: true }).catch(() => {});
     if (besidePath) await rm(besidePath, { force: true }).catch(() => {});
+    if (coverPath) await rm(coverPath, { force: true }).catch(() => {});
   }
 }
 
 module.exports = {
   withTitle,
   withoutFrontMatterTheme,
+  frontMatterValues,
+  coverHtml,
   renderPdf,
   DEFAULT_THEME,
   hasManualHeadingNumbers,

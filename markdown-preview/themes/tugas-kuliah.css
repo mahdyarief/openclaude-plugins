@@ -63,3 +63,18 @@ a { color: var(--md2pdf-color-link); text-decoration: none; }
 .toc-list a { color: #000 !important; }
 .toc-separator { display: none; }
 blockquote p:last-child { margin-bottom: 0; }
+
+/* Halaman sampul dari front matter (`sampul: true`). Tinggi 21cm muat di
+   area isi A4 dengan margin 4/3 cm. */
+.sampul {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 21cm;
+}
+.sampul p { margin: 0; text-indent: 0 !important; text-align: center !important; line-height: 1.5; }
+.sampul-judul { font-size: 14pt; font-weight: bold; text-transform: uppercase; }
+.sampul-jenis { text-transform: uppercase; }
+.sampul-logo img { width: 4cm; height: auto; }
+.sampul-lembaga { font-weight: bold; text-transform: uppercase; }

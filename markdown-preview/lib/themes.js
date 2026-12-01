@@ -5,6 +5,7 @@
 // autoNumbered lists the theme's own ::before selectors; when the document
 // already numbers its headings, those selectors are neutralised.
 // defaults are page options the theme needs but CSS cannot express.
+// cover: front matter `sampul: true` adds a cover page (see coverHtml in lib/render-pdf.js).
 // signatureTable: the last table is signature columns, so automatic captions skip it.
 
 const ID_REPORT_MARGINS = {
@@ -69,7 +70,8 @@ const THEMES = {
   },
   "laporan-tugas": {
     description: "Indonesian academic report: Times 12pt, spasi 1.5, BAB otomatis, tiap BAB halaman baru",
-    conventions: ["# untuk Abstrak/Daftar Pustaka/Lampiran", "## untuk BAB", "### dan #### untuk subbab"],
+    conventions: ["# untuk Abstrak/Daftar Pustaka/Lampiran", "## untuk BAB", "### dan #### untuk subbab", "front matter `sampul: true` dengan judul, penulis, nim, dst. membuat halaman sampul"],
+    cover: true,
     mermaid: "neutral",
     tocTitle: "Daftar Isi",
     autoNumbered: ["h2:not(.toc-title)::before", "h3::before", "h4::before"],
@@ -130,7 +132,8 @@ const THEMES = {
   },
   "tugas-kuliah": {
     description: "Indonesian campus report: Times 12pt, spasi 1.5, BAB I / 1.1 otomatis",
-    conventions: ["# per BAB", "## dan ### untuk subbab", "tulis heading tanpa nomor manual"],
+    conventions: ["# per BAB", "## dan ### untuk subbab", "tulis heading tanpa nomor manual", "front matter `sampul: true` dengan judul, penulis, nim, dst. membuat halaman sampul"],
+    cover: true,
     mermaid: "neutral",
     tocTitle: "Daftar Isi",
     autoNumbered: ["h1::before", "h2:not(.toc-title)::before", "h3::before"],

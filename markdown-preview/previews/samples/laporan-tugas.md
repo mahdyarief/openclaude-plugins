@@ -1,3 +1,17 @@
+---
+sampul: true
+judul: Pengaruh Kebiasaan Membaca terhadap Kemampuan Menulis Argumentatif Siswa Kelas XI
+jenis: Laporan Penelitian
+penulis: Anindya Kusumawardani
+nim: 2026010147
+pembimbing: Dr. Yohanes Paramarta, M.Pd.
+prodi: Program Studi Pendidikan Bahasa Indonesia
+fakultas: Fakultas Keguruan dan Ilmu Pendidikan
+institusi: Universitas Nusaraya
+kota: Sukamaju
+tahun: 2026
+---
+
 # ABSTRAK
 
 Penelitian ini menguji pengaruh kebiasaan membaca terhadap kemampuan menulis argumentatif siswa kelas XI di SMA Negeri 3 Sukamaju. Data dari 96 siswa dianalisis dengan regresi linear sederhana. Hasil menunjukkan pengaruh positif yang signifikan: kebiasaan membaca menyumbang 34% variasi skor menulis.
