@@ -1,7 +1,9 @@
 // Regenerate theme previews: node previews/build.cjs
-// Renders sample.md with every theme to previews/<theme>.pdf, plus a page-1
-// thumbnail (<theme>.png) when poppler's pdftoppm is on PATH.
+// Renders sample.md with every theme to previews/<theme>.pdf, plus a thumbnail
+// (<theme>.png) made from a second render without a TOC when poppler's
+// pdftoppm is on PATH.
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
@@ -31,15 +33,21 @@ function hasPdftoppm() {
   let failed = 0;
   for (const theme of themes) {
     const pdf = path.join(DIR, `${theme}.pdf`);
+    const thumbPdf = path.join(os.tmpdir(), `md-preview-thumb-${process.pid}-${theme}.pdf`);
     try {
       await renderPdf(md, pdf, { theme });
       if (thumbs) {
-        execFileSync("pdftoppm", ["-png", "-r", "50", "-f", "1", "-l", "1", "-singlefile", pdf, path.join(DIR, theme)]);
+        // Page 1 of a TOC document is mostly the table of contents, so the
+        // thumbnail comes from a TOC-free render.
+        await renderPdf(md, thumbPdf, { theme, toc: false });
+        execFileSync("pdftoppm", ["-png", "-r", "50", "-f", "1", "-l", "1", "-singlefile", thumbPdf, path.join(DIR, theme)]);
       }
       console.log(`ok    ${theme}`);
     } catch (e) {
       failed++;
       console.error(`fail  ${theme}: ${e.message}`);
+    } finally {
+      fs.rmSync(thumbPdf, { force: true });
     }
   }
   if (!thumbs) console.warn("pdftoppm not found: thumbnails skipped");
