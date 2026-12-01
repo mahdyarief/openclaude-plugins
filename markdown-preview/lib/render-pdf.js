@@ -126,44 +126,14 @@ const HEADLESS_BROWSER = resolveHeadlessBrowser();
 // Default theme: clean, print-optimized with Inter + JetBrains Mono.
 const DEFAULT_THEME = "default";
 
-// Mermaid theme per md2pdf theme (matches amitdevx/md2pdf theme mapping).
-const MERMAID_THEMES = {
-  default: "default",
-  github: "base",
-  "obsidian-light": "default",
-  "obsidian-dark": "dark",
-  dracula: "dark",
-  nord: "neutral",
-  academic: "neutral",
-  "catatan-buku": "neutral",
-  jurnal: "neutral",
-  "paper-jict": "neutral",
-  "tugas-kuliah": "neutral",
-  "laporan-tugas": "neutral",
-  artikel: "base",
-  tufte: "neutral",
-  proposal: "base",
-  naskah: "neutral",
-  "surat-dinas": "neutral",
-  memo: "base",
-  teknis: "default",
-  notulen: "neutral",
-  zine: "neutral",
-};
+// Theme behaviour (Mermaid theme, TOC, numbering, page defaults) lives in
+// lib/themes.js so the renderer, the server descriptions and list_themes
+// cannot drift apart. Unknown themes (custom CSS paths) use the defaults.
+const THEMES = require("./themes.js");
 
-// A table of contents breaks the layout of these document types.
-const NO_TOC_THEMES = new Set(["jurnal", "paper-jict", "artikel", "tufte", "naskah", "surat-dinas", "memo", "notulen", "zine"]);
-
-// Themes that number headings themselves through CSS counters + ::before.
-// When the document already carries its own numbers, both appear ("I. 1. ...").
-const AUTO_NUMBERED_THEMES = {
-  jurnal: ['h2:not(.toc-title)::before', "h3::before"],
-  "paper-jict": ['h2:not(.toc-title)::before', "h3::before"],
-  "tugas-kuliah": ["h1::before", "h2:not(.toc-title)::before", "h3::before"],
-  teknis: ["h2:not(.toc-title)::before", "h3::before"],
-  proposal: ["h2:not(.toc-title)::before", "h3::before"],
-  "laporan-tugas": ["h2:not(.toc-title)::before", "h3::before", "h4::before"],
-};
+function themeConfig(themeKey) {
+  return THEMES[themeKey] || {};
+}
 
 // A heading whose text already starts with its own number: "1.", "1.2",
 // "1.2.1", "I.", "BAB I", "BAB 1", "A.", "1)". Requires punctuation or a
@@ -209,33 +179,13 @@ async function suppressAutoNumbering(themePath, selectors, tmpDir) {
   return overridePath;
 }
 
-const TOC_TITLES = {
-  "tugas-kuliah": "Daftar Isi",
-  "paper-jict": "Daftar Isi",
-  "laporan-tugas": "Daftar Isi",
-  "catatan-buku": "Daftar Isi",
-  academic: "Contents",
-  proposal: "Daftar Isi",
-  teknis: "Contents",
-};
-
-// Page setup a theme needs but CSS cannot express (margins belong to the PDF
-// renderer). Applied only where the caller gave no value of their own.
-// Indonesian academic standard: atas 4, kanan 3, bawah 3, kiri 4 cm.
-const ID_REPORT_MARGINS = { marginTop: "4cm", marginRight: "3cm", marginBottom: "3cm", marginLeft: "4cm" };
-const THEME_DEFAULTS = {
-  "laporan-tugas": ID_REPORT_MARGINS,
-  "tugas-kuliah": { ...ID_REPORT_MARGINS, tocPageBreak: true },
-  // A one-page official letter must not carry a stray "1" in the footer.
-  "surat-dinas": { pageNumbers: false },
-};
 const MARGIN_KEYS = ["margin", "marginTop", "marginRight", "marginBottom", "marginLeft"];
 
 function applyThemeDefaults(themeKey, options) {
   const set = (v) => v !== undefined && v !== null && `${v}`.trim() !== "";
   const hasMargin = MARGIN_KEYS.some((k) => set(options[k]));
   const out = { ...options };
-  for (const [k, v] of Object.entries(THEME_DEFAULTS[themeKey] || {})) {
+  for (const [k, v] of Object.entries(themeConfig(themeKey).defaults || {})) {
     if (MARGIN_KEYS.includes(k) ? !hasMargin : !set(out[k])) out[k] = v;
   }
   return out;
@@ -366,13 +316,13 @@ async function renderPdf(markdown, outputPath, options = {}) {
 
   // Avoid double numbering: themes that add their own counters are neutralised
   // when the markdown headings already carry numbers.
-  const autoSelectors = AUTO_NUMBERED_THEMES[themeKey];
-  if (autoSelectors && existsSync(theme) && hasManualHeadingNumbers(markdown)) {
-    theme = await suppressAutoNumbering(theme, autoSelectors, tmpDir);
-  }
-  const mermaidTheme =
-    options.mermaidTheme || MERMAID_THEMES[themeKey] || MERMAID_THEMES.default;
-  const toc = options.toc ?? !NO_TOC_THEMES.has(themeKey);
+      const config = themeConfig(themeKey);
+    const autoSelectors = config.autoNumbered;
+    if (autoSelectors && existsSync(theme) && hasManualHeadingNumbers(markdown)) {
+      theme = await suppressAutoNumbering(theme, autoSelectors, tmpDir);
+    }
+    const mermaidTheme = options.mermaidTheme || config.mermaid || "default";
+    const toc = options.toc ?? (config.toc !== false);
 
   // Generic pass-through for scalar CLI flags. Key = option name as accepted
   // by markdown_to_pdf callers; value = md2pdf CLI flag.
@@ -420,7 +370,7 @@ async function renderPdf(markdown, outputPath, options = {}) {
     "--theme", theme,
     "--mermaid-theme", mermaidTheme,
     ...(toc ? ["--toc"] : []),
-    ...(toc && TOC_TITLES[themeKey] ? ["--toc-title", TOC_TITLES[themeKey]] : []),
+          ...(toc && config.tocTitle ? ["--toc-title", config.tocTitle] : []),
     ...formatArgs,
     ...(options.pageNumbers === false
       ? []
@@ -465,7 +415,6 @@ async function renderPdf(markdown, outputPath, options = {}) {
 module.exports = {
   renderPdf,
   DEFAULT_THEME,
-  MERMAID_THEMES,
   hasManualHeadingNumbers,
   applyThemeDefaults,
   themeKeyOf,

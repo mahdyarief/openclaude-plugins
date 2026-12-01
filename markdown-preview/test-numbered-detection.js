@@ -73,6 +73,23 @@ console.log("PASS  theme keys");
   console.log("PASS  theme defaults");
 }
 
+// Registry: one entry per theme, and every plugin theme has a CSS file.
+{
+  const BUILTINS = ["github", "obsidian-light", "obsidian-dark", "dracula", "nord"];
+  const THEMES = require("./lib/themes.js");
+  const cssFiles = fs
+    .readdirSync(path.join(__dirname, "themes"))
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => f.slice(0, -4));
+  for (const name of cssFiles) assert.ok(THEMES[name], `missing registry entry: ${name}`);
+  for (const name of Object.keys(THEMES)) {
+    if (BUILTINS.includes(name)) continue;
+    assert.ok(cssFiles.includes(name), `registry entry without CSS: ${name}`);
+  }
+  assert.strictEqual(Object.keys(THEMES).length, 21);
+  console.log("PASS  theme registry");
+}
+
 // Page numbers: surat-dinas defaults to off, an explicit true wins.
 {
   assert.strictEqual(applyThemeDefaults("surat-dinas", {}).pageNumbers, false);
