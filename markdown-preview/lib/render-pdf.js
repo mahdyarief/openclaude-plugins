@@ -218,6 +218,8 @@ const ID_REPORT_MARGINS = { marginTop: "4cm", marginRight: "3cm", marginBottom: 
 const THEME_DEFAULTS = {
   "laporan-tugas": ID_REPORT_MARGINS,
   "tugas-kuliah": { ...ID_REPORT_MARGINS, tocPageBreak: true },
+  // A one-page official letter must not carry a stray "1" in the footer.
+  "surat-dinas": { pageNumbers: false },
 };
 const MARGIN_KEYS = ["margin", "marginTop", "marginRight", "marginBottom", "marginLeft"];
 
@@ -410,9 +412,11 @@ async function renderPdf(markdown, outputPath, options = {}) {
     "--theme", theme,
     "--mermaid-theme", mermaidTheme,
     ...(toc ? ["--toc"] : []),
-    ...(toc && TOC_TITLES[themeKey] ? ["--toc-title", TOC_TITLES[themeName]] : []),
+    ...(toc && TOC_TITLES[themeKey] ? ["--toc-title", TOC_TITLES[themeKey]] : []),
     ...formatArgs,
-    "--page-numbers",
+    ...(options.pageNumbers === false
+      ? []
+      : ["--page-numbers", ...(typeof options.pageNumbers === "string" ? [options.pageNumbers] : [])]),
     // md2pdf's cache keys on markdown content only, so edited theme CSS would be ignored.
     "--no-cache",
     // Without --force md2pdf silently skips an existing outputPath and still exits 0.

@@ -99,6 +99,11 @@ const TOOLS = [
           description:
             "Custom HTML template for the running footer. Tokens: {title}, {pageNumber}, {totalPages}, {date}. Overrides `footer` when set.",
         },
+        pageNumbers: {
+          type: ["boolean", "string"],
+          description:
+            "Page numbers: false hides them, true (default) uses md2pdf's default position, or a position string (top-left, top-center, top-right, bottom-left, bottom-center, bottom-right). surat-dinas defaults to false.",
+        },
         autoNumberCaptions: {
           type: "boolean",
           description:
@@ -222,6 +227,7 @@ async function dispatchTool(name, args) {
         footer: args.footer,
         headerTemplate: args.headerTemplate,
         footerTemplate: args.footerTemplate,
+        pageNumbers: args.pageNumbers,
         autoNumberCaptions: args.autoNumberCaptions,
       });
       if (args.open) openPath(pdfPath);

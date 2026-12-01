@@ -67,6 +67,14 @@ console.log("PASS  theme keys");
   console.log("PASS  theme defaults");
 }
 
+// Page numbers: surat-dinas defaults to off, an explicit true wins.
+{
+  assert.strictEqual(applyThemeDefaults("surat-dinas", {}).pageNumbers, false);
+  assert.strictEqual(applyThemeDefaults("surat-dinas", { pageNumbers: true }).pageNumbers, true);
+  assert.strictEqual(applyThemeDefaults("memo", {}).pageNumbers, undefined);
+  console.log("PASS  page number defaults");
+}
+
 // Captions: figures below the image, tables above, already-numbered untouched.
 {
   const img = "![Diagram](diagram.png)";
