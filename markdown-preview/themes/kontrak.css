@@ -1,0 +1,116 @@
+/* Kontrak — "Perjanjian". Indonesian agreement / decree: serif 12pt, spasi 1.5,
+   rata kanan-kiri. H1 is the document title, h1+p the document number, h2
+   becomes "Pasal N" automatically, numbered lists inside a pasal become ayat
+   (1), (2) with a., b. below them, and h3 is an unnumbered section head
+   (MENIMBANG, MENGINGAT, MEMUTUSKAN). The last table of the document is laid
+   out as signature columns: no rules, centered, with room to sign between the
+   header row and the first body row. Page margins use the defaults. */
+:root {
+  --md2pdf-font-family-body: 'Times New Roman', 'Liberation Serif', Times, serif;
+  --md2pdf-font-family-heading: 'Times New Roman', 'Liberation Serif', Times, serif;
+  --md2pdf-font-family-mono: 'Consolas', 'Courier New', monospace;
+  --md2pdf-font-size: 12pt;
+  --md2pdf-line-height: 1.5;
+  --md2pdf-color-bg: #ffffff;
+  --md2pdf-color-text: #000000;
+  --md2pdf-color-heading: #000000;
+  --md2pdf-color-text-muted: #333333;
+  --md2pdf-color-link: #000000;
+  --md2pdf-color-link-visited: #000000;
+  --md2pdf-color-code-bg: #f7f7f7;
+  --md2pdf-color-code-text: #111111;
+  --md2pdf-color-border: #000000;
+  --md2pdf-color-blockquote-border: #000000;
+  --md2pdf-color-hr: #000000;
+  --md2pdf-accent-color: #000000;
+  --md2pdf-accent-text: #ffffff;
+  --md2pdf-table-header-bg: #ffffff;
+  --md2pdf-table-stripe-bg: #ffffff;
+  --md2pdf-code-border-radius: 0;
+  --md2pdf-callout-border-radius: 0;
+  --md2pdf-blockquote-border-width: 2pt;
+}
+
+body { text-align: justify; }
+p { margin: 0 0 0.8em; }
+h1, h2, h3, h4 { border: none !important; padding: 0; page-break-after: avoid; color: #000 !important; }
+
+/* Judul dokumen dan nomor dokumen. */
+h1 {
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 14pt;
+  font-weight: bold;
+  line-height: 1.4;
+  margin: 0 0 0.4em;
+}
+h1 + p { text-align: center; margin: 0 0 2em; }
+
+/* Pasal: nomor otomatis di atas judul pasal. */
+.markdown-body { counter-reset: pasal; }
+h2:not(.toc-title) {
+  counter-increment: pasal;
+  text-align: center;
+  font-size: 12pt;
+  font-weight: bold;
+  line-height: 1.5;
+  margin: 1.6em 0 0.8em;
+}
+h2:not(.toc-title)::before { content: "Pasal " counter(pasal); display: block; }
+
+/* Kepala bagian tanpa nomor: MENIMBANG, MENGINGAT, MEMUTUSKAN. */
+h3 {
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 12pt;
+  font-weight: bold;
+  line-height: 1.5;
+  margin: 1.4em 0 0.6em;
+}
+h4 { font-size: 12pt; font-weight: bold; margin: 1em 0 0.3em; }
+
+/* Ayat: daftar bernomor tampil sebagai (1), (2); tingkat di bawahnya a., b. */
+ol { list-style: none; counter-reset: ayat; padding-left: 0; margin: 0 0 0.8em; }
+ol > li { counter-increment: ayat; position: relative; padding-left: 2.4em; margin: 0.15em 0; }
+ol > li::before { content: "(" counter(ayat) ")"; position: absolute; left: 0; }
+ol ol { margin: 0.15em 0 0; }
+ol ol > li { padding-left: 1.6em; }
+ol ol > li::before { content: counter(ayat, lower-alpha) "."; }
+ul { padding-left: 1.6em; margin: 0 0 0.8em; }
+li > p { margin: 0; }
+
+blockquote {
+  border: none !important;
+  margin: 1em 1.5em;
+  padding: 0;
+  font-style: normal;
+  color: #000 !important;
+}
+blockquote p { margin: 0 0 0.5em; }
+
+table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 11pt; text-align: left; }
+table tr { border: none; }
+table th, table td {
+  border: 0.6pt solid #000 !important;
+  padding: 4pt 7pt;
+  background: #ffffff !important;
+  color: #000 !important;
+  vertical-align: top;
+}
+table th { text-align: center; font-weight: bold; }
+
+/* Tabel terakhir dokumen dipakai sebagai kolom tanda tangan: baris kepala
+   menyebut pihak, ruang tanda tangan ada di atas baris nama. */
+table:not(:has(~ table)) { font-size: 12pt; margin-top: 2em; page-break-inside: avoid; table-layout: fixed; }
+table:not(:has(~ table)) th,
+table:not(:has(~ table)) td {
+  border: none !important;
+  text-align: center;
+  font-weight: normal;
+  padding: 0 8pt;
+}
+table:not(:has(~ table)) tbody tr:first-child td { padding-top: 5em; vertical-align: bottom; }
+
+hr { border: none; border-top: 0.6pt solid #000; height: 0; background: none; margin: 1.4em 0; }
+pre { font-size: 9.5pt; border: 0.6pt solid #bbbbbb; }
+a { color: #000; text-decoration: none; }

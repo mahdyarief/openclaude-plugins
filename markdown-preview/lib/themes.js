@@ -44,6 +44,13 @@ const THEMES = {
     mermaid: "neutral",
     autoNumbered: ["h2:not(.toc-title)::before", "h3::before"],
   },
+  kontrak: {
+    description: "Indonesian agreement or decree: Times 12pt, spasi 1.5, Pasal otomatis, kolom tanda tangan",
+    conventions: ["H1 judul, paragraf setelahnya nomor dokumen", "## menjadi Pasal N otomatis; tulis judul pasal tanpa nomor", "daftar bernomor menjadi ayat (1), (2)", "### kepala bagian tanpa nomor (MENIMBANG, MEMUTUSKAN)", "tabel terakhir menjadi kolom tanda tangan"],
+    toc: false,
+    mermaid: "neutral",
+    autoNumbered: ["h2::before"],
+  },
   "laporan-tugas": {
     description: "Indonesian academic report: Times 12pt, spasi 1.5, BAB otomatis, tiap BAB halaman baru",
     conventions: ["# untuk Abstrak/Daftar Pustaka/Lampiran", "## untuk BAB", "### dan #### untuk subbab"],

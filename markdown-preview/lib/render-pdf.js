@@ -136,11 +136,11 @@ function themeConfig(themeKey) {
 }
 
 // A heading whose text already starts with its own number: "1.", "1.2",
-// "1.2.1", "I.", "BAB I", "BAB 1", "A.", "1)". Requires punctuation or a
-// dotted level so a heading such as "2026 Outlook" or "3D Printing" is not
-// mistaken for one.
+// "1.2.1", "I.", "BAB I", "BAB 1", "Pasal 1", "A.", "1)". Requires punctuation
+// or a dotted level so a heading such as "2026 Outlook" or "3D Printing" is
+// not mistaken for one.
 const MANUAL_HEADING_RE =
-  /^#{1,6}\s+(BAB\s+(?:[IVXLC]+|\d+)\b|[IVXLC]+[.)]\s|[A-Z][.)]\s|\d+(?:\.\d+)+[.)]?\s|\d+[.)]\s)(.*)$/i;
+  /^#{1,6}\s+(BAB\s+(?:[IVXLC]+|\d+)\b|Pasal\s+\d+\b|[IVXLC]+[.)]\s|[A-Z][.)]\s|\d+(?:\.\d+)+[.)]?\s|\d+[.)]\s)(.*)$/i;
 
 // "1 Pendahuluan" has no punctuation, so it is only accepted when at least two
 // headings of the document look like that. One match alone could be a title

@@ -11,7 +11,7 @@ Each theme is rendered from [`sample.md`](sample.md), or from its own file in [`
 | [![tufte](tufte.png)](tufte.pdf)<br>**tufte** — lecture notes, sidenotes | [![proposal](proposal.png)](proposal.pdf)<br>**proposal** — research / grant | [![naskah](naskah.png)](naskah.pdf)<br>**naskah** — submission manuscript |
 | [![surat-dinas](surat-dinas.png)](surat-dinas.pdf)<br>**surat-dinas** — official letter | [![memo](memo.png)](memo.pdf)<br>**memo** — executive briefing | [![teknis](teknis.png)](teknis.pdf)<br>**teknis** — technical docs / SOP |
 | [![notulen](notulen.png)](notulen.pdf)<br>**notulen** — meeting minutes | [![zine](zine.png)](zine.pdf)<br>**zine** — brutalist essay | [![paper-jict](paper-jict.png)](paper-jict.pdf)<br>**paper-jict** — Indonesian journal paper (two-column) |
-| [![laporan-tugas](laporan-tugas.png)](laporan-tugas.pdf)<br>**laporan-tugas** — Indonesian report (BAB, 1.5 spacing) | | |
+| [![laporan-tugas](laporan-tugas.png)](laporan-tugas.pdf)<br>**laporan-tugas** — Indonesian report (BAB, 1.5 spacing) | [![kontrak](kontrak.png)](kontrak.pdf)<br>**kontrak** — agreement / decree (Pasal, signature columns) | |
 
 ## md2pdf built-in themes
 
@@ -38,6 +38,7 @@ Samples double as ready-to-use templates:
 - [zine](samples/zine.md) — opinion essay
 - [tufte](samples/tufte.md) — lecture notes with sidenotes
 - [catatan-buku](samples/catatan-buku.md) — reading notes
+- [kontrak](samples/kontrak.md) — cooperation agreement with signature columns
 
 ## Regenerate
 

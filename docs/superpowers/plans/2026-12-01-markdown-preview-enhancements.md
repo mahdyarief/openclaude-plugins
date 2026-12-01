@@ -141,13 +141,13 @@ Setiap tema baru berarti: `themes/<nama>.css`, entri registri, `previews/samples
 
 ### Tugas D1: `kontrak` — surat perjanjian / surat keputusan
 
-- [ ] Serif 12pt, rata kanan-kiri, spasi 1.5. H1 judul di tengah, kapital; paragraf setelahnya nomor dokumen.
-- [ ] `##` menjadi "Pasal N" otomatis di tengah, di atas judul pasal. Daftar bernomor di dalam pasal tampil sebagai ayat `(1)`, `(2)`.
-- [ ] `###` untuk kepala bagian tanpa nomor (MENIMBANG, MENGINGAT, MEMUTUSKAN), kapital, di tengah.
-- [ ] Tabel terakhir dokumen menjadi kolom tanda tangan: tanpa garis, rata tengah, baris tinggi untuk ruang tanda tangan.
-- [ ] Registri: tanpa TOC, `autoNumbered: ["h2::before"]`.
-- [ ] Deteksi penomoran manual: tambah `Pasal\s+\d+` ke `MANUAL_HEADING_RE`, dengan tes.
-- [ ] Margin memakai bawaan. Tidak ada angka pedoman yang dipastikan; jangan ditebak.
+- [x] Serif 12pt, rata kanan-kiri, spasi 1.5. H1 judul di tengah, kapital; paragraf setelahnya nomor dokumen.
+- [x] `##` menjadi "Pasal N" otomatis di tengah, di atas judul pasal. Daftar bernomor di dalam pasal tampil sebagai ayat `(1)`, `(2)`.
+- [x] `###` untuk kepala bagian tanpa nomor (MENIMBANG, MENGINGAT, MEMUTUSKAN), kapital, di tengah.
+- [x] Tabel terakhir dokumen menjadi kolom tanda tangan: tanpa garis, rata tengah, baris tinggi untuk ruang tanda tangan.
+- [x] Registri: tanpa TOC, `autoNumbered: ["h2::before"]`.
+- [x] Deteksi penomoran manual: tambah `Pasal\s+\d+` ke `MANUAL_HEADING_RE`, dengan tes.
+- [x] Margin memakai bawaan. Tidak ada angka pedoman yang dipastikan; jangan ditebak.
 
 ### Tugas D2: `apa7` — naskah gaya APA edisi 7
 

@@ -22,6 +22,9 @@ const numbered = [
   "## Bab 1 Pendahuluan",
   "## A. Latar Belakang",
   "## 1 Pendahuluan\n## 2 Metode",
+  "## Pasal 1",
+  "## Pasal 12 Ketentuan Penutup",
+  "## PASAL 3\n## PASAL 4",
 ];
 
 const unnumbered = [
@@ -31,6 +34,8 @@ const unnumbered = [
   "## 3D Printing",
   "## 4.5 juta pengguna", // bare number without punctuation after digits
   "## BAB tentang metode",
+  "## Pasal tentang sanksi",
+  "## Pasal-Pasal Peralihan",
   "## 5 Alasan Memakai AI", // a single bare number is not enough
 ];
 
