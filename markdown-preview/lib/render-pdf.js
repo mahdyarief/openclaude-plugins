@@ -1,4 +1,4 @@
-const { writeFile, mkdtemp, readFile } = require("node:fs/promises");
+const { writeFile, mkdtemp, readFile, rm } = require("node:fs/promises");
 const { execFile } = require("node:child_process");
 const { tmpdir } = require("node:os");
 const { join, basename } = require("node:path");
@@ -333,6 +333,7 @@ function autoNumberCaptions(md) {
 
 async function renderPdf(markdown, outputPath, options = {}) {
   const tmpDir = await mkdtemp(join(tmpdir(), "md-preview-pdf-"));
+  try {
   const mdPath = join(tmpDir, "input.md");
   const pdfPath = outputPath || join(tmpDir, "output.pdf");
 
@@ -442,6 +443,11 @@ async function renderPdf(markdown, outputPath, options = {}) {
   });
 
   return pdfPath;
+  } finally {
+    // With an explicit outputPath the result lives outside tmpDir, so the
+    // folder is safe to remove. Otherwise it contains the returned file.
+    if (outputPath) await rm(tmpDir, { recursive: true, force: true }).catch(() => {});
+  }
 }
 
 module.exports = {

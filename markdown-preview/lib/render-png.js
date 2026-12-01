@@ -1,4 +1,4 @@
-const { writeFile, mkdtemp } = require("node:fs/promises");
+const { writeFile, mkdtemp, rm } = require("node:fs/promises");
 const { execFile } = require("node:child_process");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
@@ -148,6 +148,7 @@ async function renderPng(markdown, outputPath) {
   await checkRequirements();
 
   const tmpDir = await mkdtemp(join(tmpdir(), "md-preview-png-"));
+  try {
   const mdPath = join(tmpDir, "input.md");
   const htmlPath = join(tmpDir, "output.html");
   const scriptPath = join(tmpDir, "screenshot.py");
@@ -194,6 +195,11 @@ async function renderPng(markdown, outputPath) {
   });
 
   return result;
+  } finally {
+    // With an explicit outputPath the PNG lives outside tmpDir, so the folder
+    // is safe to remove. Otherwise it contains the returned file.
+    if (outputPath) await rm(tmpDir, { recursive: true, force: true }).catch(() => {});
+  }
 }
 
 module.exports = { renderPng };
