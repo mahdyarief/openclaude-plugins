@@ -13,9 +13,10 @@ Centang kotak di berkas rencana setiap kali satu langkah selesai.
 
 ## Keadaan saat ini
 
-- Branch `main`, sinkron dengan `origin/main` di commit `4bd6021`.
-- Di working tree ada tiga berkas untracked peninggalan agen sebelumnya: `markdown-preview/themes/apa7.css`, `cv.css`, `kontrak.css`. Itu draf Fase D yang belum pernah dirender atau diperiksa. Pakai sebagai titik awal, tetapi cocokkan dengan spesifikasi tiap tugas dan perbaiki; jangan dianggap benar.
-- Karena ketiga CSS itu belum punya entri registri, `node test-numbered-detection.js` (di folder `markdown-preview/`) sekarang gagal dengan `missing registry entry: apa7`. Itu diharapkan. Sebelas blok tes lainnya lulus; tes harus lulus penuh setelah ketiga tema terdaftar.
+- Branch `main`. `origin/main` ada di `4bd6021`; commit sesudahnya belum di-push.
+- **D1 (`kontrak`) dan D2 (`apa7`) sudah di-commit** oleh agen sebelumnya yang dihentikan di tengah jalan: `7d6d7a3` dan `1ee25ef`. Hasilnya belum diperiksa siapa pun. Sebelum melanjutkan, periksa keduanya terhadap spesifikasi tugasnya: render contohnya, lihat setiap halaman sebagai gambar, dan perbaiki yang salah dalam commit terpisah.
+- **D3 (`cv`) setengah jadi di working tree, belum di-commit:** `themes/cv.css`, `previews/samples/cv.md`, `previews/cv.pdf`, `previews/cv.png`, dan perubahan di `lib/themes.js`, `previews/README.md`, serta berkas rencana. Perlakukan sebagai draf: periksa, selesaikan, lalu commit.
+- Jalankan `node test-numbered-detection.js` (di folder `markdown-preview/`) dulu untuk tahu titik awalnya; tes harus lulus penuh di akhir.
 - `markdown-preview/.ignore` adalah berkas buatan alat lain; abaikan dan jangan di-commit.
 
 ## Hal yang sudah diketahui, supaya tidak dicari ulang
