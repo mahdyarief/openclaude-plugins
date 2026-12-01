@@ -328,13 +328,25 @@ function resolveTheme(theme) {
 // above, figure captions below), producing auto-numbered captions without
 // touching the user's source. Already-numbered captions are left untouched to
 // avoid double numbering.
-function autoNumberCaptions(md) {
+function autoNumberCaptions(md, { skipLastTable = false } = {}) {
   const lines = md.split(/\r?\n/);
   let fig = 0;
   let tab = 0;
   const out = [];
   const imgRe = /^\s*!\[[^\]]*\]\([^)]+\)$/;
   const tableRe = /^\s*\|.*\|\s*$/;
+  const startsTable = (i) =>
+    tableRe.test(lines[i]) && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1]);
+  // A theme that lays out its last table as signature columns must not get
+  // "Tabel N." printed above the signatures.
+  let lastTable = -1;
+  if (skipLastTable) {
+    let fenced = false;
+    lines.forEach((line, i) => {
+      if (FENCE_RE.test(line)) fenced = !fenced;
+      else if (!fenced && startsTable(i)) lastTable = i;
+    });
+  }
   const alreadyFig = /^Gambar\s+\d+[.)]/i;
   const alreadyTab = /^Tabel\s+\d+[.)]/i;
   const nextNonEmpty = (from) => {
@@ -366,12 +378,7 @@ function autoNumberCaptions(md) {
       }
       continue;
     }
-    if (
-      tableRe.test(line) &&
-      i + 1 < lines.length &&
-      /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1]) &&
-      !(i > 0 && alreadyTab.test(lines[i - 1].trim()))
-    ) {
+    if (startsTable(i) && i !== lastTable && !(i > 0 && alreadyTab.test(lines[i - 1].trim()))) {
       tab++;
       out.push(`Tabel ${tab}.`);
     }
@@ -421,7 +428,9 @@ async function renderPdf(markdown, outputPath, options = {}) {
   // no <caption>, so CSS counters alone cannot number figures or tables.
   // Opt-in pre-processing adds "Gambar N." / "Tabel N." caption lines.
   if (options.autoNumberCaptions === true) {
-    markdown = autoNumberCaptions(markdown);
+    markdown = autoNumberCaptions(markdown, {
+      skipLastTable: themeConfig(themeKeyOf(options.theme || DEFAULT_THEME)).signatureTable === true,
+    });
   }
 
   markdown = withTitle(withoutFrontMatterTheme(markdown));

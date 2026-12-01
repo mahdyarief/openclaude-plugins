@@ -5,6 +5,7 @@
 // autoNumbered lists the theme's own ::before selectors; when the document
 // already numbers its headings, those selectors are neutralised.
 // defaults are page options the theme needs but CSS cannot express.
+// signatureTable: the last table is signature columns, so automatic captions skip it.
 
 const ID_REPORT_MARGINS = {
   marginTop: "4cm",
@@ -64,6 +65,7 @@ const THEMES = {
     toc: false,
     mermaid: "neutral",
     autoNumbered: ["h2::before"],
+    signatureTable: true,
   },
   "laporan-tugas": {
     description: "Indonesian academic report: Times 12pt, spasi 1.5, BAB otomatis, tiap BAB halaman baru",

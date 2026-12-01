@@ -166,6 +166,12 @@ console.log("PASS  theme keys");
     autoNumberCaptions(table),
     `Tabel 1.\n${table}`
   );
+  // Signature-table themes: every table but the last is captioned.
+  assert.strictEqual(
+    autoNumberCaptions(`${table}\n\nteks\n\n${table}`, { skipLastTable: true }),
+    `Tabel 1.\n${table}\n\nteks\n\n${table}`
+  );
+  assert.strictEqual(autoNumberCaptions(table, { skipLastTable: true }), table);
   console.log("PASS  caption placement");
 }
 
