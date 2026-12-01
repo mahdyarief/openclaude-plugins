@@ -166,10 +166,16 @@ const AUTO_NUMBERED_THEMES = {
 };
 
 // A heading whose text already starts with its own number: "1.", "1.2",
-// "1.2.1", "I.", "BAB I", "1)". Requires punctuation or a dotted level so a
-// heading such as "2026 Outlook" or "3D Printing" is not mistaken for one.
+// "1.2.1", "I.", "BAB I", "BAB 1", "A.", "1)". Requires punctuation or a
+// dotted level so a heading such as "2026 Outlook" or "3D Printing" is not
+// mistaken for one.
 const MANUAL_HEADING_RE =
-  /^#{1,6}\s+(BAB\s+[IVXLC]+\b|[IVXLC]+[.)]\s|\d+(?:\.\d+)+[.)]?\s|\d+[.)]\s)(.*)$/i;
+  /^#{1,6}\s+(BAB\s+(?:[IVXLC]+|\d+)\b|[IVXLC]+[.)]\s|[A-Z][.)]\s|\d+(?:\.\d+)+[.)]?\s|\d+[.)]\s)(.*)$/i;
+
+// "1 Pendahuluan" has no punctuation, so it is only accepted when at least two
+// headings of the document look like that. One match alone could be a title
+// such as "5 Alasan Memakai AI".
+const BARE_NUMBERED_HEADING_RE = /^#{1,6}\s+\d{1,2}\s+[A-Z]/;
 
 // A quantity reads like a number but continues with a lowercase word
 // ("4.5 juta pengguna"); a real heading continues with a title word.
@@ -177,16 +183,18 @@ const QUANTITY_TAIL_RE = /^[a-z]/;
 
 function hasManualHeadingNumbers(markdown) {
   const matches = [];
+  let bareNumbered = 0;
   for (const line of markdown.split(/\r?\n/)) {
     const m = MANUAL_HEADING_RE.exec(line);
     if (m) matches.push(m[2] || "");
+    if (BARE_NUMBERED_HEADING_RE.test(line)) bareNumbered++;
   }
   // Two or more numbered headings is conclusive on its own.
   if (matches.length >= 2) return true;
   if (matches.length === 1) {
-    return !QUANTITY_TAIL_RE.test(matches[0].trim());
+    if (!QUANTITY_TAIL_RE.test(matches[0].trim())) return true;
   }
-  return false;
+  return bareNumbered >= 2;
 }
 
 // Neutralise the theme's own counter-based numbering so a document that
