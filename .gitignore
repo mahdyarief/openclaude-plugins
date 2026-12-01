@@ -40,9 +40,8 @@ Thumbs.db
 .vscode/
 *.swp
 
-# graft graph cache artifacts (regenerable — source files ARE committed)
-**/graft/.graph/
-**/graft/.cache/
+# graft output (regenerable, not committed)
+**/graft/
 
 # Python build artifacts
 __pycache__/
