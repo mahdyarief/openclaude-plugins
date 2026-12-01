@@ -9,8 +9,9 @@ Cakupan saat ini: Sistem Informasi, Informatika, Teknologi, AI, dan bidang digit
 1. Parameter (bobot dan ambang) ditetapkan dan dikunci sebelum penilaian.
 2. Tiap kandidat topik dinilai pada 30 sub-kriteria FINER dengan skor 0–3 yang mengikuti kekuatan bukti.
 3. Empat syarat mutlak menggugurkan kandidat bila berskor 0.
-4. Skrip menghitung skor per kriteria, skor total berbobot, kekuatan, kelemahan, peringkat, keputusan, dan uji sensitivitas.
-5. Kandidat terpilih dipertajam menjadi pertanyaan penelitian dengan PICOC.
+4. Pernyataan pengguna tanpa dokumen pendukung paling tinggi bernilai 2.
+5. Skrip menghitung skor per kriteria, skor total berbobot, kekuatan, kelemahan, peringkat, keputusan, dan uji sensitivitas (perubahan peringkat dan perubahan keputusan saat bobot digeser).
+6. Kandidat terpilih dipertajam menjadi pertanyaan penelitian dengan PICOC.
 
 Hasil disimpan di proyek pengguna:
 

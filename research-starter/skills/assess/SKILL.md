@@ -34,9 +34,9 @@ Do not invent a new criteria file unless the user asks for one.
 2. **Scores follow evidence.**
    - 0: not met, or no evidence.
    - 1: partly met, or only an assumption. This is the ceiling for anything you did not look up.
-   - 2: met, with secondary evidence (summary, third-party report, estimate).
-   - 3: met, with primary evidence you actually opened (official document, checked data) or that the user supplied.
-3. **Never invent a source.** Every score of 2 or 3 carries `evidence` and `source` (URL, file path, or "user statement, <date>"). Mark anything unchecked as unverified.
+   - 2: met, with secondary evidence (summary, third-party report, estimate), or with the user's statement alone.
+   - 3: met, with primary evidence you actually opened: an official document, checked data, or a document the user gave you (letter, email, file). A statement without a document stays at 2.
+3. **Never invent a source.** Every score of 2 or 3 carries `evidence` and `source` (URL, file path, or exactly `user statement, <date>` for something the user only told you; the script rejects a 3 with that source). Mark anything unchecked as unverified.
 4. **Ask, do not guess.** Sub-criteria with `"ask_user": true` depend on facts only the researcher has (interest, team skills, data access, deadline, budget, stakeholder confirmation, target journal). Ask the user. With no answer, the score is at most 1.
 5. **Gates are not negotiable.** A sub-criterion with `"gate": true` scored 0 eliminates the candidate regardless of its total.
 6. **The decision comes from the rules.** Report what the script returns. Your own preference does not change it; you may add it separately, labelled as opinion.
@@ -51,7 +51,7 @@ Do not invent a new criteria file unless the user asks for one.
 4. **Gather evidence** for every sub-criterion: search literature, regulations and public data; read primary sources where it matters. Ask the user the `ask_user` items in one batch.
 5. **Write the assessment** to `research-starter/<slug>/assessment.json` in the user's project (schema below).
 6. **Run** `python <this skill's directory>/scripts/score.py research-starter/<slug>/assessment.json` from the user's project. It writes `report.md` next to the assessment. If it reports errors, fix the assessment and rerun; do not work around the validator.
-7. **Report**: the decision matrix, each candidate's decision, strengths, weaknesses with the improvement strategy, the sensitivity result, and the items only the user can confirm. Lead with the recommended candidate and its weakest criterion.
+7. **Report**: the decision matrix, each candidate's decision, strengths, weaknesses with the improvement strategy, the sensitivity result (say plainly when a weight shift changes the decision or the ranking), and the items only the user can confirm. Lead with the recommended candidate and its weakest criterion.
 8. **Sharpen the chosen candidate with PICOC** (Population, Intervention, Comparison, Outcome, Context) and state the final research question: "For [P] in [Context], does [I], compared with [C], produce [O]?" Append it to `report.md` under a "Pertanyaan Penelitian" heading.
 
 ## assessment.json

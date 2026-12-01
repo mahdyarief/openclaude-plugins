@@ -11,6 +11,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CRIT = ["F", "I", "N", "E", "R"]
+# An unsupported statement is not primary evidence: it caps at 2 until a document or data backs it.
+USER_SOURCES = ("user statement", "pernyataan pengguna")
 
 
 def load_field(name):
@@ -81,6 +83,8 @@ def score_candidate(field, cand):
             continue
         if v >= 2 and not (str(e.get("evidence", "")).strip() and str(e.get("source", "")).strip()):
             errs.append(f"{cand.get('id')}: {s['id']} skor {v} wajib punya evidence dan source")
+        if v == 3 and str(e.get("source", "")).strip().lower().startswith(USER_SOURCES):
+            errs.append(f"{cand.get('id')}: {s['id']} skor 3 tidak boleh hanya bersumber pernyataan pengguna; paling tinggi 2")
         per[s["criterion"]].append(v)
         if s.get("gate") and v == 0:
             gates.append(s["id"])
@@ -145,8 +149,12 @@ def evaluate(field, data):
     sens = []
     for c in CRIT:
         for sign in (1, -1):
-            order = ranking(results, shifted(w, c, sign * p["D_BOBOT"]))
-            sens.append({"criterion": c, "delta": sign * p["D_BOBOT"], "order": order, "changed": order != base})
+            sw = shifted(w, c, sign * p["D_BOBOT"])
+            order = ranking(results, sw)
+            dec = {r["id"]: decide(total(r["cs"], sw), r["cs"], r["gates"], p)[0] for r in results}
+            flips = [i for i in dec if dec[i] != by[i]["decision"]]
+            sens.append({"criterion": c, "delta": sign * p["D_BOBOT"], "order": order, "decisions": dec,
+                         "rank_changed": order != base, "flips": flips})
     return {"params": p, "basis": basis, "results": results, "ranking": base, "ties": ties, "sensitivity": sens}, []
 
 
@@ -179,11 +187,13 @@ def render(field, data, out):
         if r["ask"]:
             L.append("- Perlu dipastikan peneliti (skor 0 atau 1): " + ", ".join(r["ask"]))
         L.append("")
-    L += ["## Uji Sensitivitas", "", "| Perubahan bobot | Urutan peringkat | Peringkat berubah |", "|---|---|---|"]
+    L += ["## Uji Sensitivitas", "", "| Perubahan bobot | Urutan peringkat | Peringkat berubah | Keputusan berubah |", "|---|---|---|---|"]
     for s in out["sensitivity"]:
-        L.append(f"| {name[s['criterion']]} {s['delta']:+g} | {' > '.join(map(str, s['order'])) or '-'} | {'Ya' if s['changed'] else 'Tidak'} |")
-    changed = any(s["changed"] for s in out["sensitivity"])
-    L += ["", "Peringkat bergantung pada bobot." if changed else "Peringkat tidak berubah pada semua pergeseran bobot."]
+        flips = "; ".join(f"{i}: {s['decisions'][i]}" for i in s["flips"]) or "Tidak"
+        L.append(f"| {name[s['criterion']]} {s['delta']:+g} | {' > '.join(map(str, s['order'])) or '-'} | {'Ya' if s['rank_changed'] else 'Tidak'} | {flips} |")
+    L.append("")
+    L.append("Peringkat bergantung pada bobot." if any(s["rank_changed"] for s in out["sensitivity"]) else "Peringkat tidak berubah pada semua pergeseran bobot.")
+    L.append("Keputusan bergantung pada bobot." if any(s["flips"] for s in out["sensitivity"]) else "Keputusan tidak berubah pada semua pergeseran bobot.")
     for a, b in out["ties"]:
         L.append(f"Kandidat {a} dan {b} setara: selisih skor total kurang dari {p['M_SETARA']}.")
     return "\n".join(L) + "\n"
@@ -218,6 +228,18 @@ def selftest():
     bad["scores"]["F2"] = {"score": 3}
     _, errs = evaluate(field, {"candidates": [bad]})
     assert any("evidence" in e for e in errs)
+    usr = cand("A", 2)
+    usr["scores"]["F7"] = {"score": 3, "evidence": "e", "source": "User statement, 2026-01-01"}
+    _, errs = evaluate(field, {"candidates": [usr]})
+    assert any("pernyataan pengguna" in e for e in errs)
+    # Feasible 100, everything else 56: total 64 (conditional) reaches 69 (go) when Feasible gains weight.
+    flip = cand("A", 2, I1=1, I2=1, N1=1, E1=1, E3=1, R1=1, R2=1, **{f"F{i}": 3 for i in range(1, 13)})
+    o2, errs = evaluate(field, {"candidates": [flip]})
+    assert not errs, errs
+    assert o2["results"][0]["decision"] == "Lanjut dengan syarat"
+    up = next(s for s in o2["sensitivity"] if s["criterion"] == "F" and s["delta"] > 0)
+    assert up["flips"] == ["A"] and up["decisions"]["A"] == "Lanjut" and not up["rank_changed"]
+    assert "Keputusan bergantung pada bobot." in render(field, {}, o2)
     assert "Matriks Keputusan" in render(field, {}, out)
     print("selftest ok")
 
