@@ -18,6 +18,13 @@ const pluginThemes = fs
 const builtinThemes = ["github", "obsidian-light", "obsidian-dark", "dracula", "nord"];
 const themes = [...pluginThemes, ...builtinThemes];
 
+// A theme with its own convention gets a dedicated sample; everything else
+// keeps the shared research-paper sample.
+function sampleFor(theme) {
+  const own = path.join(DIR, "samples", `${theme}.md`);
+  return fs.existsSync(own) ? own : path.join(DIR, "sample.md");
+}
+
 function hasPdftoppm() {
   try {
     execFileSync("pdftoppm", ["-v"], { stdio: "ignore" });
@@ -28,10 +35,10 @@ function hasPdftoppm() {
 }
 
 (async () => {
-  const md = fs.readFileSync(path.join(DIR, "sample.md"), "utf8");
   const thumbs = hasPdftoppm();
   let failed = 0;
   for (const theme of themes) {
+    const md = fs.readFileSync(sampleFor(theme), "utf8");
     const pdf = path.join(DIR, `${theme}.pdf`);
     const thumbPdf = path.join(os.tmpdir(), `md-preview-thumb-${process.pid}-${theme}.pdf`);
     try {
