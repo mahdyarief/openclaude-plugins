@@ -285,7 +285,7 @@ async function dispatchTool(name, args) {
 }
 
 const server = new Server(
-  { name: "markdown-preview", version: require("./package.json").version },
+  { name: "markdown-preview", version: require("./.claude-plugin/plugin.json").version },
   { capabilities: { tools: {} } }
 );
 

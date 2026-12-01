@@ -1,6 +1,6 @@
 {
   "name": "markdown-preview",
-  "version": "2.8.2",
+  "private": true,
   "description": "MCP server for markdown to PDF/HTML/PNG conversion",
   "main": "server.js",
   "dependencies": {
@@ -8,6 +8,6 @@
     "@amitdevx/md2pdf": "^0.9.11"
   },
   "scripts": {
-    "start": "node server.js"
+    "start": "node launch.cjs"
   }
 }
