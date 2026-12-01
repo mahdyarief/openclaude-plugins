@@ -39,4 +39,16 @@ for (const h of unnumbered) {
 if (failed === 0) {
   console.log(`PASS  ${numbered.length + unnumbered.length} heading cases`);
 }
+
+// Theme page defaults: applied unless the caller set any margin of their own.
+{
+  const { applyThemeDefaults } = require("./lib/render-pdf.js");
+  assert.strictEqual(applyThemeDefaults("laporan-tugas", { margin: undefined }).marginLeft, "4cm");
+  assert.strictEqual(applyThemeDefaults("laporan-tugas", { margin: "2cm" }).marginLeft, undefined);
+  assert.strictEqual(applyThemeDefaults("tugas-kuliah", { marginTop: "1cm" }).tocPageBreak, true);
+  assert.strictEqual(applyThemeDefaults("tugas-kuliah", { marginTop: "1cm" }).marginLeft, undefined);
+  assert.deepStrictEqual(applyThemeDefaults("memo", { toc: true }), { toc: true });
+  console.log("PASS  theme defaults");
+}
+
 process.exit(failed === 0 ? 0 : 1);

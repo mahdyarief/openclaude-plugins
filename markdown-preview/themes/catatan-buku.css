@@ -1,29 +1,52 @@
-/* Catatan Buku (Karya) - clean note-taking style, low contrast for reading.
-   Inspired by modern note apps: comfortable, readable, minimal distraction. */
+/* Catatan Buku — "Notebook". Reading notes in the manner of iA Writer / Bear:
+   one humanist sans, warm greys, a single ink-blue accent, quotes as soft
+   highlight panels. White page: a tinted one leaves a white frame in print. */
 :root {
   --md2pdf-font-family-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
-  --md2pdf-font-family-heading: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
-  --md2pdf-font-family-code: 'Fira Code', 'Courier New', monospace;
-  --md2pdf-color-bg: #faf9f6;
+  --md2pdf-font-family-heading: 'Source Sans 3', 'Segoe UI Semibold', 'Segoe UI', system-ui, sans-serif;
+  --md2pdf-font-family-mono: 'Fira Code', 'Cascadia Mono', Consolas, monospace;
+  --md2pdf-color-bg: #ffffff;
   --md2pdf-color-text: #2b2b2b;
-  --md2pdf-color-muted: #6b6b6b;
+  --md2pdf-color-text-muted: #6b6b6b;
   --md2pdf-accent-color: #2456a6;
-  --md2pdf-accent-color-hover: #1d4078;
+  --md2pdf-color-link: var(--md2pdf-accent-color);
   --md2pdf-table-header-bg: #eceae3;
   --md2pdf-table-stripe-bg: #f4f3ef;
-  --md2pdf-border-color: #d8d4c8;
-  --md2pdf-code-bg: #f0ede3;
-  --md2pdf-code-color: #6b4a1e;
-  --md2pdf-heading-color: #1f1f1f;
-  --md2pdf-footnote-color: #7a7a7a;
-  --md2pdf-callout-bg: #f4f1ea;
-  --md2pdf-callout-border: #d8d0b8;
-  --md2pdf-callout-text: #3a3a3a;
-  --md2pdf-page-size: A4;
-  --md2pdf-page-margin: 22mm;
-  --md2pdf-body-font-size: 11pt;
+  --md2pdf-color-border: #d8d4c8;
+  --md2pdf-color-code-bg: #f0ede3;
+  --md2pdf-color-code-text: #6b4a1e;
+  --md2pdf-color-heading: #1f1f1f;
+  --md2pdf-color-hr: var(--md2pdf-color-border);
+  --md2pdf-font-size: 11pt;
   --md2pdf-line-height: 1.7;
-  --md2pdf-list-indent: 1.6em;
-  --md2pdf-blockquote-border: #cdc9b4;
-  --md2pdf-page-break-after: avoid;
+  --md2pdf-color-blockquote-border: #cdc9b4;
 }
+
+.markdown-body { max-width: 155mm; }
+h1, h2, h3, h4 { border: none !important; font-weight: 600; page-break-after: avoid; }
+h1 { font-size: 23pt; line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 0.3em; }
+h1 + p { font-size: 12pt; color: var(--md2pdf-color-text-muted); margin: 0 0 1.6em; }
+h2 { font-size: 14.5pt; margin: 1.9em 0 0.5em; padding-top: 0.5em;
+  border-top: 0.6pt solid var(--md2pdf-color-border) !important; }
+h2.toc-title { border-top: none !important; padding-top: 0; }
+h3 { font-size: 11.5pt; color: var(--md2pdf-accent-color); margin: 1.4em 0 0.3em; }
+h4 { font-size: 11pt; margin: 1.1em 0 0.2em; }
+p { margin: 0 0 0.8em; }
+
+/* Highlighted passage */
+blockquote { border: none !important; border-left: 2.5pt solid #d9b25f !important; background: #faf6ea;
+  margin: 1.1em 0; padding: 9pt 13pt; color: #3a3a3a; font-style: normal; break-inside: avoid; }
+blockquote p:last-child { margin-bottom: 0; }
+strong { font-weight: 600; }
+mark { background: #fbeeb8; padding: 0 1pt; }
+
+table { border-collapse: collapse; width: 100%; margin: 1.1em 0; font-size: 10pt; font-variant-numeric: tabular-nums; }
+table th, table td { border: none !important; border-bottom: 0.5pt solid var(--md2pdf-color-border) !important; padding: 5pt 9pt; text-align: left; }
+table th { font-weight: 600; border-bottom: 1pt solid #8a8573 !important; }
+pre { border: none; font-size: 9pt; line-height: 1.5; padding: 9pt 12pt; }
+code { font-size: 0.9em; }
+hr { border: none; height: 0; border-top: 0.6pt solid var(--md2pdf-color-border); margin: 2em 30%; }
+img, .mermaid, figure { display: block; margin: 1.2em auto; break-inside: avoid; }
+a { text-decoration: none; border-bottom: 0.5pt solid currentColor; }
+ul li::marker, ol li::marker { color: #8a8573; }
+.toc-list a { border-bottom: none; }

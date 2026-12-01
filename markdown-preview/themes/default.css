@@ -1,30 +1,48 @@
-/* Default theme - clean, print-optimized (baseline reference)
-   Variables: https://github.com/amitdevx/md2pdf/blob/main/src/themes/theme.css
-*/
+/* Default — "Docs". Clean general-purpose sans in the manner of Stripe /
+   Primer documentation: tight heading hierarchy, one blue accent, light
+   rule-only tables. Variable names: md2pdf dist/assets/css.d.ts. */
 :root {
-  --md2pdf-font-family-body: Inter, system-ui, -apple-system, sans-serif;
-  --md2pdf-font-family-heading: Inter, system-ui, -apple-system, sans-serif;
-  --md2pdf-font-family-code: JetBrains Mono, Consolas, monospace;
+  --md2pdf-font-family-body: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --md2pdf-font-family-heading: Inter, 'Segoe UI Semibold', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --md2pdf-font-family-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
   --md2pdf-color-bg: #ffffff;
   --md2pdf-color-text: #1a1a1a;
-  --md2pdf-color-muted: #6b7280;
+  --md2pdf-color-text-muted: #6b7280;
   --md2pdf-accent-color: #2563eb;
-  --md2pdf-accent-color-hover: #1d4ed8;
+  --md2pdf-color-link: var(--md2pdf-accent-color);
   --md2pdf-table-header-bg: #f3f4f6;
   --md2pdf-table-stripe-bg: #fafafa;
-  --md2pdf-border-color: #e5e7eb;
-  --md2pdf-code-bg: #f8fafc;
-  --md2pdf-code-color: #be185d;
-  --md2pdf-heading-color: #111827;
-  --md2pdf-footnote-color: #6b7280;
-  --md2pdf-callout-bg: #f0f9ff;
-  --md2pdf-callout-border: #bae6fd;
-  --md2pdf-callout-text: #1e40af;
-  --md2pdf-page-size: A4;
-  --md2pdf-page-margin: 20mm;
-  --md2pdf-body-font-size: 11pt;
+  --md2pdf-color-border: #e5e7eb;
+  --md2pdf-color-code-bg: #f8fafc;
+  --md2pdf-color-code-text: #be185d;
+  --md2pdf-color-heading: #111827;
+  --md2pdf-color-hr: var(--md2pdf-color-border);
+  --md2pdf-font-size: 11pt;
   --md2pdf-line-height: 1.65;
-  --md2pdf-list-indent: 1.6em;
-  --md2pdf-blockquote-border: #d1d5db;
-  --md2pdf-page-break-after: avoid;
+  --md2pdf-color-blockquote-border: #d1d5db;
 }
+
+h1, h2, h3, h4 { font-weight: 600; page-break-after: avoid; }
+h1 { font-size: 23pt; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.35em;
+  padding-bottom: 0.35em; border-bottom: 2pt solid var(--md2pdf-accent-color) !important; }
+h1 + p { font-size: 12pt; color: var(--md2pdf-color-text-muted); margin: 0 0 1.5em; }
+h2 { font-size: 15pt; letter-spacing: -0.01em; margin: 1.9em 0 0.5em; padding-bottom: 0.25em;
+  border-bottom: 0.6pt solid var(--md2pdf-color-border) !important; }
+h3 { font-size: 12pt; border: none !important; margin: 1.4em 0 0.3em; }
+h4 { font-size: 11pt; border: none !important; color: var(--md2pdf-color-text-muted);
+  text-transform: uppercase; letter-spacing: 0.06em; margin: 1.2em 0 0.2em; }
+p { margin: 0 0 0.8em; }
+
+blockquote { border: none !important; border-left: 2.5pt solid var(--md2pdf-accent-color) !important;
+  background: #f5f8ff; margin: 1.1em 0; padding: 9pt 13pt; color: #334155; font-style: normal; break-inside: avoid; }
+blockquote p:last-child { margin-bottom: 0; }
+
+table { border-collapse: collapse; width: 100%; margin: 1.1em 0; font-size: 10pt; font-variant-numeric: tabular-nums; }
+table th, table td { border: none !important; border-bottom: 0.5pt solid var(--md2pdf-color-border) !important;
+  padding: 5pt 9pt; text-align: left; }
+table th { font-weight: 600; border-bottom: 1pt solid #9ca3af !important; }
+pre { border: 0.5pt solid var(--md2pdf-color-border); font-size: 9pt; line-height: 1.5; padding: 9pt 12pt; }
+code { font-size: 0.9em; }
+hr { border: none; height: 0; border-top: 0.6pt solid var(--md2pdf-color-border); margin: 2em 0; }
+img, .mermaid, figure { display: block; margin: 1.2em auto; break-inside: avoid; }
+a { text-decoration: none; }

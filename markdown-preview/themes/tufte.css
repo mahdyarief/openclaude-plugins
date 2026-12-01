@@ -6,7 +6,7 @@
   --md2pdf-font-family-mono: 'Consolas', 'DejaVu Sans Mono', monospace;
   --md2pdf-font-size: 11pt;
   --md2pdf-line-height: 1.6;
-  --md2pdf-color-bg: #fffff8;
+  --md2pdf-color-bg: #ffffff;
   --md2pdf-color-text: #111111;
   --md2pdf-color-heading: #111111;
   --md2pdf-color-text-muted: #555555;
@@ -22,7 +22,6 @@
   --md2pdf-callout-border-radius: 0;
 }
 
-html, body { background: #fffff8; }
 .markdown-body { width: 64%; margin: 0; }
 h1, h2, h3, h4 { border: none !important; font-weight: normal; font-style: italic; page-break-after: avoid; }
 h1 { font-size: 26pt; line-height: 1.1; margin: 0.2em 0 0.3em; }

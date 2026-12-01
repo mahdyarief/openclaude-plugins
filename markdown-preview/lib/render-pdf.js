@@ -111,7 +111,7 @@ const MERMAID_THEMES = {
 };
 
 // A table of contents breaks the layout of these document types.
-const NO_TOC_THEMES = new Set(["jurnal", "artikel", "tufte", "naskah", "surat-dinas", "memo", "notulen", "zine"]);
+const NO_TOC_THEMES = new Set(["jurnal", "paper-jict", "artikel", "tufte", "naskah", "surat-dinas", "memo", "notulen", "zine"]);
 
 // Themes that number headings themselves through CSS counters + ::before.
 // When the document already carries its own numbers, both appear ("I. 1. ...").
@@ -168,8 +168,27 @@ const TOC_TITLES = {
   academic: "Contents",
   proposal: "Daftar Isi",
   teknis: "Contents",
-  "laporan-tugas": "Daftar Isi",
 };
+
+// Page setup a theme needs but CSS cannot express (margins belong to the PDF
+// renderer). Applied only where the caller gave no value of their own.
+// Indonesian academic standard: atas 4, kanan 3, bawah 3, kiri 4 cm.
+const ID_REPORT_MARGINS = { marginTop: "4cm", marginRight: "3cm", marginBottom: "3cm", marginLeft: "4cm" };
+const THEME_DEFAULTS = {
+  "laporan-tugas": ID_REPORT_MARGINS,
+  "tugas-kuliah": { ...ID_REPORT_MARGINS, tocPageBreak: true },
+};
+const MARGIN_KEYS = ["margin", "marginTop", "marginRight", "marginBottom", "marginLeft"];
+
+function applyThemeDefaults(themeKey, options) {
+  const set = (v) => v !== undefined && v !== null && `${v}`.trim() !== "";
+  const hasMargin = MARGIN_KEYS.some((k) => set(options[k]));
+  const out = { ...options };
+  for (const [k, v] of Object.entries(THEME_DEFAULTS[themeKey] || {})) {
+    if (MARGIN_KEYS.includes(k) ? !hasMargin : !set(out[k])) out[k] = v;
+  }
+  return out;
+}
 
 // Resolve a theme string to an md2pdf CLI --theme value.
 // Supports: built-in md2pdf themes, plugin-shipped custom themes (themes/<name>.css),
@@ -252,6 +271,7 @@ async function renderPdf(markdown, outputPath, options = {}) {
   // Look up by bare theme name so "jurnal", "jurnal.css" and a path to
   // themes/jurnal.css all map to the same entry.
   const themeKey = basename(themeName).replace(/\.css$/i, "");
+  options = applyThemeDefaults(themeKey, options);
 
   // Avoid double numbering: themes that add their own counters are neutralised
   // when the markdown headings already carry numbers.
@@ -367,4 +387,4 @@ async function renderPdf(markdown, outputPath, options = {}) {
   return pdfPath;
 }
 
-module.exports = { renderPdf, DEFAULT_THEME, MERMAID_THEMES, hasManualHeadingNumbers };
+module.exports = { renderPdf, DEFAULT_THEME, MERMAID_THEMES, hasManualHeadingNumbers, applyThemeDefaults };

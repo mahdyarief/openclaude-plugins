@@ -1,7 +1,7 @@
 /* Zine — "Brutalist". Essays and opinion pieces: Arial Black display type,
    pure black/white with one signal yellow, inverted heading slabs, heavy rules. */
 :root {
-  --md2pdf-font-family-body: 'Rockwell', 'Roboto Slab', 'Courier New', serif;
+  --md2pdf-font-family-body: 'Rockwell', 'Roboto Slab', 'Cambria', Georgia, serif;
   --md2pdf-font-family-heading: 'Arial Black', 'Helvetica Neue', Impact, sans-serif;
   --md2pdf-font-family-mono: 'Consolas', 'DejaVu Sans Mono', monospace;
   --md2pdf-font-size: 10.5pt;

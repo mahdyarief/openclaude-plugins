@@ -48,3 +48,4 @@ hr::after { content: "#"; }
 .mermaid, img, figure { break-inside: avoid; filter: grayscale(1); }
 a { text-decoration: none; }
 .toc-title { text-align: center; }
+pre, pre * { color: #000 !important; background: transparent !important; }

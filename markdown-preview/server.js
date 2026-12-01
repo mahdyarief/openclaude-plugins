@@ -45,7 +45,7 @@ const TOOLS = [
         toc: {
           type: "boolean",
           description:
-            "Generate a table of contents. Defaults to true except for themes where a TOC breaks the layout (jurnal, artikel, tufte, naskah, surat-dinas, memo, notulen, zine).",
+            "Generate a table of contents. Defaults to true except for themes where a TOC breaks the layout (jurnal, paper-jict, artikel, tufte, naskah, surat-dinas, memo, notulen, zine).",
         },
         tocDepth: {
           type: "number",
@@ -73,7 +73,7 @@ const TOOLS = [
         },
         margin: {
           type: "string",
-          description: "Page margin for all sides, e.g. '20mm'.",
+          description: "Page margin for all sides, e.g. '20mm'. When no margin is given, laporan-tugas and tugas-kuliah use the Indonesian academic 4/3/3/4 cm (top/right/bottom/left).",
         },
         marginTop: { type: "string", description: "Top page margin, e.g. '25mm'." },
         marginBottom: { type: "string", description: "Bottom page margin, e.g. '25mm'." },

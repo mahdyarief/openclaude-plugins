@@ -54,3 +54,5 @@ pre { border-left: 2pt solid var(--md2pdf-color-border); font-size: 8.8pt; }
 hr { border: none; height: 0.6pt; background: var(--md2pdf-color-border); margin: 2em 0 2em 14mm; }
 .mermaid, img, figure { break-inside: avoid; }
 .toc-title { font-family: var(--md2pdf-font-family-heading); font-weight: 300; }
+blockquote p:last-child { margin-bottom: 0; }
+h2:not(.toc-title) ~ blockquote { padding-top: 2pt; padding-bottom: 2pt; }
