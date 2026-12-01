@@ -15,7 +15,7 @@ const TOOLS = [
   {
     name: "markdown_to_pdf",
     description:
-      "Convert markdown content to a PDF file using md2pdf (Playwright/Chromium engine). Supports Mermaid diagrams, KaTeX math, syntax highlighting, tables, callouts, TOC, page numbers, and multiple built-in themes (default, github, obsidian-light, obsidian-dark, dracula, nord, academic) plus custom CSS themes. Returns the path to the generated PDF file.",
+      "Convert markdown content to a PDF file using md2pdf (Playwright/Chromium engine). Supports Mermaid diagrams, KaTeX math, syntax highlighting, tables, callouts, TOC, page numbers, running header/footer, and themes. See the `theme` parameter for the available names. Returns the path to the generated PDF file.",
     inputSchema: {
       type: "object",
       properties: {
@@ -253,7 +253,7 @@ async function dispatchTool(name, args) {
 }
 
 const server = new Server(
-  { name: "markdown-preview", version: "2.1.0" },
+  { name: "markdown-preview", version: require("./package.json").version },
   { capabilities: { tools: {} } }
 );
 
