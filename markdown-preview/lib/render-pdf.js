@@ -283,10 +283,11 @@ function resolveTheme(theme) {
 
 // md2pdf serializes images as bare <img> and tables as bare <table>; it never
 // emits <figure>/<figcaption>/<caption>, so pure-CSS caption counters are
-// impossible. This opt-in pre-pass injects "Gambar N." before each image and
-// "Tabel N." before each table, producing auto-numbered captions without
-// touching the user's source. Already-numbered captions ("Gambar 1.") are left
-// untouched to avoid double numbering.
+// impossible. This opt-in pre-pass injects "Gambar N." below each image and
+// "Tabel N." above each table (Indonesian formal convention: table captions
+// above, figure captions below), producing auto-numbered captions without
+// touching the user's source. Already-numbered captions are left untouched to
+// avoid double numbering.
 function autoNumberCaptions(md) {
   const lines = md.split(/\r?\n/);
   let fig = 0;
@@ -296,12 +297,27 @@ function autoNumberCaptions(md) {
   const tableRe = /^\s*\|.*\|\s*$/;
   const alreadyFig = /^Gambar\s+\d+[.)]/i;
   const alreadyTab = /^Tabel\s+\d+[.)]/i;
+  const nextNonEmpty = (from) => {
+    for (let j = from; j < lines.length; j++) {
+      if (lines[j].trim() !== "") return lines[j].trim();
+    }
+    return "";
+  };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    if (imgRe.test(line) && !(i > 0 && alreadyFig.test(lines[i - 1].trim()))) {
-      fig++;
-      out.push(`Gambar ${fig}.`);
-    } else if (
+    if (imgRe.test(line)) {
+      // A caption may sit above (older documents) or below (current default).
+      const captionAbove = i > 0 && alreadyFig.test(lines[i - 1].trim());
+      const captionBelow = alreadyFig.test(nextNonEmpty(i + 1));
+      if (!captionAbove && !captionBelow) {
+        fig++;
+        out.push(line, "", `Gambar ${fig}.`);
+      } else {
+        out.push(line);
+      }
+      continue;
+    }
+    if (
       tableRe.test(line) &&
       i + 1 < lines.length &&
       /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1]) &&
@@ -435,5 +451,6 @@ module.exports = {
   hasManualHeadingNumbers,
   applyThemeDefaults,
   themeKeyOf,
+  autoNumberCaptions,
   assertShellSafe,
 };

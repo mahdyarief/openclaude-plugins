@@ -5,6 +5,7 @@ const {
   hasManualHeadingNumbers,
   applyThemeDefaults,
   themeKeyOf,
+  autoNumberCaptions,
   assertShellSafe,
 } = require("./lib/render-pdf.js");
 
@@ -64,6 +65,26 @@ console.log("PASS  theme keys");
   assert.strictEqual(applyThemeDefaults("tugas-kuliah", { marginTop: "1cm" }).marginLeft, undefined);
   assert.deepStrictEqual(applyThemeDefaults("memo", { toc: true }), { toc: true });
   console.log("PASS  theme defaults");
+}
+
+// Captions: figures below the image, tables above, already-numbered untouched.
+{
+  const img = "![Diagram](diagram.png)";
+  assert.strictEqual(autoNumberCaptions(img), `${img}\n\nGambar 1.`);
+  assert.strictEqual(
+    autoNumberCaptions(`${img}\n\nGambar 1. Diagram alur`),
+    `${img}\n\nGambar 1. Diagram alur`
+  );
+  assert.strictEqual(
+    autoNumberCaptions(`Gambar 1. Diagram alur\n${img}`),
+    `Gambar 1. Diagram alur\n${img}`
+  );
+  const table = "| A | B |\n|---|---|\n| 1 | 2 |";
+  assert.strictEqual(
+    autoNumberCaptions(table),
+    `Tabel 1.\n${table}`
+  );
+  console.log("PASS  caption placement");
 }
 
 // Shell fallback only accepts arguments cmd.exe would not reinterpret.

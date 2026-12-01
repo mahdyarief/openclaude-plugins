@@ -175,6 +175,20 @@ p:has(+ table) + table {
   break-before: avoid-page !important;
   page-break-before: avoid !important;
 }
+
+/* Keterangan gambar di bawah gambar (konvensi dokumen formal: keterangan
+   tabel di atas, keterangan gambar di bawah). Teks "Gambar N." menempel ke
+   gambar di atasnya, spasi 1,0, rata tengah. */
+img + p,
+.mermaid + p {
+  break-before: avoid-page;
+  page-break-before: avoid;
+  line-height: 1.0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center;
+  text-indent: 0;
+}
 table, pre, img, .mermaid, figure {
   break-before: avoid-page;
   page-break-before: avoid;

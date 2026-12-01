@@ -102,7 +102,7 @@ const TOOLS = [
         autoNumberCaptions: {
           type: "boolean",
           description:
-            "Inject auto-numbered 'Gambar N.' and 'Tabel N.' caption lines before each image/table (md2pdf emits no <figure>/<caption>, so this pre-pass is required for figure/table numbering). Already-numbered captions are left untouched.",
+            "Inject auto-numbered caption lines: 'Gambar N.' below each image and 'Tabel N.' above each table (md2pdf emits no <figure>/<caption>, so this pre-pass is required for figure/table numbering). Already-numbered captions are left untouched.",
         },
         open: {
           type: "boolean",
