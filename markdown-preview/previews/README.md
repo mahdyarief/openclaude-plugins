@@ -11,7 +11,7 @@ Each theme is rendered from [`sample.md`](sample.md), or from its own file in [`
 | [![tufte](tufte.png)](tufte.pdf)<br>**tufte** — lecture notes, sidenotes | [![proposal](proposal.png)](proposal.pdf)<br>**proposal** — research / grant | [![naskah](naskah.png)](naskah.pdf)<br>**naskah** — submission manuscript |
 | [![surat-dinas](surat-dinas.png)](surat-dinas.pdf)<br>**surat-dinas** — official letter | [![memo](memo.png)](memo.pdf)<br>**memo** — executive briefing | [![teknis](teknis.png)](teknis.pdf)<br>**teknis** — technical docs / SOP |
 | [![notulen](notulen.png)](notulen.pdf)<br>**notulen** — meeting minutes | [![zine](zine.png)](zine.pdf)<br>**zine** — brutalist essay | [![paper-jict](paper-jict.png)](paper-jict.pdf)<br>**paper-jict** — Indonesian journal paper (two-column) |
-| [![laporan-tugas](laporan-tugas.png)](laporan-tugas.pdf)<br>**laporan-tugas** — Indonesian report (BAB, 1.5 spacing) | [![kontrak](kontrak.png)](kontrak.pdf)<br>**kontrak** — agreement / decree (Pasal, signature columns) | |
+| [![laporan-tugas](laporan-tugas.png)](laporan-tugas.pdf)<br>**laporan-tugas** — Indonesian report (BAB, 1.5 spacing) | [![kontrak](kontrak.png)](kontrak.pdf)<br>**kontrak** — agreement / decree (Pasal, signature columns) | [![apa7](apa7.png)](apa7.pdf)<br>**apa7** — APA 7 manuscript (double-spaced, title page) |
 
 ## md2pdf built-in themes
 
@@ -39,6 +39,7 @@ Samples double as ready-to-use templates:
 - [tufte](samples/tufte.md) — lecture notes with sidenotes
 - [catatan-buku](samples/catatan-buku.md) — reading notes
 - [kontrak](samples/kontrak.md) — cooperation agreement with signature columns
+- [apa7](samples/apa7.md) — APA 7 student paper
 
 ## Regenerate
 

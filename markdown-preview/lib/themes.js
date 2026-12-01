@@ -20,6 +20,13 @@ const THEMES = {
     mermaid: "neutral",
     tocTitle: "Contents",
   },
+  apa7: {
+    description: "APA 7th edition manuscript: Times New Roman 12pt, double-spaced, title page, hanging-indent references",
+    conventions: ["H1 judul; paragraf setelahnya penulis dan afiliasi (satu baris tiap butir)", "## pertama mulai di halaman baru", "## tebal di tengah, ### tebal kiri, #### tebal miring", "blockquote menjadi kutipan blok", "daftar terakhir menjadi daftar pustaka"],
+    toc: false,
+    mermaid: "neutral",
+    defaults: { margin: "2.54cm", pageNumbers: "top-right" },
+  },
   artikel: {
     description: "magazine long-form essay",
     conventions: ["paragraf setelah H1 adalah standfirst", "blockquote menjadi kutipan tarik", "H2 tampil sebagai kicker kapital"],

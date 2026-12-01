@@ -151,12 +151,12 @@ Setiap tema baru berarti: `themes/<nama>.css`, entri registri, `previews/samples
 
 ### Tugas D2: `apa7` — naskah gaya APA edisi 7
 
-- [ ] Times New Roman 12pt, spasi ganda, rata kiri, indentasi paragraf 0,5 inci.
-- [ ] H1 judul tebal di tengah; paragraf sesudahnya (penulis, afiliasi) di tengah. `##` pertama mulai di halaman baru, sehingga H1 dan baris penulis menjadi halaman judul.
-- [ ] Level heading: `##` tebal di tengah, `###` tebal rata kiri, `####` tebal miring rata kiri.
-- [ ] Tabel hanya garis horizontal. Blockquote menjadi kutipan blok menjorok 0,5 inci, tanpa miring.
-- [ ] Daftar terakhir dokumen menjadi daftar pustaka: tanpa penanda, hanging indent 0,5 inci.
-- [ ] Registri: tanpa TOC, `defaults: { margin: "2.54cm", pageNumbers: "top-right" }`.
+- [x] Times New Roman 12pt, spasi ganda, rata kiri, indentasi paragraf 0,5 inci.
+- [x] H1 judul tebal di tengah; paragraf sesudahnya (penulis, afiliasi) di tengah. `##` pertama mulai di halaman baru, sehingga H1 dan baris penulis menjadi halaman judul.
+- [x] Level heading: `##` tebal di tengah, `###` tebal rata kiri, `####` tebal miring rata kiri.
+- [x] Tabel hanya garis horizontal. Blockquote menjadi kutipan blok menjorok 0,5 inci, tanpa miring.
+- [x] Daftar terakhir dokumen menjadi daftar pustaka: tanpa penanda, hanging indent 0,5 inci.
+- [x] Registri: tanpa TOC, `defaults: { margin: "2.54cm", pageNumbers: "top-right" }`.
 
 ### Tugas D3: `cv` — riwayat hidup
 
