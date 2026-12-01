@@ -1,6 +1,8 @@
 // Regression test for renderer helpers in lib/render-pdf.js.
 // Run: node test-numbered-detection.js
 const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
 const {
   hasManualHeadingNumbers,
   applyThemeDefaults,
@@ -105,6 +107,56 @@ console.log("PASS  theme keys");
   assert.throws(() => assertShellSafe(["a&b"]), /Windows shell/);
   assert.doesNotThrow(() => assertShellSafe(["20mm"]));
   console.log("PASS  shell safety");
+}
+
+// Theme CSS may only declare variables md2pdf actually reads; unknown names
+// are ignored silently, so a typo would leave the theme looking default.
+{
+  // shortcut: daftar disalin dari md2pdf 0.9.x, perbarui saat md2pdf naik versi mayor
+  const allowed = new Set([
+    "font-family-body",
+    "font-family-heading",
+    "font-family-mono",
+    "font-size",
+    "line-height",
+    "color-bg",
+    "color-text",
+    "color-heading",
+    "color-link",
+    "color-link-visited",
+    "color-code-bg",
+    "color-code-text",
+    "color-border",
+    "color-blockquote-border",
+    "color-hr",
+    "color-text-muted",
+    "color-tag-bg",
+    "color-tag-text",
+    "accent-color",
+    "accent-text",
+    "margin-top",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "code-border-radius",
+    "callout-border-radius",
+    "blockquote-border-width",
+    "table-header-bg",
+    "table-stripe-bg",
+  ].map((name) => `--md2pdf-${name}`));
+
+  const themesDir = path.join(__dirname, "themes");
+  const unknown = [];
+  let declared = 0;
+  for (const file of fs.readdirSync(themesDir).filter((f) => f.endsWith(".css"))) {
+    const css = fs.readFileSync(path.join(themesDir, file), "utf8");
+    for (const match of css.matchAll(/(--md2pdf-[a-z0-9-]+)\s*:/g)) {
+      declared++;
+      if (!allowed.has(match[1])) unknown.push(`${file}: ${match[1]}`);
+    }
+  }
+  assert.deepStrictEqual(unknown, [], `unknown theme variables:\n${unknown.join("\n")}`);
+  console.log(`PASS  theme variables (${declared} declarations)`);
 }
 
 process.exit(failed === 0 ? 0 : 1);
