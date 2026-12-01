@@ -17,9 +17,15 @@ Hasil disimpan di proyek pengguna:
 
 ```
 research-starter/<slug>/
-├── assessment.json   skor, bukti, sumber, dan parameter (sumber data)
-├── kertas-kerja.md   kertas kerja: tiap sub-kriteria dengan skor, bukti, dan sumber
-└── report.md         matriks keputusan, rekomendasi, dan pertanyaan penelitian PICOC
+├── assessment.json      skor, bukti, sumber, parameter, dan narasi (sumber data)
+├── kelayakan-topik.md   dokumen untuk dibaca: Penilaian Kelayakan Topik Penelitian
+└── report.md            perbandingan semua kandidat
+
+`kelayakan-topik.md` selalu berkerangka sama: ringkasan dan keputusan, latar
+belakang, rumusan masalah dan PICOC, kelayakan pelaksanaan (data, rancangan,
+evaluasi, jadwal), kebaruan, etika, penilaian kelayakan, syarat dan langkah
+berikutnya, referensi, lalu lampiran kertas kerja dan parameter. Kerangka,
+angka, dan keputusan berasal dari skrip; narasi ditulis AI dari bukti yang sama.
 ```
 
 ## Pemakaian

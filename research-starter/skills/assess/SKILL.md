@@ -50,9 +50,10 @@ Do not invent a new criteria file unless the user asks for one.
 3. **Candidates**: turn a theme into at most three candidate research questions, each with problem, proposed artifact and context. Confirm them with the user.
 4. **Gather evidence** for every sub-criterion: search literature, regulations and public data; read primary sources where it matters. Ask the user the `ask_user` items in one batch.
 5. **Write the assessment** to `research-starter/<slug>/assessment.json` in the user's project (schema below).
-6. **Run** `python <this skill's directory>/scripts/score.py research-starter/<slug>/assessment.json` from the user's project. It writes `report.md` (decision matrix) and `kertas-kerja.md` (the worksheet: every sub-criterion with score, evidence and source) next to the assessment. Both are regenerated on every run, so never edit them by hand; change `assessment.json` and rerun. If it reports errors, fix the assessment and rerun; do not work around the validator.
-7. **Report**: the decision matrix, each candidate's decision, strengths, weaknesses with the improvement strategy, the sensitivity result (say plainly when a weight shift changes the decision or the ranking), and the items only the user can confirm. Lead with the recommended candidate and its weakest criterion.
-8. **Sharpen the chosen candidate with PICOC** (Population, Intervention, Comparison, Outcome, Context) and state the final research question: "For [P] in [Context], does [I], compared with [C], produce [O]?" Put both in `assessment.json` as `picoc` and `research_question`, then rerun the script; it renders them in `report.md`.
+6. **Run** `python <this skill's directory>/scripts/score.py research-starter/<slug>/assessment.json` from the user's project. It writes, next to the assessment, `report.md` (comparison of all candidates) and one `kelayakan-topik.md` per candidate that has a `narrative` (`kelayakan-topik-<id>.md` when several do). These files are regenerated on every run, so never edit them by hand; change `assessment.json` and rerun. If it reports errors, fix the assessment and rerun; do not work around the validator.
+7. **Write the narrative** for the recommended candidate (and any other the user wants documented), then rerun the script. See "The document" below.
+8. **Report**: the decision matrix, each candidate's decision, strengths, weaknesses with the improvement strategy, the sensitivity result (say plainly when a weight shift changes the decision or the ranking), and the items only the user can confirm. Lead with the recommended candidate and its weakest criterion.
+9. **Sharpen the chosen candidate with PICOC** (Population, Intervention, Comparison, Outcome, Context) and state the final research question: "For [P] in [Context], does [I], compared with [C], produce [O]?" Put both in `assessment.json` as `picoc` and `research_question` (top level, or inside a candidate), then rerun the script. Do this before step 7 when you write a narrative: the document needs them.
 
 ## assessment.json
 
@@ -74,6 +75,7 @@ Do not invent a new criteria file unless the user asks for one.
       "id": "A",
       "title": "…",
       "question": "…",
+      "narrative": { "ringkasan": "…", "verdict": { "F": "…", "I": "…", "N": "…", "E": "…", "R": "…" } },
       "scores": {
         "F1": { "score": 2, "evidence": "…", "source": "https://…" },
         "F2": { "score": 1, "evidence": "asumsi, belum diperiksa" }
@@ -85,6 +87,37 @@ Do not invent a new criteria file unless the user asks for one.
 
 `parameters` lists only the values that differ from the defaults. Every
 sub-criterion id in the criteria file needs a score for every candidate.
+
+## The document
+
+`kelayakan-topik.md` is the human-readable result: a topic feasibility assessment
+("Penilaian Kelayakan Topik Penelitian"). Do not call it a feasibility study; in
+academic usage that names a pilot study that tests whether a full study can be run.
+
+The script owns the outline, the numbers, the decision, the appendices and the
+"Dibuat dengan research-starter" footer, so every document has the same shape.
+You supply prose in `narrative`, all keys required, Markdown allowed (paragraphs,
+lists, tables, code blocks), **no headings**:
+
+| Key | Section it fills | Write |
+|---|---|---|
+| `ringkasan` | 1. Ringkasan | What the research is, then why the decision came out as it did. The decision table above it is generated. |
+| `latar_belakang` | 2. Latar Belakang | The problem and its evidence, with sources. |
+| `masalah_cakupan` | 3. Rumusan Masalah dan Cakupan | Problem statement, research questions, what is in and out of scope. |
+| `data` | 4.1 Data | Each data component: source, availability, risk. |
+| `rancangan` | 4.2 Rancangan Sistem | The artifact and what already exists versus what must be built. |
+| `evaluasi` | 4.3 Rancangan Evaluasi | Metrics, instruments, baselines, targets. |
+| `jadwal` | 4.4 Jadwal dan Peran | Timeline and who does what. |
+| `kebaruan` | 5. Kebaruan dan Target Publikasi | Closest prior work, the claimed gap, target venue. |
+| `etika` | 6. Etika, Kepatuhan, dan Risiko | Regulation, risks, mitigations. |
+| `langkah` | 8. Syarat dan Langkah Berikutnya | Concrete next actions in priority order, each tied to a weakness or an unproven item. |
+| `referensi` | 9. Referensi | The sources cited above. |
+| `verdict.F` … `verdict.R` | Assessment row under sections 2, 4, 5, 6 | One sentence per criterion: the main reason for its score. |
+
+Write for a reader who has not seen the scoring: full names, no sub-criterion
+codes (codes appear only in the appendix), every claim consistent with the
+evidence recorded in `scores`. If the user already has a draft, reuse its
+content rather than rewriting it.
 
 ## Limits to state when results will be cited
 

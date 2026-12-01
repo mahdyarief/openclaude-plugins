@@ -7,6 +7,7 @@ usage: score.py <assessment.json> [--out report.md]
 import argparse
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -133,7 +134,7 @@ def evaluate(field, data):
     results = []
     for c in cands:
         cs, gates, ask, e = score_candidate(field, c)
-        errs += e
+        errs += e + check_narrative(data, c)
         results.append({"id": c.get("id"), "title": c.get("title", ""), "cs": cs, "gates": gates, "ask": ask})
     if errs:
         return None, errs
@@ -205,50 +206,140 @@ def render(field, data, out):
             L.append("")
         if data.get("research_question"):
             L.append(cell(data["research_question"]))
-    return "\n".join(L) + "\n"
+    return "\n".join(L + footer()) + "\n"
 
 
 def cell(x):
     return str(x if x is not None else "").replace("|", "\\|").replace("\r", " ").replace("\n", " ").strip()
 
 
-def worksheet(field, data, out):
-    """The scoring worksheet: every sub-criterion with its score, evidence and source."""
-    name = {c: field["criteria"][c]["name"] for c in CRIT}
-    by = {r["id"]: r for r in out["results"]}
-    L = ["# Kertas Kerja Penilaian Topik Penelitian", ""]
-    if data.get("theme"):
-        L += [f"Tema: {cell(data['theme'])}", ""]
-    L += [f"Bidang: {field['label']}", ""]
-    meta = dict(data.get("context") or {})
-    for k in ("rater", "locked_at"):
-        if data.get(k):
-            meta[k] = data[k]
-    if meta:
-        L += ["| Hal | Isi |", "|---|---|"] + [f"| {cell(k)} | {cell(v)} |" for k, v in meta.items()] + [""]
-    L += ["Skala: 0 tidak terpenuhi atau tanpa bukti; 1 sebagian atau asumsi; 2 bukti sekunder atau pernyataan peneliti; 3 bukti primer.",
-          "G = syarat mutlak. P = hanya dapat dipastikan peneliti.", ""]
-    for c in data.get("candidates", []):
-        r = by[c["id"]]
-        L += [f"## Kandidat {c['id']}. {cell(c.get('title', ''))}", ""]
-        if c.get("question"):
-            L += [f"Pertanyaan: {cell(c['question'])}", ""]
-        for k in CRIT:
-            L += [f"### {name[k]} (skor {rnd(r['cs'][k])})", "", "| ID | Sub-kriteria | Tanda | Skor | Bukti | Sumber |", "|---|---|---|---|---|---|"]
-            for s in field["subcriteria"]:
-                if s["criterion"] != k:
-                    continue
-                e = c["scores"][s["id"]]
-                tag = " ".join(t for t, on in (("G", s.get("gate")), ("P", s.get("ask_user"))) if on)
-                L.append(f"| {s['id']} | {s['text']} | {tag} | {e['score']} | {cell(e.get('evidence'))} | {cell(e.get('source'))} |")
-            L.append("")
-        L += [f"Skor total {rnd(r['total'])}. Keputusan: **{r['decision']}**.", ""]
-    revs = data.get("revisions") or []
-    if revs:
-        L += ["## Revisi", "", "| Tanggal | Jenis | Perubahan | Alasan |", "|---|---|---|---|"]
-        L += [f"| {cell(v.get('date'))} | {cell(v.get('kind'))} | {cell(v.get('what'))} | {cell(v.get('why'))} |" for v in revs if isinstance(v, dict)]
+URL = "https://github.com/mahdyarief/openclaude-plugins/tree/main/research-starter"
+NARR = ["ringkasan", "latar_belakang", "masalah_cakupan", "data", "rancangan", "evaluasi", "jadwal", "kebaruan", "etika", "langkah", "referensi"]
+PICOC = ["population", "intervention", "comparison", "outcome", "context"]
+LABEL = {"duration": "Durasi", "team": "Tim", "budget": "Anggaran", "target_publication": "Target publikasi"}
+
+
+def version():
+    try:
+        with open(os.path.join(HERE, "..", "..", "..", ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+            return " v" + json.load(f)["version"]
+    except (OSError, ValueError, KeyError):
+        return ""
+
+
+def footer():
+    return ["", "---", "", f"Dibuat dengan [research-starter]({URL}){version()}: penilaian topik penelitian dengan kerangka FINER + PICOC."]
+
+
+def check_narrative(data, c):
+    """A candidate with a narrative gets a feasibility study; its parts must be complete so every study has the same outline."""
+    n, errs, cid = c.get("narrative"), [], c.get("id")
+    if n is None:
+        return errs
+    if not isinstance(n, dict):
+        return [f"{cid}: narrative harus objek"]
+    for k in NARR:
+        v = n.get(k)
+        if not isinstance(v, str) or not v.strip():
+            errs.append(f"{cid}: narrative.{k} belum diisi")
+            continue
+        fence = False
+        for line in v.splitlines():
+            if line.lstrip().startswith("```"):
+                fence = not fence
+            elif not fence and line.startswith("#"):
+                errs.append(f"{cid}: narrative.{k} tidak boleh memuat judul; kerangka ditetapkan skrip")
+                break
+    v = n.get("verdict") if isinstance(n.get("verdict"), dict) else {}
+    for k in CRIT:
+        if not str(v.get(k, "")).strip():
+            errs.append(f"{cid}: narrative.verdict.{k} belum diisi")
+    pic = c.get("picoc") or data.get("picoc") or {}
+    for k in PICOC:
+        if not str(pic.get(k, "")).strip():
+            errs.append(f"{cid}: picoc.{k} belum diisi")
+    if not str(c.get("research_question") or data.get("research_question") or "").strip():
+        errs.append(f"{cid}: research_question belum diisi")
+    return errs
+
+
+def sheet(field, c, r, h):
+    """Worksheet tables for one candidate: every sub-criterion with its score, evidence and source."""
+    name = {k: field["criteria"][k]["name"] for k in CRIT}
+    L = ["Skala: 0 tidak terpenuhi atau tanpa bukti; 1 sebagian atau asumsi; 2 bukti sekunder atau pernyataan peneliti; 3 bukti primer.",
+         "G = syarat mutlak. P = hanya dapat dipastikan peneliti.", ""]
+    for k in CRIT:
+        L += [f"{h} {name[k]} (skor {rnd(r['cs'][k])})", "", "| ID | Sub-kriteria | Tanda | Skor | Bukti | Sumber |", "|---|---|---|---|---|---|"]
+        for s in field["subcriteria"]:
+            if s["criterion"] != k:
+                continue
+            e = c["scores"][s["id"]]
+            tag = " ".join(t for t, on in (("G", s.get("gate")), ("P", s.get("ask_user"))) if on)
+            L.append(f"| {s['id']} | {s['text']} | {tag} | {e['score']} | {cell(e.get('evidence'))} | {cell(e.get('source'))} |")
         L.append("")
-    return "\n".join(L).rstrip() + "\n"
+    return L
+
+
+def kajian(field, data, out, c):
+    """The topic feasibility assessment for one candidate (not a feasibility or pilot study). The outline is fixed here; prose comes from the assessment."""
+    name = {k: field["criteria"][k]["name"] for k in CRIT}
+    p, n = out["params"], c["narrative"]
+    r = next(x for x in out["results"] if x["id"] == c["id"])
+    pic = c.get("picoc") or data.get("picoc")
+    rq = c.get("research_question") or data.get("research_question")
+
+    def kat(k):
+        v = rnd(r["cs"][k])
+        return "kuat" if v >= p["T_KUAT"] else "lemah" if v < p["T_LEMAH"] else "sedang"
+
+    def nilai(*ks):
+        return ["", "| Penilaian | Skor | Kategori | Catatan |", "|---|---|---|---|"] + \
+               [f"| {name[k]} | {rnd(r['cs'][k])} | {kat(k)} | {cell(n['verdict'][k])} |" for k in ks] + [""]
+
+    L = [f"# Penilaian Kelayakan Topik Penelitian: {cell(c.get('title', c['id']))}", "", "| Hal | Isi |", "|---|---|", f"| Bidang | {field['label']} |"]
+    L += [f"| {LABEL.get(k, cell(k))} | {cell(v)} |" for k, v in (data.get("context") or {}).items()]
+    L += [f"| {lab} | {cell(data[k])} |" for k, lab in (("rater", "Penilai"), ("locked_at", "Parameter dikunci")) if data.get(k)]
+    L += ["", "## 1. Ringkasan", "", "| Hal | Hasil |", "|---|---|", f"| Keputusan | **{r['decision']}** |", f"| Skor total | {rnd(r['total'])} dari 100 |",
+          f"| Syarat mutlak | {'Tidak lolos: ' + ', '.join(r['gates']) if r['gates'] else 'Lolos'} |",
+          f"| Kekuatan | {', '.join(name[k] for k in r['strong']) or '-'} |", f"| Kelemahan | {', '.join(name[k] for k in r['weak']) or '-'} |", "", n["ringkasan"].strip(), ""]
+    L += ["## 2. Latar Belakang", "", n["latar_belakang"].strip()] + nilai("I", "R")
+    L += ["## 3. Rumusan Masalah dan Cakupan", "", n["masalah_cakupan"].strip(), "", "| Unsur PICOC | Isi |", "|---|---|"]
+    L += [f"| {k.capitalize()} | {cell(pic[k])} |" for k in PICOC] + ["", f"**Pertanyaan penelitian.** {cell(rq)}", ""]
+    L += ["## 4. Kelayakan Pelaksanaan", ""]
+    for i, (k, t) in enumerate((("data", "Data"), ("rancangan", "Rancangan Sistem"), ("evaluasi", "Rancangan Evaluasi"), ("jadwal", "Jadwal dan Peran")), 1):
+        L += [f"### 4.{i} {t}", "", n[k].strip(), ""]
+    L = L[:-1] + nilai("F")
+    L += ["## 5. Kebaruan dan Target Publikasi", "", n["kebaruan"].strip()] + nilai("N")
+    L += ["## 6. Etika, Kepatuhan, dan Risiko", "", n["etika"].strip()] + nilai("E")
+    L += ["## 7. Penilaian Kelayakan", "", "| Kriteria | Bobot | Skor | Kategori |", "|---|---|---|---|"]
+    L += [f"| {name[k]} | {p['W_' + k]} | {rnd(r['cs'][k])} | {kat(k)} |" for k in CRIT]
+    L += [f"| **Skor total** | 100 | **{rnd(r['total'])}** | **{r['decision']}** |", "", "| Syarat mutlak | Skor | Hasil |", "|---|---|---|"]
+    L += [f"| {s['text']} | {c['scores'][s['id']]['score']} | {'Tidak lolos' if s['id'] in r['gates'] else 'Lolos'} |" for s in field["subcriteria"] if s.get("gate")]
+    flips = [f"{name[s['criterion']]} {s['delta']:+g} menjadi {s['decisions'][c['id']]}" for s in out["sensitivity"] if c["id"] in s["flips"]]
+    L += ["", f"Aturan keputusan: lanjut bila lolos syarat mutlak, skor total minimal {p['T_LANJUT']}, dan tidak ada kriteria di bawah {p['T_LEMAH']}; "
+              f"tidak lanjut bila gagal syarat mutlak atau skor total di bawah {p['T_TOLAK']}; selain itu lanjut dengan syarat.", "",
+          "Uji sensitivitas: " + (f"keputusan berubah saat bobot digeser ({'; '.join(flips)})." if flips
+                                  else f"keputusan tidak berubah saat bobot tiap kriteria digeser {p['D_BOBOT']} poin ke atas dan ke bawah."), ""]
+    if len(out["results"]) > 1:
+        L += [f"Peringkat: {r['rank']} dari {len(out['ranking'])} kandidat yang lolos syarat mutlak." if r["rank"] else "Kandidat gugur dan tidak diberi peringkat.", ""]
+    L += ["## 8. Syarat dan Langkah Berikutnya", ""]
+    for k in r["weak"]:
+        L.append(f"- Kelemahan {name[k]}: {field['criteria'][k]['strategy']}")
+    if r["weak"]:
+        L.append("")
+    low = [s for s in field["subcriteria"] if c["scores"][s["id"]]["score"] <= 1]
+    if low:
+        L += ["| Yang belum terpenuhi atau belum terbukti | Kriteria | Kondisi saat ini |", "|---|---|---|"]
+        L += [f"| {s['text']}{' (syarat mutlak)' if s.get('gate') else ''} | {name[s['criterion']]} | {cell(c['scores'][s['id']].get('evidence')) or '-'} |" for s in low] + [""]
+    L += [n["langkah"].strip(), "", "## 9. Referensi", "", n["referensi"].strip(), "", "## Lampiran A. Kertas Kerja Penilaian", ""] + sheet(field, c, r, "###")
+    L += ["## Lampiran B. Parameter dan Revisi", "", "| Parameter | Arti | Nilai | Bawaan | Dasar |", "|---|---|---|---|---|"]
+    L += [f"| `{k}` | {d['meaning']} | {p[k]} | {d['default']} | {cell(out['basis'][k])} |" for k, d in field["parameters"].items()]
+    revs = [v for v in (data.get("revisions") or []) if isinstance(v, dict)]
+    if revs:
+        L += ["", "| Tanggal | Jenis | Perubahan | Alasan |", "|---|---|---|---|"]
+        L += [f"| {cell(v.get('date'))} | {cell(v.get('kind'))} | {cell(v.get('what'))} | {cell(v.get('why'))} |" for v in revs]
+    L += ["", "Skala, ambang, dan aturan parameter adalah rancangan kerangka ini dan belum divalidasi secara empiris. Skor rendah dapat berarti bukti belum dikumpulkan."]
+    return "\n".join(L + footer()) + "\n"
 
 
 def selftest():
@@ -297,9 +388,22 @@ def selftest():
     d["candidates"][0]["scores"]["F2"] = {"score": 1, "evidence": "a|b\nc"}
     o3, errs = evaluate(field, d)
     assert not errs, errs
-    ws = worksheet(field, d, o3)
-    assert "| F1 |" in ws and "| G P |" in ws and "a\\|b c" in ws and "## Revisi" in ws
-    assert ws.count("| F") == 12 and "p\\|q" in render(field, d, o3) and "rq?" in render(field, d, o3)
+    assert "p\\|q" in render(field, d, o3) and "rq?" in render(field, d, o3) and URL in render(field, d, o3)
+    d["candidates"][0]["narrative"] = {"ringkasan": "x"}
+    _, errs = evaluate(field, d)
+    assert any("narrative.etika" in e for e in errs) and any("verdict.N" in e for e in errs) and any("picoc.outcome" in e for e in errs)
+    d["picoc"] = {k: k for k in PICOC}
+    d["candidates"][0]["narrative"] = dict({k: "isi " + k for k in NARR}, verdict={k: "v" + k for k in CRIT})
+    d["candidates"][0]["narrative"]["rancangan"] = "```\n# komentar dalam blok kode\n```"
+    o3, errs = evaluate(field, d)
+    assert not errs, errs
+    doc = kajian(field, d, o3, d["candidates"][0])
+    heads = [l for l in doc.splitlines() if l.startswith("## ")]
+    assert [h[3:5] for h in heads[:9]] == ["1.", "2.", "3.", "4.", "5.", "6.", "7.", "8.", "9."] and len(heads) == 11, heads
+    assert "| F1 |" in doc and "| G P |" in doc and "a\\|b c" in doc and "| d | skor | w | y |" in doc and URL in doc
+    d["candidates"][0]["narrative"]["etika"] = "teks\n## judul liar"
+    _, errs = evaluate(field, d)
+    assert any("tidak boleh memuat judul" in e for e in errs)
     assert "Matriks Keputusan" in render(field, {}, out)
     print("selftest ok")
 
@@ -324,15 +428,18 @@ def main():
     if errs:
         print("Penilaian tidak sah:\n- " + "\n- ".join(errs), file=sys.stderr)
         sys.exit(1)
-    report = render(field, data, out)
     dest = a.out or os.path.join(os.path.dirname(os.path.abspath(a.assessment)), "report.md")
-    sheet = os.path.join(os.path.dirname(os.path.abspath(dest)), "kertas-kerja.md")
-    for path, text in ((dest, report), (sheet, worksheet(field, data, out))):
+    folder = os.path.dirname(os.path.abspath(dest))
+    files = [(dest, render(field, data, out))]
+    docs = [c for c in data["candidates"] if c.get("narrative")]
+    for c in docs:
+        suffix = "" if len(docs) == 1 else "-" + re.sub(r"[^A-Za-z0-9_-]+", "-", str(c["id"]))
+        files.append((os.path.join(folder, f"kelayakan-topik{suffix}.md"), kajian(field, data, out, c)))
+    for path, text in files:
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
-    print(report)
-    print(f"Tersimpan: {dest}\nTersimpan: {sheet}")
-
+    print(files[0][1])
+    print("\n".join(f"Tersimpan: {path}" for path, _ in files))
 
 if __name__ == "__main__":
     main()
