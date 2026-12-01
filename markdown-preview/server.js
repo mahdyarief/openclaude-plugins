@@ -186,7 +186,9 @@ async function resolveSource(args) {
 function openPath(target) {
   const { execFile } = require("node:child_process");
   if (process.platform === "win32") {
-    execFile("start", [target], { shell: true });
+    // "start" is a cmd.exe builtin and needs a shell; explorer.exe opens the
+    // path itself, including paths that contain spaces.
+    execFile("explorer.exe", [target]);
   } else if (process.platform === "darwin") {
     execFile("open", [target]);
   } else {

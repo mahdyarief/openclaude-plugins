@@ -1,7 +1,11 @@
-// Regression test for heading-number detection in lib/render-pdf.js.
+// Regression test for renderer helpers in lib/render-pdf.js.
 // Run: node test-numbered-detection.js
 const assert = require("node:assert");
-const { hasManualHeadingNumbers } = require("./lib/render-pdf.js");
+const {
+  hasManualHeadingNumbers,
+  applyThemeDefaults,
+  assertShellSafe,
+} = require("./lib/render-pdf.js");
 
 const numbered = [
   "## 1. Tesis ini tentang apa",
@@ -42,13 +46,20 @@ if (failed === 0) {
 
 // Theme page defaults: applied unless the caller set any margin of their own.
 {
-  const { applyThemeDefaults } = require("./lib/render-pdf.js");
   assert.strictEqual(applyThemeDefaults("laporan-tugas", { margin: undefined }).marginLeft, "4cm");
   assert.strictEqual(applyThemeDefaults("laporan-tugas", { margin: "2cm" }).marginLeft, undefined);
   assert.strictEqual(applyThemeDefaults("tugas-kuliah", { marginTop: "1cm" }).tocPageBreak, true);
   assert.strictEqual(applyThemeDefaults("tugas-kuliah", { marginTop: "1cm" }).marginLeft, undefined);
   assert.deepStrictEqual(applyThemeDefaults("memo", { toc: true }), { toc: true });
   console.log("PASS  theme defaults");
+}
+
+// Shell fallback only accepts arguments cmd.exe would not reinterpret.
+{
+  assert.throws(() => assertShellSafe(["<b>x</b>"]), /Windows shell/);
+  assert.throws(() => assertShellSafe(["a&b"]), /Windows shell/);
+  assert.doesNotThrow(() => assertShellSafe(["20mm"]));
+  console.log("PASS  shell safety");
 }
 
 process.exit(failed === 0 ? 0 : 1);

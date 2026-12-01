@@ -1,5 +1,5 @@
 const { writeFile, mkdtemp, readFile } = require("node:fs/promises");
-const { execFile, spawn } = require("node:child_process");
+const { execFile } = require("node:child_process");
 const { tmpdir } = require("node:os");
 const { join, basename } = require("node:path");
 
@@ -17,27 +17,68 @@ const THEMES_DIR = path.join(PLUGIN_ROOT, "themes");
 // to force headless rendering.
 const HEADLESS_SHELL = path.join(PLUGIN_ROOT, "node_modules", ".bin", "chrome-headless-shell.exe");
 
-// Resolve the md2pdf CLI entry. Prefer the npm bin wrapper (md2pdf / .cmd on
-// Windows), then the bundled ESM entry via node, then PATH lookup. The npm bin
-// wrapper can be spawned directly without a shell on Windows, avoiding both
-// command-injection surface and the DeprecationWarning.
+// Resolve the md2pdf CLI entry. On Windows the npm shim is a .cmd batch file
+// that can only be run through cmd.exe, which interprets & | < > ^ inside
+// arguments. Prefer running the ESM entry directly with node, which needs no
+// shell on any platform. The shim is only a last resort, and then arguments
+// are checked by assertShellSafe.
+//
+// Order:
+//   1. MD2PDF_PATH pointing at an existing .js entry.
+//   2. The package installed next to this plugin.
+//   3. A global install: the md2pdf shim on PATH, then its package layout.
+//   4. cmd.exe with the shim, guarded by assertShellSafe.
+function findGlobalCliEntry() {
+  for (const dir of (process.env.PATH || "").split(path.delimiter)) {
+    if (!dir) continue;
+    const hasShim = existsSync(path.join(dir, "md2pdf.cmd")) || existsSync(path.join(dir, "md2pdf"));
+    if (!hasShim) continue;
+    const entry = path.join(dir, "node_modules", "@amitdevx", "md2pdf", "dist", "cli", "index.js");
+    if (existsSync(entry)) return entry;
+  }
+  return null;
+}
+
 function resolveMd2pdfCmd() {
-  if (process.env.MD2PDF_PATH) return { cmd: process.env.MD2PDF_PATH, extraArgs: [] };
-  const win = process.platform === "win32";
-  const localBinCmd = path.join(PLUGIN_ROOT, "node_modules", ".bin", "md2pdf" + (win ? ".cmd" : ""));
-  if (existsSync(localBinCmd)) return { cmd: localBinCmd, extraArgs: [] };
+  const fromEnv = process.env.MD2PDF_PATH;
+  if (fromEnv && fromEnv.toLowerCase().endsWith(".js") && existsSync(fromEnv)) {
+    return { cmd: process.execPath, extraArgs: [fromEnv], viaShell: false };
+  }
   try {
     const require = createRequire(__filename);
     const pkgDir = path.dirname(require.resolve("@amitdevx/md2pdf/package.json"));
     const cliEntry = path.join(pkgDir, "dist", "cli", "index.js");
-    if (existsSync(cliEntry)) return { cmd: process.execPath, extraArgs: [cliEntry] };
+    if (existsSync(cliEntry)) return { cmd: process.execPath, extraArgs: [cliEntry], viaShell: false };
   } catch {
-    // fall through to PATH lookup
+    // fall through to the global install
   }
-  return { cmd: "md2pdf", extraArgs: [] };
+  const globalEntry = findGlobalCliEntry();
+  if (globalEntry) return { cmd: process.execPath, extraArgs: [globalEntry], viaShell: false };
+
+  if (process.platform === "win32") {
+    // No JS entry found: the .cmd shim must go through cmd.exe.
+    return { cmd: "cmd.exe", extraArgs: ["/c", fromEnv || "md2pdf"], viaShell: true };
+  }
+  return { cmd: fromEnv || "md2pdf", extraArgs: [], viaShell: false };
 }
 
-const { cmd: MD2PDF_CMD, extraArgs: MD2PDF_EXTRA_ARGS } = resolveMd2pdfCmd();
+const { cmd: MD2PDF_CMD, extraArgs: MD2PDF_EXTRA_ARGS, viaShell: MD2PDF_VIA_SHELL } = resolveMd2pdfCmd();
+
+// Characters cmd.exe interprets even inside quotes. Only the shell fallback
+// path is affected, and there a caller-supplied template could inject commands.
+const SHELL_UNSAFE_RE = /[&|<>^%"]/;
+
+function assertShellSafe(args) {
+  for (const arg of args) {
+    if (SHELL_UNSAFE_RE.test(`${arg}`)) {
+      throw new Error(
+        `md2pdf argument contains a character the Windows shell interprets: ${JSON.stringify(`${arg}`)}. ` +
+          `Install md2pdf inside the plugin ("npm install" in the plugin folder) or point MD2PDF_PATH at its dist/cli/index.js so md2pdf can run without a shell.`
+      );
+    }
+  }
+  return args;
+}
 
 // Scan the Playwright cache for an installed chrome-headless-shell.exe and
 // return the newest one. Returns null when none is found.
@@ -190,6 +231,23 @@ function applyThemeDefaults(themeKey, options) {
   return out;
 }
 
+// Playwright fills these CSS classes (not brace tokens) in header/footer
+// templates. The tool documents {title} etc., so map them before passing the
+// template to md2pdf.
+const TEMPLATE_TOKENS = {
+  "{title}": '<span class="title"></span>',
+  "{pageNumber}": '<span class="pageNumber"></span>',
+  "{totalPages}": '<span class="totalPages"></span>',
+  "{date}": '<span class="date"></span>',
+};
+
+function expandTemplateTokens(template) {
+  return `${template}`.replace(
+    /\{(title|pageNumber|totalPages|date)\}/g,
+    (token) => TEMPLATE_TOKENS[token]
+  );
+}
+
 // Resolve a theme string to an md2pdf CLI --theme value.
 // Supports: built-in md2pdf themes, plugin-shipped custom themes (themes/<name>.css),
 // relative .css paths resolved against the plugin root, and absolute .css paths.
@@ -311,9 +369,12 @@ async function renderPdf(markdown, outputPath, options = {}) {
 
   const formatArgs = [];
   for (const [key, flag] of scalarFlags) {
-    const v = options[key];
-    if (v !== undefined && v !== null && `${v}`.trim() !== "") {
-      formatArgs.push(flag, `${v}`);
+    const raw = options[key];
+    if (raw !== undefined && raw !== null && `${raw}`.trim() !== "") {
+      const v = key === "headerTemplate" || key === "footerTemplate"
+        ? expandTemplateTokens(raw)
+        : `${raw}`;
+      formatArgs.push(flag, v);
     }
   }
   for (const [key, flag] of boolFlags) {
@@ -336,55 +397,36 @@ async function renderPdf(markdown, outputPath, options = {}) {
   ];
 
   const argsFull = [...MD2PDF_EXTRA_ARGS, ...args];
+  if (MD2PDF_VIA_SHELL) assertShellSafe(argsFull);
+
   const childEnv = { ...process.env };
   if (HEADLESS_BROWSER) {
     childEnv.MD2PDF_BROWSER = HEADLESS_BROWSER;
   }
-  if (process.platform === "win32") {
-    await new Promise((resolve, reject) => {
-      const proc = spawn("cmd.exe", ["/c", MD2PDF_CMD, ...argsFull], {
-        timeout: 180000,
-        env: childEnv,
-      });
-      let stdout = "",
-        stderr = "";
-      proc.stdout.on("data", (d) => (stdout += d));
-      proc.stderr.on("data", (d) => (stderr += d));
-      proc.on("error", (err) => reject(err));
-      proc.on("close", (code) => {
-        // Reap any Chromium children md2pdf may have left behind so they
-        // don't linger as zombies holding resources.
-        try { proc.kill("SIGKILL"); } catch { /* already gone */ }
-        if (code !== 0) {
-          reject(
-            new Error(
-              `md2pdf PDF failed (exit ${code}): ${stderr || stdout}`
-            )
-          );
+
+  await new Promise((resolve, reject) => {
+    execFile(
+      MD2PDF_CMD,
+      argsFull,
+      { timeout: 180000, env: childEnv, windowsHide: true },
+      (err, stdout, stderr) => {
+        if (err) {
+          reject(new Error(`md2pdf PDF failed: ${stderr || err.message || stdout}`));
           return;
         }
         resolve(stdout);
-      });
-    });
-  } else {
-    await new Promise((resolve, reject) => {
-      execFile(
-        MD2PDF_CMD,
-        argsFull,
-        { timeout: 180000, env: childEnv },
-        (err, stdout, stderr) => {
-          if (err) {
-            const msg = stderr || err.message || stdout;
-            reject(new Error(`md2pdf PDF failed: ${msg}`));
-            return;
-          }
-          resolve(stdout);
-        }
-      );
-    });
-  }
+      }
+    );
+  });
 
   return pdfPath;
 }
 
-module.exports = { renderPdf, DEFAULT_THEME, MERMAID_THEMES, hasManualHeadingNumbers, applyThemeDefaults };
+module.exports = {
+  renderPdf,
+  DEFAULT_THEME,
+  MERMAID_THEMES,
+  hasManualHeadingNumbers,
+  applyThemeDefaults,
+  assertShellSafe,
+};
