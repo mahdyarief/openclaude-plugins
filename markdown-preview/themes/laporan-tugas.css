@@ -177,17 +177,14 @@ p:has(+ table) + table {
 }
 
 /* Keterangan gambar di bawah gambar (konvensi dokumen formal: keterangan
-   tabel di atas, keterangan gambar di bawah). Teks "Gambar N." menempel ke
-   gambar di atasnya, spasi 1,0, rata tengah. */
-img + p,
-.mermaid + p {
-  break-before: avoid-page;
-  page-break-before: avoid;
+   tabel di atas, keterangan gambar di bawah). md2pdf membungkus gambar dalam
+   <p>, jadi keterangan ditulis di paragraf yang sama dengan gambarnya
+   (autoNumberCaptions melakukannya): spasi 1,0, rata tengah. */
+p:has(> img) {
   line-height: 1.0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  text-align: center;
-  text-indent: 0;
+  text-align: center !important;
+  text-indent: 0 !important;
+  break-inside: avoid;
 }
 table, pre, img, .mermaid, figure {
   break-before: avoid-page;

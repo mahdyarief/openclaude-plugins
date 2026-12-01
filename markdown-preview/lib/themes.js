@@ -121,11 +121,11 @@ const THEMES = {
   },
 
   // md2pdf built-in themes: no plugin CSS file, no plugin-specific conventions.
-  github: { description: "md2pdf built-in, GitHub documentation style", conventions: [], mermaid: "base" },
-  "obsidian-light": { description: "md2pdf built-in, light note-taking style", conventions: [], mermaid: "default" },
-  "obsidian-dark": { description: "md2pdf built-in, dark note-taking style (white page in print)", conventions: [], mermaid: "dark" },
-  dracula: { description: "md2pdf built-in, Dracula palette (white page in print)", conventions: [], mermaid: "dark" },
-  nord: { description: "md2pdf built-in, Nord palette", conventions: [], mermaid: "neutral" },
+  github: { builtin: true, description: "md2pdf built-in, GitHub documentation style", conventions: [], mermaid: "base" },
+  "obsidian-light": { builtin: true, description: "md2pdf built-in, light note-taking style", conventions: [], mermaid: "default" },
+  "obsidian-dark": { builtin: true, description: "md2pdf built-in, dark note-taking style (white page in print)", conventions: [], mermaid: "dark" },
+  dracula: { builtin: true, description: "md2pdf built-in, Dracula palette (white page in print)", conventions: [], mermaid: "dark" },
+  nord: { builtin: true, description: "md2pdf built-in, Nord palette", conventions: [], mermaid: "neutral" },
 };
 
 module.exports = THEMES;

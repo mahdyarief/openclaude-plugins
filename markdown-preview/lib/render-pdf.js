@@ -151,10 +151,24 @@ const BARE_NUMBERED_HEADING_RE = /^#{1,6}\s+\d{1,2}\s+[A-Z]/;
 // ("4.5 juta pengguna"); a real heading continues with a title word.
 const QUANTITY_TAIL_RE = /^[a-z]/;
 
+const FENCE_RE = /^\s*(```|~~~)/;
+
+// "# 1. pasang" inside a bash block is a comment, not a heading.
+function linesOutsideFences(markdown) {
+  let inFence = false;
+  return markdown.split(/\r?\n/).filter((line) => {
+    if (FENCE_RE.test(line)) {
+      inFence = !inFence;
+      return false;
+    }
+    return !inFence;
+  });
+}
+
 function hasManualHeadingNumbers(markdown) {
   const matches = [];
   let bareNumbered = 0;
-  for (const line of markdown.split(/\r?\n/)) {
+  for (const line of linesOutsideFences(markdown)) {
     const m = MANUAL_HEADING_RE.exec(line);
     if (m) matches.push(m[2] || "");
     if (BARE_NUMBERED_HEADING_RE.test(line)) bareNumbered++;
@@ -165,6 +179,76 @@ function hasManualHeadingNumbers(markdown) {
     if (!QUANTITY_TAIL_RE.test(matches[0].trim())) return true;
   }
   return bareNumbered >= 2;
+}
+
+// Structural checks for themes that depend on element order. Warnings are
+// added to the tool result; they never block a render. Add a rule only when a
+// real document rendered wrong because of it.
+const CHAPTER_LEVEL_FRONT_MATTER = /^(abstrak|kata pengantar|daftar isi|daftar pustaka|lampiran)\b/i;
+const NON_PARAGRAPH_LINE_RE = /^(#{1,6}\s|>|\||```|[-*+]\s|\d+[.)]\s)/;
+
+function stripInlineMarkup(text) {
+  return text.replace(/[*_`]/g, "").trim();
+}
+
+// One flag per heading: true when the author numbered it by hand.
+function manualHeadingFlags(lines) {
+  const bareNumbered = lines.filter((line) => BARE_NUMBERED_HEADING_RE.test(line)).length;
+  const flags = [];
+  for (const line of lines) {
+    if (!/^#{1,6}\s+/.test(line)) continue;
+    flags.push(
+      MANUAL_HEADING_RE.test(line) ||
+        (bareNumbered >= 2 && BARE_NUMBERED_HEADING_RE.test(line))
+    );
+  }
+  return flags;
+}
+
+function checkStructure(themeKey, markdown) {
+  const warnings = [];
+  const lines = markdown.split(/\r?\n/);
+  const config = themeConfig(themeKey);
+
+  // Mixing manual and automatic numbering leaves the unnumbered headings bare.
+  if (config.autoNumbered && hasManualHeadingNumbers(markdown)) {
+    const flags = manualHeadingFlags(lines);
+    if (flags.includes(true) && flags.includes(false)) {
+      warnings.push(
+        `Penomoran campuran: sebagian heading sudah bernomor manual, sebagian belum. ` +
+          `Penomoran otomatis tema ${themeKey} dimatikan, jadi heading tanpa nomor akan tampil tanpa nomor.`
+      );
+    }
+  }
+
+  // Front matter that belongs before the chapters must not sit at chapter level.
+  if (themeKey === "laporan-tugas") {
+    for (const line of lines) {
+      const m = /^##\s+(.*)$/.exec(line);
+      if (m && CHAPTER_LEVEL_FRONT_MATTER.test(stripInlineMarkup(m[1]))) {
+        warnings.push(
+          `"${m[1].trim()}" ada di level BAB (##). Pakai \`#\` supaya tidak dinomori sebagai BAB.`
+        );
+      }
+    }
+  }
+
+  // The line after the letterhead is read as the address line.
+  if (themeKey === "surat-dinas") {
+    const h1 = lines.findIndex((line) => /^#\s+/.test(line));
+    if (h1 >= 0) {
+      let next = h1 + 1;
+      while (next < lines.length && lines[next].trim() === "") next++;
+      const line = next < lines.length ? lines[next].trim() : "";
+      if (!line || NON_PARAGRAPH_LINE_RE.test(line)) {
+        warnings.push(
+          "Kop surat: baris setelah judul dipakai sebagai alamat kop, tetapi tidak ada paragraf alamat setelah H1."
+        );
+      }
+    }
+  }
+
+  return warnings;
 }
 
 // Neutralise the theme's own counter-based numbering so a document that
@@ -263,15 +347,24 @@ function autoNumberCaptions(md) {
     }
     return "";
   };
+  let inFence = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (FENCE_RE.test(line)) inFence = !inFence;
+    if (inFence || FENCE_RE.test(line)) {
+      out.push(line);
+      continue;
+    }
     if (imgRe.test(line)) {
       // A caption may sit above (older documents) or below (current default).
       const captionAbove = i > 0 && alreadyFig.test(lines[i - 1].trim());
       const captionBelow = alreadyFig.test(nextNonEmpty(i + 1));
       if (!captionAbove && !captionBelow) {
         fig++;
-        out.push(line, "", `Gambar ${fig}.`);
+        // Hard break keeps the caption in the image's own paragraph, so a
+        // theme can centre it with p:has(> img) and no page break splits them.
+        out.push(`${line.trimEnd()}  `, `Gambar ${fig}.`);
+        if ((lines[i + 1] || "").trim() !== "") out.push("");
       } else {
         out.push(line);
       }
@@ -291,10 +384,26 @@ function autoNumberCaptions(md) {
   return out.join("\n");
 }
 
+// md2pdf takes the document title, which {title} in a header/footer prints,
+// from front-matter `title`, else from the file name. Supply the first H1
+// when the author set no title.
+function withTitle(markdown) {
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(markdown);
+  if (fm && /^title\s*:/m.test(fm[1])) return markdown;
+  const body = fm ? markdown.slice(fm[0].length) : markdown;
+  const h1 = /^#\s+(.+)$/m.exec(linesOutsideFences(body).join("\n"));
+  if (!h1) return markdown;
+  const line = `title: ${JSON.stringify(h1[1].replace(/[*_`]/g, "").trim())}`;
+  return fm
+    ? markdown.replace(/^---\r?\n/, `---\n${line}\n`)
+    : `---\n${line}\n---\n\n${markdown}`;
+}
+
 async function renderPdf(markdown, outputPath, options = {}) {
   const tmpDir = await mkdtemp(join(tmpdir(), "md-preview-pdf-"));
+  let besidePath = null;
   try {
-  const mdPath = join(tmpDir, "input.md");
+  let mdPath = join(tmpDir, "input.md");
   const pdfPath = outputPath || join(tmpDir, "output.pdf");
 
   // md2pdf emits bare <img> and <table> elements: no <figure>/<figcaption> and
@@ -304,7 +413,20 @@ async function renderPdf(markdown, outputPath, options = {}) {
     markdown = autoNumberCaptions(markdown);
   }
 
-  await writeFile(mdPath, markdown, "utf-8");
+  markdown = withTitle(markdown);
+
+  // md2pdf only loads local images from the markdown file's own folder, so a
+  // document read from disk is rendered from a hidden copy beside it.
+  if (options.sourceDir) {
+    besidePath = join(options.sourceDir, `.${basename(tmpDir)}.md`);
+    try {
+      await writeFile(besidePath, markdown, "utf-8");
+      mdPath = besidePath;
+    } catch {
+      besidePath = null; // read-only folder: render from temp, local images may not load
+    }
+  }
+  if (!besidePath) await writeFile(mdPath, markdown, "utf-8");
 
   const themeName = (typeof options.theme === "string" && options.theme.trim()) || DEFAULT_THEME;
   let theme = resolveTheme(themeName);
@@ -364,6 +486,7 @@ async function renderPdf(markdown, outputPath, options = {}) {
     if (options[key] === true) formatArgs.push(flag);
   }
 
+  const pageNumbers = `${options.pageNumbers ?? true}`.trim().toLowerCase() || "true";
   const args = [
     mdPath,
     "-o", pdfPath,
@@ -372,9 +495,10 @@ async function renderPdf(markdown, outputPath, options = {}) {
     ...(toc ? ["--toc"] : []),
           ...(toc && config.tocTitle ? ["--toc-title", config.tocTitle] : []),
     ...formatArgs,
-    ...(options.pageNumbers === false
+    // Some clients send booleans as strings; anything else is a position.
+    ...(pageNumbers === "false"
       ? []
-      : ["--page-numbers", ...(typeof options.pageNumbers === "string" ? [options.pageNumbers] : [])]),
+      : ["--page-numbers", ...(pageNumbers === "true" ? [] : [pageNumbers])]),
     // md2pdf's cache keys on markdown content only, so edited theme CSS would be ignored.
     "--no-cache",
     // Without --force md2pdf silently skips an existing outputPath and still exits 0.
@@ -409,10 +533,12 @@ async function renderPdf(markdown, outputPath, options = {}) {
     // With an explicit outputPath the result lives outside tmpDir, so the
     // folder is safe to remove. Otherwise it contains the returned file.
     if (outputPath) await rm(tmpDir, { recursive: true, force: true }).catch(() => {});
+    if (besidePath) await rm(besidePath, { force: true }).catch(() => {});
   }
 }
 
 module.exports = {
+  withTitle,
   renderPdf,
   DEFAULT_THEME,
   hasManualHeadingNumbers,
@@ -420,4 +546,5 @@ module.exports = {
   themeKeyOf,
   autoNumberCaptions,
   assertShellSafe,
+  checkStructure,
 };

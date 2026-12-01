@@ -6,8 +6,8 @@ const {
 } = require("@modelcontextprotocol/sdk/types.js");
 
 const { readFile } = require("node:fs/promises");
-const { resolve } = require("path");
-const { renderPdf } = require("./lib/render-pdf.js");
+const { resolve, dirname } = require("path");
+const { renderPdf, themeKeyOf, checkStructure } = require("./lib/render-pdf.js");
 const { renderHtml } = require("./lib/render-html.js");
 const { renderPng } = require("./lib/render-png.js");
 const { listThemes } = require("./lib/theme-list.js");
@@ -15,9 +15,9 @@ const THEMES = require("./lib/themes.js");
 
 // Descriptions are generated from the registry so a new theme only has to be
 // added in lib/themes.js.
-const BUILTIN_THEMES = ["github", "obsidian-light", "obsidian-dark", "dracula", "nord"];
 const THEME_NAMES = Object.keys(THEMES);
-const PLUGIN_THEMES = THEME_NAMES.filter((name) => !BUILTIN_THEMES.includes(name));
+const BUILTIN_THEMES = THEME_NAMES.filter((name) => THEMES[name].builtin);
+const PLUGIN_THEMES = THEME_NAMES.filter((name) => !THEMES[name].builtin);
 const THEME_DESCRIPTION =
   `Theme. Plugin themes: ${PLUGIN_THEMES.map((name) => `${name} (${THEMES[name].description})`).join("; ")}. ` +
   `md2pdf built-ins: ${BUILTIN_THEMES.join(", ")}. ` +
@@ -202,7 +202,7 @@ async function resolveSource(args) {
   if (args.path) {
     const absPath = resolve(args.path);
     const content = await readFile(absPath, "utf-8");
-    return { markdown: content, sourceDescription: `file: ${absPath}` };
+    return { markdown: content, sourceDescription: `file: ${absPath}`, sourceDir: dirname(absPath) };
   }
   throw new Error(
     "Either 'source' (markdown string) or 'path' (file path) must be provided."
@@ -215,7 +215,8 @@ function openPath(target) {
   if (process.platform === "win32") {
     // "start" is a cmd.exe builtin and needs a shell; explorer.exe opens the
     // path itself, including paths that contain spaces.
-    execFile("explorer.exe", [target]);
+    // explorer.exe needs backslashes; "D:/x/a.pdf" would open Documents.
+    execFile("explorer.exe", [resolve(target)]);
   } else if (process.platform === "darwin") {
     execFile("open", [target]);
   } else {
@@ -226,8 +227,9 @@ function openPath(target) {
 async function dispatchTool(name, args) {
   switch (name) {
     case "markdown_to_pdf": {
-      const { markdown, sourceDescription } = await resolveSource(args);
+      const { markdown, sourceDescription, sourceDir } = await resolveSource(args);
       const pdfPath = await renderPdf(markdown, args.outputPath, {
+        sourceDir,
         theme: args.theme,
         mermaidTheme: args.mermaidTheme,
         toc: args.toc,
@@ -252,7 +254,11 @@ async function dispatchTool(name, args) {
         autoNumberCaptions: args.autoNumberCaptions,
       });
       if (args.open) openPath(pdfPath);
-      return `PDF generated from ${sourceDescription}:\n- ${pdfPath}`;
+      const warnings = checkStructure(themeKeyOf(args.theme || "default"), markdown);
+      const warningText = warnings.length
+        ? `\n\nPeringatan:\n${warnings.map((w) => `- ${w}`).join("\n")}`
+        : "";
+      return `PDF generated from ${sourceDescription}:\n- ${pdfPath}${warningText}`;
     }
     case "markdown_to_html": {
       const { markdown, sourceDescription } = await resolveSource(args);

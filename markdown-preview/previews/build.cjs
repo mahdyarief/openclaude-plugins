@@ -11,12 +11,7 @@ process.env.HEADLESS_MODE = "1";
 const { renderPdf } = require("../lib/render-pdf.js");
 
 const DIR = __dirname;
-const pluginThemes = fs
-  .readdirSync(path.join(DIR, "..", "themes"))
-  .filter((f) => f.endsWith(".css"))
-  .map((f) => f.slice(0, -4));
-const builtinThemes = ["github", "obsidian-light", "obsidian-dark", "dracula", "nord"];
-const themes = [...pluginThemes, ...builtinThemes];
+const themes = Object.keys(require("../lib/themes.js"));
 
 // A theme with its own convention gets a dedicated sample; everything else
 // keeps the shared research-paper sample.

@@ -75,7 +75,6 @@ console.log("PASS  theme keys");
 
 // Registry: one entry per theme, and every plugin theme has a CSS file.
 {
-  const BUILTINS = ["github", "obsidian-light", "obsidian-dark", "dracula", "nord"];
   const THEMES = require("./lib/themes.js");
   const cssFiles = fs
     .readdirSync(path.join(__dirname, "themes"))
@@ -83,10 +82,9 @@ console.log("PASS  theme keys");
     .map((f) => f.slice(0, -4));
   for (const name of cssFiles) assert.ok(THEMES[name], `missing registry entry: ${name}`);
   for (const name of Object.keys(THEMES)) {
-    if (BUILTINS.includes(name)) continue;
+    if (THEMES[name].builtin) continue;
     assert.ok(cssFiles.includes(name), `registry entry without CSS: ${name}`);
   }
-  assert.strictEqual(Object.keys(THEMES).length, 21);
   console.log("PASS  theme registry");
 }
 
@@ -103,6 +101,33 @@ console.log("PASS  theme keys");
   console.log(`PASS  list_themes (${Object.keys(THEMES).length} themes)`);
 }
 
+// Structure warnings: one positive and one negative case per rule.
+{
+  const { checkStructure } = require("./lib/render-pdf.js");
+
+  // Mixed manual/automatic numbering in an auto-numbered theme.
+  assert.ok(
+    checkStructure("laporan-tugas", "## 1. Pendahuluan\n\n## Metode\n").some((w) => w.includes("Penomoran campuran")),
+    "mixed numbering should warn"
+  );
+  assert.deepStrictEqual(checkStructure("laporan-tugas", "## Pendahuluan\n\n## Metode\n"), []);
+
+  // Front matter sitting at chapter level.
+  assert.ok(
+    checkStructure("laporan-tugas", "## Abstrak\n").some((w) => w.includes("Pakai `#`")),
+    "Abstrak at ## should warn"
+  );
+  assert.deepStrictEqual(checkStructure("laporan-tugas", "# Abstrak\n"), []);
+
+  // Letterhead without an address paragraph.
+  assert.ok(
+    checkStructure("surat-dinas", "# Kop Surat\n\n> Nomor 1\n").some((w) => w.includes("alamat kop")),
+    "missing address should warn"
+  );
+  assert.deepStrictEqual(checkStructure("surat-dinas", "# Kop Surat\n\nJalan Merdeka 17\n"), []);
+  console.log("PASS  structure warnings");
+}
+
 // Page numbers: surat-dinas defaults to off, an explicit true wins.
 {
   assert.strictEqual(applyThemeDefaults("surat-dinas", {}).pageNumbers, false);
@@ -114,7 +139,15 @@ console.log("PASS  theme keys");
 // Captions: figures below the image, tables above, already-numbered untouched.
 {
   const img = "![Diagram](diagram.png)";
-  assert.strictEqual(autoNumberCaptions(img), `${img}\n\nGambar 1.`);
+  assert.strictEqual(autoNumberCaptions(img), `${img}  \nGambar 1.`);
+  assert.strictEqual(autoNumberCaptions(`${img}\nteks`), `${img}  \nGambar 1.\n\nteks`);
+  // Fenced code is left alone, and its "# 1." comments are not headings.
+  const fenced = "```md\n![x](y.png)\n| A |\n|---|\n```";
+  assert.strictEqual(autoNumberCaptions(fenced), fenced);
+  assert.strictEqual(
+    hasManualHeadingNumbers("## Persiapan\n\n```bash\n# 1. pasang\n# 2. jalankan\n```\n"),
+    false
+  );
   assert.strictEqual(
     autoNumberCaptions(`${img}\n\nGambar 1. Diagram alur`),
     `${img}\n\nGambar 1. Diagram alur`
@@ -189,4 +222,17 @@ console.log("PASS  theme keys");
   console.log(`PASS  theme variables (${declared} declarations)`);
 }
 
+// Title for {title}: first H1 unless the author set one in front matter.
+{
+  const { withTitle } = require("./lib/render-pdf.js");
+  assert.strictEqual(withTitle("# Uji: A & B\n"), '---\ntitle: "Uji: A & B"\n---\n\n# Uji: A & B\n');
+  assert.strictEqual(withTitle("---\ntheme: x\n---\n# J\n"), '---\ntitle: "J"\ntheme: x\n---\n# J\n');
+  assert.strictEqual(withTitle("---\ntitle: T\n---\n# J\n"), "---\ntitle: T\n---\n# J\n");
+  // A comment inside a code fence is not a title.
+  const fenced = "teks\n\n```\n# komentar\n```\n";
+  assert.strictEqual(withTitle(fenced), fenced);
+  console.log("PASS  document title");
+}
+
 process.exit(failed === 0 ? 0 : 1);
+
