@@ -5,12 +5,12 @@ description: >
   method (FINER scored on evidence, must-have gates, weighted decision matrix,
   sensitivity check, PICOC question). Use when the user gives a research theme
   or candidate topics and asks whether it is worth pursuing, which one to pick,
-  to compare topics, for a research feasibility check, or says "research
-  starter", "nilai topik penelitian", "pilih topik", "kelayakan topik".
+  to compare topics, for a research feasibility check, or says "topic
+  check", "cek topik", "nilai topik penelitian", "pilih topik", "kelayakan topik".
   For Information Systems, Informatics, Technology, AI and related digital fields.
 ---
 
-# Research Starter: assess a research topic
+# Topic Check: assess a research topic
 
 You score candidate research topics against FINER and report a decision. The
 arithmetic is done by `scripts/score.py`, never by you. Reply in the user's
@@ -49,8 +49,8 @@ Do not invent a new criteria file unless the user asks for one.
 2. **Lock parameters** (rule 1).
 3. **Candidates**: turn a theme into at most three candidate research questions, each with problem, proposed artifact and context. Confirm them with the user.
 4. **Gather evidence** for every sub-criterion: search literature, regulations and public data; read primary sources where it matters. Ask the user the `ask_user` items in one batch.
-5. **Write the assessment** to `research-starter/<slug>/assessment.json` in the user's project (schema below).
-6. **Run** `python <this skill's directory>/scripts/score.py research-starter/<slug>/assessment.json` from the user's project. It writes, next to the assessment, `report.md` (comparison of all candidates) and one `kelayakan-topik.md` per candidate that has a `narrative` (`kelayakan-topik-<id>.md` when several do). These files are regenerated on every run, so never edit them by hand; change `assessment.json` and rerun. If it reports errors, fix the assessment and rerun; do not work around the validator.
+5. **Write the assessment** to `topic-check/<slug>/assessment.json` in the user's project (schema below).
+6. **Run** `python <this skill's directory>/scripts/score.py topic-check/<slug>/assessment.json` from the user's project. It writes, next to the assessment, `report.md` (comparison of all candidates) and one `kelayakan-topik.md` per candidate that has a `narrative` (`kelayakan-topik-<id>.md` when several do). These files are regenerated on every run, so never edit them by hand; change `assessment.json` and rerun. If it reports errors, fix the assessment and rerun; do not work around the validator.
 7. **Write the narrative** for the recommended candidate (and any other the user wants documented), then rerun the script. See "The document" below.
 8. **Report**: the decision matrix, each candidate's decision, strengths, weaknesses with the improvement strategy, the sensitivity result (say plainly when a weight shift changes the decision or the ranking), and the items only the user can confirm. Lead with the recommended candidate and its weakest criterion.
 9. **Sharpen the chosen candidate with PICOC** (Population, Intervention, Comparison, Outcome, Context) and state the final research question: "For [P] in [Context], does [I], compared with [C], produce [O]?" Put both in `assessment.json` as `picoc` and `research_question` (top level, or inside a candidate), then rerun the script. Do this before step 7 when you write a narrative: the document needs them.
@@ -95,7 +95,7 @@ sub-criterion id in the criteria file needs a score for every candidate.
 academic usage that names a pilot study that tests whether a full study can be run.
 
 The script owns the outline, the numbers, the decision, the appendices and the
-"Dibuat dengan research-starter" footer, so every document has the same shape.
+"Dibuat dengan topic-check" footer, so every document has the same shape.
 You supply prose in `narrative`, all keys required, Markdown allowed (paragraphs,
 lists, tables, code blocks), **no headings**:
 

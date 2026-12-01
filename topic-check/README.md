@@ -1,4 +1,4 @@
-# research-starter
+# topic-check
 
 Plugin Claude untuk menilai dan merekomendasikan tema atau topik penelitian dengan pendekatan akademis yang dapat ditelusuri.
 
@@ -16,7 +16,7 @@ Cakupan saat ini: Sistem Informasi, Informatika, Teknologi, AI, dan bidang digit
 Hasil disimpan di proyek pengguna:
 
 ```
-research-starter/<slug>/
+topic-check/<slug>/
 ├── assessment.json      skor, bukti, sumber, parameter, dan narasi (sumber data)
 ├── kelayakan-topik.md   dokumen untuk dibaca: Penilaian Kelayakan Topik Penelitian
 └── report.md            perbandingan semua kandidat
@@ -31,25 +31,25 @@ angka, dan keputusan berasal dari skrip; narasi ditulis AI dari bukti yang sama.
 ## Pemakaian
 
 ```bash
-openclaude plugin install research-starter@mahdyarief
+openclaude plugin install topic-check@mahdyarief
 ```
 
 Di Claude Code:
 
 ```
-/plugin install research-starter --marketplace mahdyarief/openclaude-plugins
+/plugin install topic-check --marketplace mahdyarief/openclaude-plugins
 ```
 
 Lalu di sesi:
 
 ```
-/research-starter:assess <tema atau kandidat topik>
+/topic-check:assess <tema atau kandidat topik>
 ```
 
 Skrip skor dapat dijalankan langsung:
 
 ```
-python skills/assess/scripts/score.py research-starter/<slug>/assessment.json
+python skills/assess/scripts/score.py topic-check/<slug>/assessment.json
 python skills/assess/scripts/score.py --selftest
 ```
 

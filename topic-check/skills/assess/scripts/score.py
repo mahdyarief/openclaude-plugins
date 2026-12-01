@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic FINER scoring for research-starter. Stdlib only.
+"""Deterministic FINER scoring for topic-check. Stdlib only.
 
 usage: score.py <assessment.json> [--out report.md]
        score.py --selftest
@@ -213,7 +213,7 @@ def cell(x):
     return str(x if x is not None else "").replace("|", "\\|").replace("\r", " ").replace("\n", " ").strip()
 
 
-URL = "https://github.com/mahdyarief/openclaude-plugins/tree/main/research-starter"
+URL = "https://github.com/mahdyarief/openclaude-plugins/tree/main/topic-check"
 NARR = ["ringkasan", "latar_belakang", "masalah_cakupan", "data", "rancangan", "evaluasi", "jadwal", "kebaruan", "etika", "langkah", "referensi"]
 PICOC = ["population", "intervention", "comparison", "outcome", "context"]
 LABEL = {"duration": "Durasi", "team": "Tim", "budget": "Anggaran", "target_publication": "Target publikasi"}
@@ -228,7 +228,7 @@ def version():
 
 
 def footer():
-    return ["", "---", "", f"Dibuat dengan [research-starter]({URL}){version()}: penilaian topik penelitian dengan kerangka FINER + PICOC."]
+    return ["", "---", "", f"Dibuat dengan [topic-check]({URL}){version()}: penilaian topik penelitian dengan kerangka FINER + PICOC."]
 
 
 def check_narrative(data, c):
