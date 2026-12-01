@@ -180,16 +180,16 @@ Masing-masing dibatasi setengah hari. Hasilnya ditulis sebagai bagian "Temuan" d
 
 Yang sudah diketahui: md2pdf mem-parsing front matter YAML dan membuangnya dari isi. Ia membaca kunci `publish`, `theme`, dan `title` (judul dokumen yang dicetak `{title}` di header/footer). Sejak v2.7.1 plugin sendiri menyisipkan `title:` lewat `withTitle()` di `lib/render-pdf.js`, jadi setiap dokumen yang dirender kini punya front matter.
 
-- [ ] Pastikan apakah `theme:` di front matter mengalahkan tema yang diminta lewat tool. Kode md2pdf mengisyaratkan ya. Kalau benar, itu bug bagi plugin ini (dokumen ber-`theme: github` mengabaikan tema yang dipilih) dan perlu ditangani terpisah.
-- [ ] Tentukan cara plugin membaca kunci lain (judul, penulis, NIM, pembimbing, nomor surat, penanda tangan) tanpa dependensi baru.
-- [ ] Rancang keluaran: HTML sampul yang disisipkan sebelum isi untuk `laporan-tugas`/`tugas-kuliah`, dan blok tanda tangan untuk `surat-dinas`/`kontrak`.
+- [x] Pastikan apakah `theme:` di front matter mengalahkan tema yang diminta lewat tool. Kode md2pdf mengisyaratkan ya. Kalau benar, itu bug bagi plugin ini (dokumen ber-`theme: github` mengabaikan tema yang dipilih) dan perlu ditangani terpisah.
+- [x] Tentukan cara plugin membaca kunci lain (judul, penulis, NIM, pembimbing, nomor surat, penanda tangan) tanpa dependensi baru.
+- [x] Rancang keluaran: HTML sampul yang disisipkan sebelum isi untuk `laporan-tugas`/`tugas-kuliah`, dan blok tanda tangan untuk `surat-dinas`/`kontrak`.
 
 ### E2: Keluaran DOCX
 
 Yang sudah diketahui: `pandoc` pertama di PATH mesin pengembang melaporkan versi 1.12.4.2, yang sangat lama; ada pandoc lain di shim scoop.
 
-- [ ] Pastikan pandoc mana yang dipakai plugin dan versinya; tentukan versi minimum.
-- [ ] Uji `sample.md` → DOCX dengan satu dokumen acuan (`--reference-doc`) untuk gaya laporan Indonesia. Nilai hasilnya pada tabel, rumus, dan Mermaid.
+- [x] Pastikan pandoc mana yang dipakai plugin dan versinya; tentukan versi minimum.
+- [x] Uji `sample.md` → DOCX dengan satu dokumen acuan (`--reference-doc`) untuk gaya laporan Indonesia. Nilai hasilnya pada tabel, rumus, dan Mermaid.
 - [ ] Putuskan bersama pemilik repo: layak dikerjakan atau tidak. Tampilan DOCX tidak akan mengikuti tema CSS; butuh satu dokumen acuan Word per keluarga tema.
 
 ---
@@ -200,7 +200,7 @@ Yang sudah diketahui: `pandoc` pertama di PATH mesin pengembang melaporkan versi
 - [x] `node previews/build.cjs` keluar dengan kode 0 untuk 24 tema.
 - [x] Fase B tidak mengubah teks PDF satu pun dari 21 tema lama (dilaporkan agen pelaksana Fase B; tidak diperiksa ulang).
 - [x] `list_themes` menampilkan 24 tema dengan konvensi dan templatnya.
-- [ ] Bagian "Temuan" Fase E terisi.
+- [x] Bagian "Temuan" Fase E terisi.
 
 ## Di Luar Cakupan
 
@@ -208,3 +208,93 @@ Yang sudah diketahui: `pandoc` pertama di PATH mesin pengembang melaporkan versi
 - PNG dan HTML yang mengikuti tema.
 - Penggabungan tema yang tumpang tindih (`laporan-tugas`/`tugas-kuliah`, `jurnal`/`paper-jict`): mengubah nama tema memutus pemanggil lama.
 - Font yang dibundel untuk macOS/Linux.
+
+---
+
+## Temuan Fase E (2026-12-01)
+
+Semua uji dijalankan di mesin pengembang (Windows 11, md2pdf 0.9.11 global, Node 25.5). Tiap butir diberi tanda **[diuji]** bila hasilnya dilihat langsung dari keluaran, atau **[dibaca]** bila hanya disimpulkan dari kode atau ingatan.
+
+### E1: Front matter
+
+**1. `theme:` di front matter mengalahkan tema dari tool. Ya, ini bug.** [diuji]
+
+Dokumen yang sama dirender lewat `renderPdf(..., { theme: "kontrak" })` dengan lima front matter berbeda:
+
+| Front matter | Hasil |
+|---|---|
+| tanpa `theme` | Times New Roman, "Pasal 1" muncul: tema `kontrak` dipakai |
+| `theme: github` | Segoe UI, tanpa "Pasal 1": tema `github` yang dipakai, `kontrak` diabaikan tanpa peringatan |
+| `theme: dracula` | Inter/Segoe UI: tema `dracula` yang dipakai |
+| `theme: tidak-ada` | render gagal: `Theme Load Error ... Theme not found: tidak-ada` |
+| `theme: ../x.css` | diabaikan, `kontrak` dipakai (md2pdf hanya menerima nilai `[a-zA-Z0-9_-]+`) |
+
+Akibatnya: dokumen dari Obsidian atau alat lain yang kebetulan punya kunci `theme` akan salah tema, atau gagal dirender bila nilainya bukan nama tema bawaan md2pdf. Nama tema plugin (`kontrak`, `jurnal`, ...) di front matter juga gagal, karena md2pdf mencarinya di daftar bawaannya sendiri.
+
+Perbaikan yang disarankan (belum dikerjakan): buang baris `theme:` dari front matter salinan markdown sebelum render, di tempat yang sama dengan `withTitle()`. Kalau pemilik repo ingin front matter boleh memilih tema, plugin yang harus membacanya lalu meneruskannya ke `resolveTheme()`, dengan aturan "argumen tool menang".
+
+**2. Membaca kunci lain tanpa dependensi baru.** [diuji]
+
+- md2pdf membuang front matter dari isi dan tidak menolak kunci yang tidak dikenalnya (`author`, `nim` ikut dalam uji di atas tanpa error). Ia tidak menyubstitusi apa pun ke isi: teks `{{author}}` tetap tercetak apa adanya.
+- `gray-matter` dan `js-yaml` sudah terpasang sebagai dependensi langsung md2pdf. `createRequire(<folder md2pdf>/package.json)("gray-matter")` berhasil dimuat dari instalasi global dan mem-parsing YAML bersarang (daftar penulis dengan `nama` dan `nim`). `lib/render-pdf.js` sudah menemukan folder md2pdf di `resolveMd2pdfCmd()`, jadi tidak perlu dependensi baru.
+- Alternatifnya parser `kunci: nilai` satu tingkat dengan regex (seperti yang sudah dipakai `withTitle()`). Cukup untuk judul, NIM, pembimbing, nomor surat; tidak cukup untuk daftar penulis.
+
+Saran: pakai `gray-matter` milik md2pdf. Risikonya: bergantung pada dependensi transitif; kalau md2pdf berhenti memakainya, pembacaan front matter plugin ikut rusak. Jalur shell (`cmd.exe` tanpa entry JS) tidak punya folder paket yang diketahui, jadi di sana fitur ini harus dimatikan dengan rapi. [dibaca]
+
+**3. Rancangan keluaran.**
+
+Dua mekanisme diuji untuk halaman sampul:
+
+- **HTML mentah di awal dokumen** [diuji]: lolos dari md2pdf, termasuk atribut `class` dan `style` (kelas uji diberi 40pt lewat CSS tema dan terlihat di hasil). Kekurangannya: sampul ikut dinomori sebagai halaman 1, dan `<div class="md2pdf-page-break">` ditambah pemisah halaman bawaan tema (`laporan-tugas` memulai H1 di halaman baru) menghasilkan satu halaman kosong.
+- **Opsi `--cover-page <berkas.md>` milik md2pdf** [diuji, satu kasus, lewat CLI langsung]: sampul dirender dengan tema yang sama, **tanpa nomor halaman**, dan penomoran isi mulai dari 1. Tidak ada halaman kosong.
+
+Saran rancangan:
+
+- **Sampul (`laporan-tugas`, `tugas-kuliah`)**: plugin membaca front matter (`judul`, `penulis`, `nim`, `pembimbing`, `prodi`, `institusi`, `tahun`), menulis markdown sampul sementara, dan meneruskannya lewat `--cover-page`. Tema menata sampul dengan kelas sendiri (mis. `.sampul`). Tanpa kunci-kunci itu, tidak ada sampul dan perilaku lama tidak berubah.
+- **Blok tanda tangan (`surat-dinas`, `kontrak`)**: jangan dibuat dari front matter. Kedua tema sudah punya konvensi di isi dokumen (blockquote penutup di `surat-dinas`, tabel terakhir di `kontrak`), dan penulis tetap melihat apa yang akan tercetak. Front matter hanya akan menjadi cara kedua untuk hal yang sama.
+
+Belum diuji: `--cover-page` bersama `--toc`, `--toc-page-break`, `--outline`, margin per tema, dan `sourceDir` (gambar logo di sampul); tampilan sampul yang ditata sungguhan.
+
+**Rekomendasi E1: lanjut, dalam dua langkah.** Pertama perbaiki bug `theme:` (kecil, berdiri sendiri, layak dirilis sebagai 2.8.1). Kedua, sampul lewat `--cover-page` untuk dua tema laporan. Blok tanda tangan dari front matter: tidak dikerjakan.
+
+### E2: Keluaran DOCX
+
+**1. Pandoc yang dipakai.** [diuji]
+
+Di mesin ini ada tiga pandoc, dan yang dipakai bergantung pada siapa yang memanggil:
+
+| Pemanggil | Yang jalan | Versi |
+|---|---|---|
+| Git Bash, `pandoc` | skrip shim npm `pandoc-bin` di `nvm/nodejs/pandoc` | 1.12.4.2 |
+| Node `execFile("pandoc")`, yaitu plugin ini | `nvm/nodejs/pandoc.exe` | **3.6.4** |
+| `scoop/shims/pandoc.exe` | scoop | 3.10 |
+
+Plugin memanggil `process.env.PANDOC_PATH || "pandoc"` dan `.mcp.json` menyetel `PANDOC_PATH=pandoc`, jadi plugin memakai 3.6.4, bukan 1.12 yang terlihat di shell. Versi 1.12 hanya menyesatkan saat menguji dari Git Bash.
+
+Versi minimum: opsi `--reference-doc` ada sejak pandoc 2.0 (sebelumnya `--reference-docx`) [dibaca, dari ingatan; tidak dicek ke catatan rilis]. Shim 1.12.4.2 ternyata menerima `--reference-doc` dan menghasilkan berkas DOCX [diuji, isinya tidak diperiksa]. Saran: syaratkan pandoc 3.x dan laporkan versi yang ditemukan saat gagal, daripada mendukung 2.x yang tidak pernah diuji.
+
+**2. Uji `sample.md` → DOCX.** [diuji dengan pandoc 3.6.4]
+
+Dokumen acuan dibuat dari `reference.docx` bawaan pandoc dengan menyunting `word/styles.xml`: semua font menjadi Times New Roman, ukuran dasar 12pt, gaya Body Text spasi 1.5 dan rata kanan-kiri, warna heading hitam. Hasilnya dibuka di Word, diekspor ke PDF, dan dilihat sebagai gambar (2 halaman).
+
+| Unsur | Hasil |
+|---|---|
+| Gaya dari dokumen acuan | Terpakai: Times New Roman, spasi 1.5, rata kanan-kiri |
+| Tabel | Menjadi tabel Word asli (1 tabel), bisa disunting. Tampil dengan gaya tabel bawaan pandoc: tanpa garis tepi, lebar mengikuti isi, bukan selebar halaman |
+| Rumus | Tiga rumus sebaris menjadi persamaan Word asli (OMML, Cambria Math), bisa disunting. `sample.md` tidak punya rumus blok, jadi itu belum teruji |
+| Mermaid | **Tidak dirender.** Sumbernya tercetak sebagai teks kode (`graph LR ...`) |
+| Blok kode | Tersorot warna, gaya Source Code |
+| Blockquote, daftar bernomor | Benar (gaya Block Text, penomoran Word) |
+| Heading | Gaya Heading 1–3 Word, tetapi tanpa penomoran BAB/1.1 dan dengan ukuran bawaan pandoc |
+
+Yang tidak ikut sama sekali, karena berasal dari CSS tema atau opsi md2pdf: penomoran otomatis heading, margin 4/3/3/4 cm, daftar isi, nomor halaman, keterangan Gambar/Tabel otomatis, dan semua konvensi posisi (kop surat, kolom tanda tangan, halaman judul). Margin, nomor halaman, dan penomoran heading bisa dibawa oleh dokumen acuan [dibaca; tidak diuji]. Gambar tidak teruji karena `sample.md` tidak memuat gambar.
+
+**3. Keputusan (menunggu pemilik repo).**
+
+DOCX dari pandoc layak sebagai "draf yang bisa disunting di Word", bukan sebagai padanan tema. Biaya yang terlihat dari uji ini:
+
+- Satu dokumen acuan Word per keluarga tema, dibuat dan dirawat dengan tangan (penomoran BAB dan margin harus disetel di Word, bukan di CSS).
+- Mermaid butuh jalur pra-render ke gambar. md2pdf hanya merendernya di dalam PDF, jadi ini pekerjaan baru yang terbesar.
+- Kunci kata `docx` sudah ada di `plugin.json`, tetapi plugin belum punya tool DOCX.
+
+**Rekomendasi E2: jangan dikerjakan sekarang.** Kerjakan hanya bila ada kebutuhan nyata menyunting hasil di Word (mis. dosen meminta berkas `.docx`). Kalau jadi dikerjakan, mulai dari lingkup terkecil: satu tool `markdown_to_docx`, satu dokumen acuan untuk laporan Indonesia, Mermaid dibiarkan sebagai kode dengan peringatan di hasil tool, dan tanpa janji bahwa tampilannya mengikuti tema.
