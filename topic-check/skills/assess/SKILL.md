@@ -40,7 +40,7 @@ Do not invent a new criteria file unless the user asks for one.
 4. **Ask, do not guess.** Sub-criteria with `"ask_user": true` depend on facts only the researcher has (interest, team skills, data access, deadline, budget, stakeholder confirmation, target journal). Ask the user. With no answer, the score is at most 1.
 5. **Gates are not negotiable.** A sub-criterion with `"gate": true` scored 0 eliminates the candidate regardless of its total.
 6. **The decision comes from the rules.** Report what the script returns. Your own preference does not change it; you may add it separately, labelled as opinion.
-7. **You are one rater.** Say so, and suggest the user and teammates score independently and average.
+7. **Assess the substance, not opinions.** The score reflects what the evidence shows about the topic. It is a single assessment: say so, and when two candidates are close (within `M_SETARA`), say the ranking is not settled and name the missing evidence that would settle it. Combining several raters' scores is out of scope.
 8. **The output is advice.** The researcher decides.
 
 ## Workflow

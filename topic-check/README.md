@@ -80,4 +80,4 @@ Sub-kriteria berdasar `A` pada `criteria/digital.json`, skala 0-3, ambang, dan a
 
 - Skala 0–3, ambang, batas bobot, dan aturan parameter adalah rancangan kerangka ini dan belum divalidasi secara empiris.
 - Sub-kriteria berdasar `A` adalah adaptasi untuk bidang digital, bukan dari sumber FINER.
-- Penilaian oleh AI dihitung sebagai satu penilai. Penggabungan skor beberapa penilai belum didukung.
+- Plugin menilai kondisi substansi topik berdasarkan bukti, sebagai satu penilaian. Penggabungan skor beberapa penilai berada di luar cakupan; selisih kecil antarkandidat sebaiknya diselesaikan dengan melengkapi bukti.
