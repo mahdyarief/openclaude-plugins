@@ -90,6 +90,19 @@ console.log("PASS  theme keys");
   console.log("PASS  theme registry");
 }
 
+// list_themes: one entry per registry theme, with its template path.
+{
+  const { listThemes } = require("./lib/theme-list.js");
+  const THEMES = require("./lib/themes.js");
+  const text = listThemes();
+  for (const name of Object.keys(THEMES)) {
+    assert.ok(text.includes(`\n${name} — `), `list_themes missing: ${name}`);
+  }
+  assert.ok(text.includes("previews/samples/surat-dinas.md"));
+  assert.ok(text.includes("previews/sample.md"));
+  console.log(`PASS  list_themes (${Object.keys(THEMES).length} themes)`);
+}
+
 // Page numbers: surat-dinas defaults to off, an explicit true wins.
 {
   assert.strictEqual(applyThemeDefaults("surat-dinas", {}).pageNumbers, false);

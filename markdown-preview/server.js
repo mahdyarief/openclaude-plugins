@@ -10,6 +10,19 @@ const { resolve } = require("path");
 const { renderPdf } = require("./lib/render-pdf.js");
 const { renderHtml } = require("./lib/render-html.js");
 const { renderPng } = require("./lib/render-png.js");
+const { listThemes } = require("./lib/theme-list.js");
+const THEMES = require("./lib/themes.js");
+
+// Descriptions are generated from the registry so a new theme only has to be
+// added in lib/themes.js.
+const BUILTIN_THEMES = ["github", "obsidian-light", "obsidian-dark", "dracula", "nord"];
+const THEME_NAMES = Object.keys(THEMES);
+const PLUGIN_THEMES = THEME_NAMES.filter((name) => !BUILTIN_THEMES.includes(name));
+const THEME_DESCRIPTION =
+  `Theme. Plugin themes: ${PLUGIN_THEMES.map((name) => `${name} (${THEMES[name].description})`).join("; ")}. ` +
+  `md2pdf built-ins: ${BUILTIN_THEMES.join(", ")}. ` +
+  "Or an absolute path to a .css file. Defaults to 'default'.";
+const NO_TOC_DESCRIPTION = THEME_NAMES.filter((name) => THEMES[name].toc === false).join(", ");
 
 const TOOLS = [
   {
@@ -34,7 +47,7 @@ const TOOLS = [
         theme: {
           type: "string",
           description:
-            "Theme. Plugin themes: academic (thesis/report, Palatino), jurnal (two-column journal/conference paper, auto I/II/III sections), paper-jict (Indonesian journal paper: two-column 10pt, auto 1./1.1 numbering, full-width tables/figures), laporan-tugas (Indonesian report: Times 12pt spasi 1.5, auto BAB I numbering, each chapter on a new page), tugas-kuliah (Indonesian campus report: Times 12pt, spasi 1.5, auto BAB I / 1.1 numbering — write headings without manual numbers), artikel (magazine long-form), tufte (lecture notes; blockquotes become margin sidenotes), proposal (research/grant proposal; first blockquote is a boxed summary), naskah (plain Courier double-spaced submission manuscript), surat-dinas (Indonesian official letter: H1 = kop surat, next line = address), memo (executive briefing; first blockquote = executive summary), teknis (technical docs/SOP; blockquotes become NOTE callouts), notulen (compact meeting minutes; bullets render as checkboxes), zine (brutalist essay/opinion), catatan-buku, default. md2pdf built-ins: github, obsidian-light, obsidian-dark, dracula, nord. Or an absolute path to a .css file. Defaults to 'default'.",
+            THEME_DESCRIPTION,
           default: "default",
         },
         mermaidTheme: {
@@ -45,7 +58,7 @@ const TOOLS = [
         toc: {
           type: "boolean",
           description:
-            "Generate a table of contents. Defaults to true except for themes where a TOC breaks the layout (jurnal, paper-jict, artikel, tufte, naskah, surat-dinas, memo, notulen, zine).",
+            `Generate a table of contents. Defaults to true except for themes where a TOC breaks the layout (${NO_TOC_DESCRIPTION}).`,
         },
         tocDepth: {
           type: "number",
@@ -171,6 +184,15 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: "list_themes",
+    description:
+      "List every available theme with its description, the document conventions it expects, and the sample file that doubles as a template. Takes no arguments.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+  },
 ];
 
 async function resolveSource(args) {
@@ -202,10 +224,9 @@ function openPath(target) {
 }
 
 async function dispatchTool(name, args) {
-  const { markdown, sourceDescription } = await resolveSource(args);
-
   switch (name) {
     case "markdown_to_pdf": {
+      const { markdown, sourceDescription } = await resolveSource(args);
       const pdfPath = await renderPdf(markdown, args.outputPath, {
         theme: args.theme,
         mermaidTheme: args.mermaidTheme,
@@ -234,11 +255,13 @@ async function dispatchTool(name, args) {
       return `PDF generated from ${sourceDescription}:\n- ${pdfPath}`;
     }
     case "markdown_to_html": {
+      const { markdown, sourceDescription } = await resolveSource(args);
       const htmlPath = await renderHtml(markdown, args.outputPath);
       if (args.open) openPath(htmlPath);
       return `HTML generated from ${sourceDescription}:\n- ${htmlPath}`;
     }
     case "markdown_to_png": {
+      const { markdown, sourceDescription } = await resolveSource(args);
       const result = await renderPng(markdown, args.outputPath);
       if (args.open && result.paths.length > 0) openPath(result.paths[0]);
       const title =
@@ -246,6 +269,9 @@ async function dispatchTool(name, args) {
           ? `PNG pages (${result.paths.length}) generated from ${sourceDescription}:`
           : `PNG generated from ${sourceDescription}:`;
       return [title, ...result.paths.map((p) => `- ${p}`)].join("\n");
+    }
+    case "list_themes": {
+      return listThemes();
     }
     default:
       throw new Error(`Unknown tool: ${name}`);
@@ -285,3 +311,5 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
 const transport = new StdioServerTransport();
 server.connect(transport).catch(console.error);
+
+module.exports = { dispatchTool, TOOLS };
