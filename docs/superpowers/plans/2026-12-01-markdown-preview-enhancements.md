@@ -16,6 +16,22 @@
 
 Fase A berdiri sendiri. C bergantung pada B. D bergantung pada A dan B. E bisa kapan saja.
 
+## Keadaan per 2026-12-01 (v2.7.1, commit `4bd6021`, sudah di-push)
+
+Fase A, B, dan C selesai. Yang tersisa: **Fase D dan Fase E**.
+
+Sesudah Fase C ada satu putaran perbaikan (v2.7.1) yang mengubah hal-hal yang dipakai Fase D dan E:
+
+- **Tema bawaan md2pdf ditandai `builtin: true` di `lib/themes.js`.** `server.js`, `previews/build.cjs`, dan tes membaca penanda itu; tidak ada lagi daftar lima nama yang disalin. `previews/build.cjs` merender semua kunci registri, jadi tema baru ikut dirender begitu didaftarkan.
+- **Tes tidak lagi mengunci jumlah tema** (`=== 21` dihapus). Tes hanya menuntut setiap `themes/*.css` punya entri registri dan sebaliknya.
+- **Gambar lokal:** md2pdf hanya memuat gambar dari folder berkas `.md`. `renderPdf` menerima `options.sourceDir` dan merender dari salinan tersembunyi di folder itu; `server.js` mengisinya saat masukan berupa `path`. Contoh dokumen yang memuat gambar harus dirender dengan `sourceDir`, dan gambar diperiksa dengan `pdfimages -list` (gambar yang diblokir muncul sebagai ikon 14x16 tanpa error).
+- **Judul dokumen:** `withTitle()` menyisipkan `title:` (dari H1 pertama) ke front matter sebelum render, kecuali penulis sudah menyetelnya. Fase E1 harus memperhitungkan ini.
+- **Keterangan gambar otomatis** ditulis di paragraf yang sama dengan gambarnya; tema menengahkannya dengan `p:has(> img)`. Selector `img + p` tidak pernah cocok karena md2pdf membungkus gambar dalam `<p>`.
+- **Deteksi nomor manual dan `autoNumberCaptions` mengabaikan blok kode** lewat `linesOutsideFences()`. `checkStructure` belum memakainya.
+- `pageNumbers` menerima string `"true"`/`"false"`.
+
+Sisa pekerjaan Fase D yang sudah ada di working tree, **belum di-commit dan belum diverifikasi**: `themes/apa7.css`, `themes/cv.css`, `themes/kontrak.css`. Belum ada entri registri, contoh dokumen, maupun preview. Selama ketiganya belum terdaftar, `node test-numbered-detection.js` gagal dengan `missing registry entry: apa7`; itu keadaan yang diharapkan, bukan regresi. Perlakukan ketiga CSS itu sebagai draf: periksa terhadap spesifikasi tugasnya, jangan dianggap benar.
+
 ## Batasan Umum
 
 - Semua path relatif terhadap `markdown-preview/`.
@@ -33,31 +49,31 @@ Fase A berdiri sendiri. C bergantung pada B. D bergantung pada A dan B. E bisa k
 
 ### Tugas A1: `build.cjs` memakai contoh khusus bila ada
 
-- [ ] `previews/build.cjs`: untuk tiap tema, pakai `previews/samples/<tema>.md` bila ada, selain itu `previews/sample.md`.
-- [ ] Verifikasi: tanpa berkas di `samples/`, hasil build identik dengan sebelumnya.
+- [x] `previews/build.cjs`: untuk tiap tema, pakai `previews/samples/<tema>.md` bila ada, selain itu `previews/sample.md`.
+- [x] Verifikasi: tanpa berkas di `samples/`, hasil build identik dengan sebelumnya.
 
 ### Tugas A2: Tulis contoh untuk tema yang punya konvensi sendiri
 
 Setiap contoh harus memakai semua konvensi yang disebut di komentar kepala CSS temanya, dan muat dalam 1–2 halaman.
 
-- [ ] `surat-dinas.md` — kop (H1), alamat, blok Nomor/Lampiran/Perihal (blockquote pertama), isi, penutup dan penanda tangan di kanan.
-- [ ] `notulen.md` — agenda, keputusan, daftar tindak lanjut (bullet menjadi kotak centang).
-- [ ] `memo.md` — ringkasan eksekutif (blockquote pertama), rekomendasi, tabel angka.
-- [ ] `teknis.md` — SOP dengan langkah bernomor, blok kode, catatan (blockquote menjadi NOTE).
-- [ ] `proposal.md` — ringkasan dalam kotak, bagian bernomor, tabel anggaran.
-- [ ] `laporan-tugas.md` — `#` untuk Abstrak dan Daftar Pustaka, `##` untuk BAB, `###`/`####` untuk subbab, tabel dan gambar berketerangan.
-- [ ] `tugas-kuliah.md` — `#` per BAB, `##`/`###` untuk subbab.
-- [ ] `naskah.md` — cerita pendek atau esai, dengan pemisah adegan (`---`).
-- [ ] `artikel.md` dan `zine.md` — esai dengan paragraf pembuka, kutipan tarik, subjudul.
-- [ ] `tufte.md` — catatan kuliah dengan catatan pinggir (blockquote).
-- [ ] `catatan-buku.md` — catatan baca dengan kutipan dan daftar poin.
-- [ ] `academic`, `jurnal`, `paper-jict`, `default`, dan lima tema bawaan md2pdf tetap memakai `sample.md`.
+- [x] `surat-dinas.md` — kop (H1), alamat, blok Nomor/Lampiran/Perihal (blockquote pertama), isi, penutup dan penanda tangan di kanan.
+- [x] `notulen.md` — agenda, keputusan, daftar tindak lanjut (bullet menjadi kotak centang).
+- [x] `memo.md` — ringkasan eksekutif (blockquote pertama), rekomendasi, tabel angka.
+- [x] `teknis.md` — SOP dengan langkah bernomor, blok kode, catatan (blockquote menjadi NOTE).
+- [x] `proposal.md` — ringkasan dalam kotak, bagian bernomor, tabel anggaran.
+- [x] `laporan-tugas.md` — `#` untuk Abstrak dan Daftar Pustaka, `##` untuk BAB, `###`/`####` untuk subbab, tabel dan gambar berketerangan.
+- [x] `tugas-kuliah.md` — `#` per BAB, `##`/`###` untuk subbab.
+- [x] `naskah.md` — cerita pendek atau esai, dengan pemisah adegan (`---`).
+- [x] `artikel.md` dan `zine.md` — esai dengan paragraf pembuka, kutipan tarik, subjudul.
+- [x] `tufte.md` — catatan kuliah dengan catatan pinggir (blockquote).
+- [x] `catatan-buku.md` — catatan baca dengan kutipan dan daftar poin.
+- [x] `academic`, `jurnal`, `paper-jict`, `default`, dan lima tema bawaan md2pdf tetap memakai `sample.md`.
 
 ### Tugas A3: Preview dan dokumentasi
 
-- [ ] Jalankan `node previews/build.cjs`; periksa lembar kontak semua thumbnail.
-- [ ] `previews/README.md`: tambah kolom atau baris tautan "templat" ke `samples/<tema>.md` untuk tema yang punya.
-- [ ] Bila sebuah contoh memperlihatkan cacat tema (mis. penutup surat tidak rata kanan), perbaiki di CSS tema dalam commit terpisah dan sebutkan di laporan.
+- [x] Jalankan `node previews/build.cjs`; periksa lembar kontak semua thumbnail.
+- [x] `previews/README.md`: tambah kolom atau baris tautan "templat" ke `samples/<tema>.md` untuk tema yang punya.
+- [x] Bila sebuah contoh memperlihatkan cacat tema (mis. penutup surat tidak rata kanan), perbaiki di CSS tema dalam commit terpisah dan sebutkan di laporan.
 
 ---
 
@@ -83,22 +99,22 @@ module.exports = {
 };
 ```
 
-- [ ] Buat `lib/themes.js` berisi 16 tema plugin dan 5 tema bawaan md2pdf, nilainya disalin persis dari kelima daftar lama.
-- [ ] `description` dan `conventions` diambil dari kalimat di `server.js` dan komentar kepala tiap CSS.
-- [ ] `lib/render-pdf.js`: hapus kelima daftar; baca dari registri lewat `themeKeyOf()`. Tema yang tidak terdaftar (CSS kustom lewat path) memakai nilai bawaan.
-- [ ] Tes: setiap `themes/*.css` punya entri registri, dan setiap entri non-bawaan punya berkas CSS.
-- [ ] Verifikasi refaktor: sebelum mengubah apa pun, simpan `pdftotext` semua 21 PDF preview; setelah selesai, bandingkan. Tidak boleh ada selisih.
+- [x] Buat `lib/themes.js` berisi 16 tema plugin dan 5 tema bawaan md2pdf, nilainya disalin persis dari kelima daftar lama.
+- [x] `description` dan `conventions` diambil dari kalimat di `server.js` dan komentar kepala tiap CSS.
+- [x] `lib/render-pdf.js`: hapus kelima daftar; baca dari registri lewat `themeKeyOf()`. Tema yang tidak terdaftar (CSS kustom lewat path) memakai nilai bawaan.
+- [x] Tes: setiap `themes/*.css` punya entri registri, dan setiap entri non-bawaan punya berkas CSS.
+- [x] Verifikasi refaktor: sebelum mengubah apa pun, simpan `pdftotext` semua 21 PDF preview; setelah selesai, bandingkan. Tidak boleh ada selisih.
 
 ### Tugas B2: `server.js` membaca registri
 
-- [ ] Deskripsi parameter `theme` disusun dari registri (nama + deskripsi singkat), bukan kalimat tetap.
-- [ ] Kalimat "Defaults to true except for themes ..." di parameter `toc` disusun dari registri.
+- [x] Deskripsi parameter `theme` disusun dari registri (nama + deskripsi singkat), bukan kalimat tetap.
+- [x] Kalimat "Defaults to true except for themes ..." di parameter `toc` disusun dari registri.
 
 ### Tugas B3: Tool `list_themes`
 
-- [ ] Tool baru tanpa parameter. Mengembalikan teks: tiap tema dengan deskripsi, konvensi, dan path templatnya (`previews/samples/<tema>.md`) bila ada.
-- [ ] `plugin.json`: perbarui deskripsi ("Exposes 4 tools").
-- [ ] Verifikasi: panggil `dispatchTool("list_themes", {})` dari skrip dan periksa 21 tema muncul.
+- [x] Tool baru tanpa parameter. Mengembalikan teks: tiap tema dengan deskripsi, konvensi, dan path templatnya (`previews/samples/<tema>.md`) bila ada.
+- [x] `plugin.json`: perbarui deskripsi ("Exposes 4 tools").
+- [x] Verifikasi: panggil `dispatchTool("list_themes", {})` dari skrip dan periksa 21 tema muncul.
 
 `list_themes` tidak butuh `source`/`path`; `dispatchTool` sekarang memanggil `resolveSource` sebelum `switch`, jadi pindahkan pemanggilan itu ke dalam tiga cabang yang membutuhkannya.
 
@@ -110,12 +126,12 @@ module.exports = {
 
 **Rancangan:** `checkStructure(themeKey, markdown)` mengembalikan daftar peringatan (string). Peringatan ditambahkan ke teks hasil tool di bawah path PDF. Tidak pernah menggagalkan render. Mulai dengan tiga aturan saja:
 
-- [ ] **Penomoran campuran** (semua tema `autoNumbered`): sebagian heading bernomor manual dan sebagian tidak → "penomoran otomatis dimatikan; heading tanpa nomor akan tampil tanpa nomor".
-- [ ] **Bagian non-bab di level BAB** (`laporan-tugas`): `##` berjudul Abstrak, Kata Pengantar, Daftar Pustaka, atau Lampiran → "pakai `#` supaya tidak dinomori sebagai BAB".
-- [ ] **Kop tanpa alamat** (`surat-dinas`): H1 tidak langsung diikuti paragraf → "baris setelah judul dipakai sebagai alamat kop".
-- [ ] Ekspor `checkStructure`; tes satu kasus positif dan satu negatif per aturan.
-- [ ] `server.js`: tambahkan blok "Peringatan:" ke hasil `markdown_to_pdf` bila daftar tidak kosong.
-- [ ] Aturan baru hanya ditambah bila ada dokumen nyata yang salah render karenanya.
+- [x] **Penomoran campuran** (semua tema `autoNumbered`): sebagian heading bernomor manual dan sebagian tidak → "penomoran otomatis dimatikan; heading tanpa nomor akan tampil tanpa nomor".
+- [x] **Bagian non-bab di level BAB** (`laporan-tugas`): `##` berjudul Abstrak, Kata Pengantar, Daftar Pustaka, atau Lampiran → "pakai `#` supaya tidak dinomori sebagai BAB".
+- [x] **Kop tanpa alamat** (`surat-dinas`): H1 tidak langsung diikuti paragraf → "baris setelah judul dipakai sebagai alamat kop".
+- [x] Ekspor `checkStructure`; tes satu kasus positif dan satu negatif per aturan.
+- [x] `server.js`: tambahkan blok "Peringatan:" ke hasil `markdown_to_pdf` bila daftar tidak kosong.
+- [x] Aturan baru hanya ditambah bila ada dokumen nyata yang salah render karenanya.
 
 ---
 
@@ -152,7 +168,7 @@ Setiap tema baru berarti: `themes/<nama>.css`, entri registri, `previews/samples
 ### Tugas D4: Rilis
 
 - [ ] `node previews/build.cjs` → 24 tema `ok`. Periksa semua halaman ketiga tema baru, bukan hanya thumbnail.
-- [ ] `plugin.json`: "24 themes (19 plugin themes + 5 md2pdf built-ins)". Versi 2.8.0 di `plugin.json` dan `package.json`.
+- [ ] `plugin.json`: "24 themes (19 plugin themes + 5 md2pdf built-ins)". Versi 2.8.0 di `plugin.json` dan `package.json`. Deskripsi di `.claude-plugin/marketplace.json` (akar repo) sengaja tidak menyebut jumlah tema; tidak perlu diubah.
 
 ---
 
@@ -162,7 +178,7 @@ Masing-masing dibatasi setengah hari. Hasilnya ditulis sebagai bagian "Temuan" d
 
 ### E1: Front matter untuk halaman sampul dan blok tanda tangan
 
-Yang sudah diketahui: md2pdf mem-parsing front matter YAML dan membuangnya dari isi. Ia membaca kunci `publish` dan `theme`.
+Yang sudah diketahui: md2pdf mem-parsing front matter YAML dan membuangnya dari isi. Ia membaca kunci `publish`, `theme`, dan `title` (judul dokumen yang dicetak `{title}` di header/footer). Sejak v2.7.1 plugin sendiri menyisipkan `title:` lewat `withTitle()` di `lib/render-pdf.js`, jadi setiap dokumen yang dirender kini punya front matter.
 
 - [ ] Pastikan apakah `theme:` di front matter mengalahkan tema yang diminta lewat tool. Kode md2pdf mengisyaratkan ya. Kalau benar, itu bug bagi plugin ini (dokumen ber-`theme: github` mengabaikan tema yang dipilih) dan perlu ditangani terpisah.
 - [ ] Tentukan cara plugin membaca kunci lain (judul, penulis, NIM, pembimbing, nomor surat, penanda tangan) tanpa dependensi baru.
@@ -182,7 +198,7 @@ Yang sudah diketahui: `pandoc` pertama di PATH mesin pengembang melaporkan versi
 
 - [ ] `node test-numbered-detection.js` lulus dengan semua kasus baru.
 - [ ] `node previews/build.cjs` keluar dengan kode 0 untuk 24 tema.
-- [ ] Fase B tidak mengubah teks PDF satu pun dari 21 tema lama.
+- [x] Fase B tidak mengubah teks PDF satu pun dari 21 tema lama (dilaporkan agen pelaksana Fase B; tidak diperiksa ulang).
 - [ ] `list_themes` menampilkan 24 tema dengan konvensi dan templatnya.
 - [ ] Bagian "Temuan" Fase E terisi.
 
