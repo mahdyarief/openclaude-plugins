@@ -167,8 +167,8 @@ Setiap tema baru berarti: `themes/<nama>.css`, entri registri, `previews/samples
 
 ### Tugas D4: Rilis
 
-- [ ] `node previews/build.cjs` → 24 tema `ok`. Periksa semua halaman ketiga tema baru, bukan hanya thumbnail.
-- [ ] `plugin.json`: "24 themes (19 plugin themes + 5 md2pdf built-ins)". Versi 2.8.0 di `plugin.json` dan `package.json`. Deskripsi di `.claude-plugin/marketplace.json` (akar repo) sengaja tidak menyebut jumlah tema; tidak perlu diubah.
+- [x] `node previews/build.cjs` → 24 tema `ok`. Periksa semua halaman ketiga tema baru, bukan hanya thumbnail.
+- [x] `plugin.json`: "24 themes (19 plugin themes + 5 md2pdf built-ins)". Versi 2.8.0 di `plugin.json` dan `package.json`. Deskripsi di `.claude-plugin/marketplace.json` (akar repo) sengaja tidak menyebut jumlah tema; tidak perlu diubah.
 
 ---
 
@@ -196,10 +196,10 @@ Yang sudah diketahui: `pandoc` pertama di PATH mesin pengembang melaporkan versi
 
 ## Selesai Bila
 
-- [ ] `node test-numbered-detection.js` lulus dengan semua kasus baru.
-- [ ] `node previews/build.cjs` keluar dengan kode 0 untuk 24 tema.
+- [x] `node test-numbered-detection.js` lulus dengan semua kasus baru.
+- [x] `node previews/build.cjs` keluar dengan kode 0 untuk 24 tema.
 - [x] Fase B tidak mengubah teks PDF satu pun dari 21 tema lama (dilaporkan agen pelaksana Fase B; tidak diperiksa ulang).
-- [ ] `list_themes` menampilkan 24 tema dengan konvensi dan templatnya.
+- [x] `list_themes` menampilkan 24 tema dengan konvensi dan templatnya.
 - [ ] Bagian "Temuan" Fase E terisi.
 
 ## Di Luar Cakupan
