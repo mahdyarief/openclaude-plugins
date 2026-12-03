@@ -1,0 +1,25 @@
+{
+  "name": "thesis-check",
+  "version": "0.2.0",
+  "description": "One entry for an Information Systems thesis or article, from topic to review. Skills: thesis (front door that routes each stage), topic (FINER topic assessment), slr (Kitchenham + PRISMA 2020), dsrm (DSRM alignment with script-verified quotes, claim-versus-evidence checks, gated score, thesis-proposal rubric view). Installs paper-assist (writing, formal thesis check) and academic-research-skills (citation check, simulated review) as dependencies.",
+  "author": {
+    "name": "mahdyarief",
+    "url": "https://github.com/mahdyarief"
+  },
+  "keywords": [
+    "thesis",
+    "tesis",
+    "dsrm",
+    "design-science",
+    "slr",
+    "prisma",
+    "kitchenham",
+    "finer",
+    "research",
+    "skill"
+  ],
+  "dependencies": [
+    "paper-assist",
+    "academic-research-skills"
+  ]
+}

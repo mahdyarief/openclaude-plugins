@@ -1,0 +1,28 @@
+name: Test thesis-check
+
+on:
+  push:
+    paths: ['thesis-check/**', '.github/workflows/test-thesis-check.yml']
+  pull_request:
+    paths: ['thesis-check/**', '.github/workflows/test-thesis-check.yml']
+
+jobs:
+  test:
+    # ubuntu-22.04 still ships Python 3.8, the scripts' stated minimum.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+      - name: Self-tests and SLR flow test
+        working-directory: thesis-check
+        run: |
+          python skills/topic/scripts/score.py --selftest
+          python skills/dsrm/scripts/score.py --selftest
+          python -m unittest discover tests
+      - name: Example reports are up to date
+        working-directory: thesis-check
+        run: |
+          for d in examples/dsrm/*/; do python skills/dsrm/scripts/score.py "$d/check.json"; done
+          git diff --exit-code -- examples

@@ -49,3 +49,6 @@ __pycache__/
 
 # Lecture material used as the source of dsrm-checker's criteria; not ours to publish
 dsrm-checker/reference/
+
+# Personal manuscripts, reviews and checks (thesis-check) — never published
+thesis-check/private/

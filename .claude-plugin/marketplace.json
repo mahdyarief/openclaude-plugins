@@ -119,21 +119,9 @@
       "category": "development"
     },
     {
-      "name": "slr-assist",
-      "source": "./slr-assist",
-      "description": "Systematic literature review assistant: Kitchenham (conduct) + PRISMA 2020 (report). File-based tools without a server (slr.py, Python stdlib): search log, RIS/BibTeX/CSV/JSON import with dedup, staged screening with protocol exclusion codes and researcher sign-off, quality appraisal, extraction, PRISMA flow + Mermaid diagram, BibTeX/RIS export. 1 skill, /slr command.",
-      "category": "research"
-    },
-    {
-      "name": "topic-check",
-      "source": "./topic-check",
-      "description": "Assess and recommend research themes or topics with an academic, traceable method: FINER criteria scored on evidence, must-have gates, weighted decision matrix, sensitivity check, and a PICOC research question. File-based, Python stdlib scoring script. 1 skill, no MCP server.",
-      "category": "research"
-    },
-    {
-      "name": "dsrm-checker",
-      "source": "./dsrm-checker",
-      "description": "Check whether an Information Systems article or proposal that uses DSRM is aligned end to end: problem, objectives, research questions, artifact, demonstration, evaluation and contribution. Verbatim quotes verified against the manuscript, claim-versus-evidence checks, equal-weight score with a gate. File-based, Python stdlib scoring script. 1 skill, no MCP server.",
+      "name": "thesis-check",
+      "source": "./thesis-check",
+      "description": "One entry for an Information Systems thesis or article, from topic to review. Skills: thesis (front door routing each stage), topic (FINER), slr (Kitchenham + PRISMA 2020 file-based tools), dsrm (DSRM alignment with script-verified quotes, claim-versus-evidence checks, gated score, thesis-proposal rubric view). Installs paper-assist and academic-research-skills as dependencies. Python stdlib scripts.",
       "category": "research"
     }
   ]

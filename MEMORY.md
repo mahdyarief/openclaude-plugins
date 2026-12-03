@@ -21,4 +21,5 @@
 
 ## Recent Sessions
 
+- 2026-12-03: topic-check, slr-assist, dsrm-checker merged into thesis-check (skills topic/slr/dsrm); paper-assist kept separate on purpose. dsrm criteria sharpened from a supervisor review (U26, likely AI-written, so not validation); added P1 feasibility row (proposal only) and uncalibrated R1-R5 rubric view.
 - 2026-11-24: Project memory created.
