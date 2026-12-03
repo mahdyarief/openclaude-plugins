@@ -57,6 +57,12 @@ class AlurPenuh(unittest.TestCase):
             run("putus", d, "--id", "R0001", "--tahap", "ft", "--keputusan", "include", "--alasan", "ok")
             run("putus", d, "--id", "R0002", "--tahap", "ft", "--keputusan", "exclude", "--kode", "E4", "--alasan", "ed")
             run("putus", d, "--id", "R0006", "--tahap", "ft", "--keputusan", "include", "--alasan", "ok")
+            run("sahkan", d, "--oleh", "T", ok=False)  # neither --id nor --semua
+            run("sahkan", d, "--oleh", "T", "--id", "R9999", ok=False)
+            batch.write_text(json.dumps([{"keputusan": "include", "alasan": "a"}]), encoding="utf-8")
+            self.assertIn("id wajib", run("putus", d, "--tahap", "ta", "--batch", batch, ok=False)["galat"][0])
+            batch.write_text(json.dumps({"id": "R0001"}), encoding="utf-8")
+            self.assertIn("daftar objek", run("putus", d, "--tahap", "ta", "--batch", batch, ok=False)["galat"])
             self.assertEqual(run("sahkan", d, "--oleh", "T", "--semua")["disahkan"], 5)
             self.assertEqual(run("nilai", d, "--id", "R0001", "--skor", "C1=ya,C2=sebagian,C3=0")["total"], "1.5")
             run("nilai", d, "--id", "R0002", "--skor", "C1=ya", ok=False)
@@ -72,6 +78,21 @@ class AlurPenuh(unittest.TestCase):
             self.assertIn("doi = {10.1000/abc.1}", bib)
             self.assertNotIn("url", bib)
             self.assertEqual(len(run("tools")["tools"]), 12)
+
+    def test_ris_terlipat_dan_kunci_bib_unik(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d, ris = Path(tmp) / "p", Path(tmp) / "x.ris"
+            run("init", d)
+            ris.write_text("TY  - JOUR\nTI  - Model prediksi churn\n  pelanggan seluler\nAU  - Sari, A\nPY  - 2024\n"
+                           "AB  - Baris satu\nbaris dua\nER  - \n\nTY  - JOUR\nTI  - Model lain untuk retensi\n"
+                           "AU  - Sari, B\nPY  - 2024\nER  - \n", encoding="utf-8")
+            run("impor", d, ris, "--sumber", "S")
+            bib = run("ekspor", d, "--format", "bib", "--tahap", "semua")
+            self.assertIn("title = {Model prediksi churn pelanggan seluler}", bib)
+            self.assertIn("@article{sari2024model,", bib)
+            self.assertIn("@article{sari2024modela,", bib)
+            ris_out = run("ekspor", d, "--format", "ris", "--tahap", "semua")
+            self.assertIn("AB  - Baris satu baris dua", ris_out)
 
 
 if __name__ == "__main__":

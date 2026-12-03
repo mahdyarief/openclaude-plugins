@@ -12,7 +12,7 @@ diagram alur.
 ## Kenapa "tools tanpa server"
 
 Setiap subperintah `slr.py` berperilaku seperti tool MCP: argumen masuk, JSON
-keluar, kode keluar 1 dan tidak menulis apa pun bila input salah. `slr.py tools`
+keluar, kode keluar 1 dan tidak menulis apa pun bila input salah (kecuali `putus --sebagian`, yang tetap menulis keputusan yang valid). `slr.py tools`
 mencetak daftar tool beserta skema argumennya (mirip `tools/list`). Bedanya, tidak ada
 proses latar, dan state tersimpan di file proyek (CSV/Markdown), jadi bisa di-commit
 ke git dan tidak hilang saat sesi berakhir.

@@ -29,6 +29,13 @@ def norm(s):
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
+MIN_QUOTE_WORDS = 4  # a one- or two-word quote matches almost any manuscript, so it proves nothing
+
+
+def quote_short(quote):
+    return len(re.sub(r"\.\.\.|…", " ", str(quote)).split()) < MIN_QUOTE_WORDS
+
+
 def quote_found(quote, text):
     parts = [p for p in re.split(r"\.\.\.|…", str(quote)) if p.strip()]
     return bool(parts) and all(norm(p) in text for p in parts)
@@ -112,6 +119,8 @@ def evaluate(crit, data, text):
         if st in ("terpenuhi", "sebagian"):
             if not str(e.get("quote", "")).strip() or not str(e.get("location", "")).strip():
                 errs.append(f"{rid}: status '{st}' butuh kutipan (quote) dan lokasi (location)")
+            elif quote_short(e["quote"]):
+                errs.append(f"{rid}: kutipan minimal {MIN_QUOTE_WORDS} kata")
             elif not quote_found(e["quote"], text):
                 errs.append(f"{rid}: kutipan tidak ditemukan di naskah")
         if st in ("sebagian", "tidak_ada") and not (str(e.get("weakness", "")).strip() and str(e.get("fix", "")).strip()):
@@ -130,7 +139,9 @@ def evaluate(crit, data, text):
         if not str(c.get("quote", "")).strip() or not str(c.get("location", "")).strip():
             errs.append(f"{tag}: butuh kutipan (quote) dan lokasi (location)")
             continue
-        if not quote_found(c["quote"], text):
+        if quote_short(c["quote"]):
+            errs.append(f"{tag}: kutipan minimal {MIN_QUOTE_WORDS} kata")
+        elif not quote_found(c["quote"], text):
             errs.append(f"{tag}: kutipan tidak ditemukan di naskah")
         if "min_level" in crit["claims"][c["type"]]:
             lv = c.get("level")
@@ -297,12 +308,12 @@ def render(crit, data, res):
 
 def selftest():
     crit = load_criteria()
-    text = norm("Kalimat bukti ada di sini. Akurasi 0,93 tercapai.")
+    text = norm("Kalimat bukti ada di sini. Akurasi model 0,93 tercapai pada uji.")
 
     def base():
-        rows = {r["id"]: {"status": "terpenuhi", "quote": "Kalimat bukti", "location": "Bab 1"} for r in crit["rows"] if not r.get("derived")}
+        rows = {r["id"]: {"status": "terpenuhi", "quote": "Kalimat bukti ada di", "location": "Bab 1"} for r in crit["rows"] if not r.get("derived")}
         return {"kind": "artikel", "contribution_type": "perbaikan", "rows": rows,
-                "claims": [{"type": "kinerja", "quote": "Akurasi 0,93", "location": "Hasil", "level": 2, "basis": "ada baseline"}]}
+                "claims": [{"type": "kinerja", "quote": "Akurasi model 0,93 tercapai", "location": "Hasil", "level": 2, "basis": "ada baseline"}]}
 
     r, e = evaluate(crit, base(), text)
     assert not e and r["total"] == 100 and r["verdict"] == "Selaras", (e, r)
@@ -315,7 +326,7 @@ def selftest():
     out = render(crit, d, r)
     assert "Kembali ke tahap 5 (Evaluasi)" in out and "### Tahap 5. Evaluasi" in out
 
-    d = base(); d["rows"]["N3"] = {"status": "sebagian", "quote": "Kalimat bukti", "location": "x", "weakness": "w", "fix": "f"}
+    d = base(); d["rows"]["N3"] = {"status": "sebagian", "quote": "Kalimat bukti ada di", "location": "x", "weakness": "w", "fix": "f"}
     r, e = evaluate(crit, d, text)
     assert not e and r["verdict"] == "Selaras" and rnd(r["gscore"]["K3"]) == 75 and r["total"] == 97
 
@@ -324,8 +335,11 @@ def selftest():
 
     assert quote_found("Judul yang panjang", norm("> Judul yang\n> panjang"))
 
-    d = base(); d["rows"]["N1"]["quote"] = "Kalimat ... di sini"
+    d = base(); d["rows"]["N1"]["quote"] = "Kalimat bukti ... di sini"
     assert not evaluate(crit, d, text)[1]
+
+    d = base(); d["rows"]["N1"]["quote"] = "Kalimat bukti"
+    assert any("minimal 4 kata" in x for x in evaluate(crit, d, text)[1])
 
     d = base(); d["rows"]["N2"] = {"status": NA, "reason": "x"}
     assert any("tidak boleh" in x for x in evaluate(crit, d, text)[1])

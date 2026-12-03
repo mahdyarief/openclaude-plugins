@@ -129,6 +129,8 @@ def evaluate(field, data):
     cands = data.get("candidates", [])
     if not cands:
         errs.append("tidak ada kandidat")
+    if not isinstance(cands, list) or not all(isinstance(c, dict) and str(c.get("id") or "").strip() for c in cands):
+        return None, errs + ["candidates harus daftar objek yang masing-masing punya id"]
     if len({c.get("id") for c in cands}) != len(cands):
         errs.append("id kandidat harus unik")
     results = []
@@ -405,6 +407,7 @@ def selftest():
     _, errs = evaluate(field, d)
     assert any("tidak boleh memuat judul" in e for e in errs)
     assert "Matriks Keputusan" in render(field, {}, out)
+    assert any("punya id" in e for e in evaluate(field, {"candidates": [{"title": "tanpa id"}]})[1])
     print("selftest ok")
 
 
@@ -432,8 +435,12 @@ def main():
     folder = os.path.dirname(os.path.abspath(dest))
     files = [(dest, render(field, data, out))]
     docs = [c for c in data["candidates"] if c.get("narrative")]
+    used = set()
     for c in docs:
         suffix = "" if len(docs) == 1 else "-" + re.sub(r"[^A-Za-z0-9_-]+", "-", str(c["id"]))
+        while suffix in used:  # ids like "A B" and "A-B" clean to the same name
+            suffix += "_"
+        used.add(suffix)
         files.append((os.path.join(folder, f"kelayakan-topik{suffix}.md"), kajian(field, data, out, c)))
     for path, text in files:
         with open(path, "w", encoding="utf-8", newline="\n") as f:

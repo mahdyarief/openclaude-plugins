@@ -41,7 +41,8 @@ Bila dipanggil sebagai `/thesis-check:slr <argumen>`:
 
 Jalankan dengan Bash. `SLR` = `python <folder skill ini>/scripts/slr.py`
 (di Linux/macOS mungkin `python3`). Semua tool mencetak JSON; kode keluar 1 berarti
-galat dan **tidak ada yang ditulis**. `SLR tools` mencetak skema lengkap.
+galat dan **tidak ada yang ditulis**, kecuali `putus --sebagian`: yang valid
+tetap ditulis, dan `galat` mendaftar sisanya. `SLR tools` mencetak skema lengkap.
 
 | Tool | Fungsi | Contoh |
 |---|---|---|

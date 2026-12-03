@@ -29,7 +29,7 @@ The reasoning behind the model is in `docs/dsrm-model-konseptual.md` at the plug
 ## Rules
 
 1. **Read the whole manuscript before judging.** A link (E row) connects two places in the text; you cannot judge it from one section.
-2. **Quote, do not paraphrase.** `terpenuhi` and `sebagian` need a `quote` copied character for character from the extracted text, and a `location` (section or page). Join non-adjacent fragments with `...`. The script rejects a quote it cannot find.
+2. **Quote, do not paraphrase.** `terpenuhi` and `sebagian` need a `quote` copied character for character from the extracted text, and a `location` (section or page). Join non-adjacent fragments with `...`. The script rejects a quote it cannot find, and one shorter than 4 words, since a short phrase matches almost any manuscript.
 3. **Never fill a gap.** If the manuscript does not say it, the status is `tidak_ada`, even when the missing content is easy to guess.
 4. **Status meaning.**
    - `terpenuhi`: the row's test is fully met by what the manuscript says.
@@ -89,6 +89,8 @@ sentence when that helps. `claims` is empty for a proposal.
 
 When the user later gets a lecturer's or reviewer's assessment of the same
 manuscript, offer to record where it agrees and disagrees with the report in
-`docs/validasi.md`, so the criteria can be corrected. Ask who wrote it: a
+`validasi.md` next to the user's `check.json`, never inside this plugin's
+directory, which is replaced on every update. Suggest sending it to the plugin
+repository's `docs/validasi.md`, so the criteria can be corrected. Ask who wrote it: a
 review written with AI help is a source of new checks, not a human validation
 point.

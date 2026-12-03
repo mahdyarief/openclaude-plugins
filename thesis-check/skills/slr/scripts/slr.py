@@ -113,19 +113,23 @@ def cari(rows: list[dict], rid: str) -> dict:
 # ---------------------------------------------------------------- parser impor
 
 def parse_ris(teks: str) -> list[dict]:
-    out, cur = [], {}
+    out, cur, lanjut = [], {}, None
     for baris in teks.splitlines():
         m = re.match(r"^([A-Z][A-Z0-9])  -\s?(.*)$", baris)
         if not m:
+            # Some exporters wrap a long title or abstract onto untagged lines.
+            if lanjut and cur.get(lanjut) and baris.strip():
+                cur[lanjut] += " " + baris.strip()
             continue
         tag, val = m.group(1), m.group(2).strip()
+        lanjut = None
         if tag == "ER":
             if cur:
                 out.append(cur)
             cur = {}
             continue
         if tag in ("TI", "T1") and not cur.get("judul"):
-            cur["judul"] = val
+            cur["judul"], lanjut = val, "judul"
         elif tag in ("AU", "A1"):
             cur["penulis"] = (cur.get("penulis", "") + "; " + val).strip("; ")
         elif tag in ("PY", "Y1", "DA") and not cur.get("tahun"):
@@ -136,7 +140,7 @@ def parse_ris(teks: str) -> list[dict]:
         elif tag == "DO":
             cur["doi"] = val
         elif tag in ("AB", "N2") and not cur.get("abstrak"):
-            cur["abstrak"] = val
+            cur["abstrak"], lanjut = val, "abstrak"
     if cur:
         out.append(cur)
     return out
@@ -368,6 +372,9 @@ def t_antrian(a) -> dict:
 
 
 def _putus_satu(rows: list[dict], d: dict, kode_ok: set[str]) -> dict:
+    for k in ("id", "keputusan"):
+        if not str(d.get(k) or "").strip():
+            raise Galat(f"{d.get('id') or '(tanpa id)'}: {k} wajib diisi.")
     r = cari(rows, d["id"])
     tahap, kep = d["tahap"], norm(d["keputusan"])
     if not _aktif(r):
@@ -412,6 +419,8 @@ def t_putus(a) -> dict:
     kode_ok = kode_protokol(folder)
     if a.batch:
         daftar = json.loads(Path(a.batch).read_text(encoding="utf-8"))
+        if not isinstance(daftar, list) or not all(isinstance(d, dict) for d in daftar):
+            raise Galat("--batch harus berisi daftar objek JSON: [{id, tahap, keputusan, kode, alasan}, ...]")
     else:
         if not (a.id and a.tahap and a.keputusan):
             raise Galat("butuh --id, --tahap, --keputusan (atau --batch file.json)")
@@ -436,13 +445,15 @@ def t_sahkan(a) -> dict:
     pastikan_proyek(folder)
     rows = baca(folder, "rekaman.csv")
     ids = set(a.id or [])
+    if not ids and not a.semua:
+        raise Galat("butuh --id atau --semua")
+    if ids - {r.get("id") for r in rows}:
+        raise Galat("id tidak ditemukan: " + ", ".join(sorted(ids - {r.get("id") for r in rows})))
     n = 0
     for r in rows:
         if r.get("disahkan") or not r.get("ta_keputusan"):
             continue
         if ids and r["id"] not in ids:
-            continue
-        if not ids and not a.semua:
             continue
         r["disahkan"] = f"{a.oleh} {date.today().isoformat()}"
         n += 1
@@ -740,7 +751,7 @@ def t_ekspor(a):
         pilih = [r for r in rek if _aktif(r) and norm(r.get("ta_keputusan")) in ("include", "unclear")]
     else:
         pilih = [r for r in rek if _aktif(r)]
-    out = []
+    out, kunci = [], Counter()
     for r in pilih:
         if a.format == "bib":
             first = re.sub(r"[^a-z]", "", norm((r.get("penulis") or "anon").split(";")[0].split(",")[0])) or "anon"
@@ -753,7 +764,11 @@ def t_ekspor(a):
             if r.get("doi"):
                 f.append(f"  doi = {{{norm_doi(r['doi'])}}}")
             f.append(f"  note = {{thesis-check slr {r['id']}}}")
-            out.append(f"@article{{{first}{r.get('tahun', '')}{kata},\n" + ",\n".join(f) + "\n}")
+            key = f"{first}{r.get('tahun', '')}{kata}"
+            kunci[key] += 1
+            if kunci[key] > 1:  # same author, year and first word: BibTeX keys must still be unique
+                key += chr(ord("a") + kunci[key] - 2) if kunci[key] <= 27 else str(kunci[key])
+            out.append(f"@article{{{key},\n" + ",\n".join(f) + "\n}")
         else:
             lines = ["TY  - JOUR", f"TI  - {r.get('judul', '')}"]
             lines += [f"AU  - {x.strip()}" for x in (r.get("penulis") or "").split(";") if x.strip()]

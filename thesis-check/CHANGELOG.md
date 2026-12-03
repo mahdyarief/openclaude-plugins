@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-12-03
+
+- `dsrm`: a quote shorter than 4 words is rejected, since a short phrase matches almost any manuscript. Lecturer feedback goes to `validasi.md` next to `check.json`, not into the plugin directory, which updates replace.
+- `slr`: `sahkan` without `--id` or `--semua`, or with an unknown id, is an error instead of a silent no-op. A malformed `putus --batch` gives a JSON error, not a traceback. Wrapped RIS titles and abstracts are kept whole. BibTeX export keeps keys unique.
+- `topic`: a candidate without an id is reported instead of crashing; candidates whose ids clean to the same file name no longer overwrite each other's study.
+
 ## 0.2.0 — 2026-12-03
 
 - One bundle: `paper-assist` and `academic-research-skills` are installed as dependencies.
