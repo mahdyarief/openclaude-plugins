@@ -20,6 +20,17 @@ paper-assist dan academic-research-skills dipasang otomatis sebagai dependensi. 
 
 Skrip thesis-check memakai Python 3.8+ dengan pustaka standar saja. Angka, skor, dan putusan selalu dihitung skrip, bukan model. Skor dari alat yang berbeda tidak pernah digabung menjadi satu nilai.
 
+## Plugin terkait
+
+thesis-check adalah pintu depan sebuah paket tiga plugin. Dua plugin lain ikut terpasang sebagai dependensi dan tetap dirawat terpisah:
+
+| Plugin | Peran | Hubungannya dengan thesis-check |
+|---|---|---|
+| [paper-assist](../paper-assist) | Menulis di workspace LaTeX, dan cek formal tesis (`research_os`) | thesis-check memeriksa isi (masalah, RQ, artefak, evaluasi); paper-assist memeriksa bentuk (halaman depan, abstrak, caption, gaya sitasi, tata letak) |
+| [academic-research-skills](../academic-research-skills) | Cek sitasi dan simulasi review (`/ars-citation-check`, `/ars-reviewer`); `sr-screener` untuk penyaringan SLR berskala besar | Dipakai setelah naskah selaras dan lolos cek formal. Salinan dari upstream, disinkronkan mingguan |
+
+Urutan untuk tesis: thesis-check (topik, Bab 2, Bab 1 sampai 3) → paper-assist (cek formal) → academic-research-skills (review). README kedua plugin itu juga menautkan balik ke sini.
+
 ## Pemakaian
 
 ```bash

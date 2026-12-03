@@ -25,6 +25,7 @@ provider client, no API key handling and no model selection.
 - [Skills included](#skills-included)
 - [Workspace layout](#workspace-layout)
 - [Scientific integrity](#scientific-integrity)
+- [Related plugins](#related-plugins)
 - [License](#license)
 
 ## What changed in v4
@@ -541,6 +542,19 @@ penilaian per bagian membaca struktur LaTeX.
 - Every quantitative claim must trace to a run, artifact or bibliography entry.
 - Protected experiment blocks are author-owned and byte-preserved.
 - Secrets are rejected at input, never written into a workspace.
+
+## Related plugins
+
+In the mahdyarief marketplace, PaperAssist is one part of a thesis bundle.
+Install the bundle with `/plugin install thesis-check@mahdyarief`; it pulls in
+PaperAssist and academic-research-skills as dependencies.
+
+| Plugin | Role in the bundle | How it meets PaperAssist |
+|---|---|---|
+| [thesis-check](../thesis-check) | Front door (`/thesis-check:thesis`): topic assessment, systematic review (Kitchenham + PRISMA 2020), DSRM alignment of an Information Systems thesis or article | It checks the substance (problem, research questions, artifact, evaluation); PaperAssist's `research_os` thesis block checks the form (front matter, abstracts, captions, citation style, layout). Run thesis-check first |
+| [academic-research-skills](../academic-research-skills) | Citation check and simulated peer review (`/ars-citation-check`, `/ars-reviewer`) | Run after the PaperAssist formal check, before the manuscript goes to a supervisor or journal |
+
+Order for a thesis: thesis-check → PaperAssist (writing, formal check) → academic-research-skills (review).
 
 ## License
 

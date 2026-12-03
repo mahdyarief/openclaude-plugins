@@ -7,7 +7,8 @@
 //   node scripts/sync-ars.mjs --force      # re-sync the same version
 //
 // Everything in academic-research-skills/ is replaced by the upstream tree,
-// except the local files in KEEP (the announce-only-on-/ars hook). Upstream's
+// except the local files in KEEP (the announce-only-on-/ars hook and the
+// bundle section, which is re-inserted into README.md). Upstream's
 // .github/ is not copied. Prints `changed=true|false` and `version=<x>` as the
 // last lines (read by the GitHub workflow).
 import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -20,7 +21,7 @@ const UPSTREAM = 'Imbad0202/academic-research-skills';
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const target = join(repoRoot, 'academic-research-skills');
 // Local changes on top of upstream; review them when upstream changes the same files.
-const KEEP = ['hooks/hooks.json', 'scripts/ars-announce-on-ars-prompt.sh'];
+const KEEP = ['hooks/hooks.json', 'scripts/ars-announce-on-ars-prompt.sh', 'RELATED-PLUGINS.md'];
 const SKIP_UPSTREAM = new Set(['.github']);
 
 const headers = { 'User-Agent': 'plugin-sync', Accept: 'application/vnd.github+json' };
@@ -65,6 +66,12 @@ try {
     writeFileSync(join(target, p), body);
     chmodSync(join(target, p), mode);
   }
+  // The bundle section is local; put it back into upstream's README, before "## Usage" (or at the end).
+  const readme = join(target, 'README.md');
+  const related = readFileSync(join(target, 'RELATED-PLUGINS.md'), 'utf8');
+  const text = readFileSync(readme, 'utf8');
+  const at = text.indexOf('\n## Usage\n');
+  writeFileSync(readme, at < 0 ? `${text}\n${related}` : `${text.slice(0, at + 1)}${related}${text.slice(at + 1)}`);
 
   console.log(`synced academic-research-skills to upstream ${tag}; kept local ${KEEP.join(', ')}`);
   console.log('changed=true');
