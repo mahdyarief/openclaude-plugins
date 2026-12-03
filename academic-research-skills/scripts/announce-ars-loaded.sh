@@ -55,7 +55,7 @@ fi
 SYSTEM_MSG=""
 case "${SOURCE}" in
   compact|resume)
-    ANNOUNCE="ARS plugin still loaded after ${SOURCE}. Slash commands: /ars-full /ars-plan /ars-outline /ars-revision /ars-revision-coach /ars-rebuttal-audit /ars-abstract /ars-lit-review /ars-3w /ars-reviewer /ars-format-convert /ars-citation-check /ars-disclosure /ars-mark-read /ars-unmark-read /ars-cache-invalidate. Plugin agents: synthesis_agent, research_architect_agent, report_compiler_agent, screening_reviewer_agent. If an ARS pipeline run is in progress, run its handoff check before continuing (academic-pipeline orchestrator, section Run ledger and handoff check, #887): compare what the session now shows with the run ledger beside the Material Passport, and ask again for any decision it cannot show in the user's words."
+    ANNOUNCE="ARS plugin still loaded after ${SOURCE}. Slash commands: /ars-full /ars-plan /ars-outline /ars-revision /ars-revision-coach /ars-rebuttal-audit /ars-abstract /ars-lit-review /ars-3w /ars-reviewer /ars-format-convert /ars-citation-check /ars-disclosure /ars-mark-read /ars-unmark-read /ars-cache-invalidate. Plugin agents: synthesis-agent, research-architect-agent, report-compiler-agent, screening-reviewer-agent. If an ARS pipeline run is in progress, run its handoff check before continuing (academic-pipeline orchestrator, section Run ledger and handoff check, #887): compare what the session now shows with the run ledger beside the Material Passport, and ask again for any decision it cannot show in the user's words."
     ;;
   startup|clear|*)
     # -----------------------------------------------------------------
@@ -76,15 +76,18 @@ case "${SOURCE}" in
       fi
     fi
     # The user never sees additionalContext (Claude Code hooks reference), so
-    # what the user should read goes in systemMessage below (#999). The model
-    # gets the command and agent names only; the lint in
+    # the update reminder goes in systemMessage below (#999). With no update
+    # there is nothing for the user to act on, so no systemMessage (#1027).
+    # The model gets the command and agent names only; the lint in
     # .command-invariants.toml still checks every /ars-* token and the count.
-    SYSTEM_MSG="${UPDATE_LINE}ARS (academic-research-skills) loaded. Its slash commands start with /ars-."
+    if [[ -n "${UPDATE_LINE}" ]]; then
+      SYSTEM_MSG="${UPDATE_LINE}ARS (academic-research-skills) loaded. Its slash commands start with /ars-."
+    fi
     ANNOUNCE="${UPDATE_LINE}ARS (academic-research-skills) plugin loaded.
 
 Slash commands (16): /ars-full /ars-plan /ars-outline /ars-revision /ars-revision-coach /ars-rebuttal-audit /ars-abstract /ars-lit-review /ars-3w /ars-reviewer /ars-format-convert /ars-citation-check /ars-disclosure /ars-mark-read /ars-unmark-read /ars-cache-invalidate.
 
-Plugin agents (model: inherit): synthesis_agent, research_architect_agent, report_compiler_agent, screening_reviewer_agent."
+Plugin agents (model: inherit): synthesis-agent, research-architect-agent, report-compiler-agent, screening-reviewer-agent."
     ;;
 esac
 

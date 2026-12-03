@@ -1,0 +1,44 @@
+name: Sync academic-research-skills with upstream
+
+# Checks Imbad0202/academic-research-skills for a new release every Monday and
+# opens a pull request that updates academic-research-skills/ (local hook kept).
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync from upstream release
+        id: sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/sync-ars.mjs | tee sync.log
+          grep -E '^(changed|version)=' sync.log >> "$GITHUB_OUTPUT"
+          rm sync.log
+
+      - name: Open pull request
+        if: steps.sync.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: sync/ars-${{ steps.sync.outputs.version }}
+          commit-message: 'chore(academic-research-skills): sync upstream v${{ steps.sync.outputs.version }}'
+          title: 'chore(academic-research-skills): sync upstream v${{ steps.sync.outputs.version }}'
+          body: |
+            Automated sync of `academic-research-skills/` from upstream [Imbad0202/academic-research-skills v${{ steps.sync.outputs.version }}](https://github.com/Imbad0202/academic-research-skills/releases/tag/v${{ steps.sync.outputs.version }}).
+
+            Local files kept: `hooks/hooks.json` and `scripts/ars-announce-on-ars-prompt.sh` (announce only on `/ars` prompts). If upstream changed its hooks in this release, compare them by hand before merging.
+          delete-branch: true
