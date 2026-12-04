@@ -1,7 +1,7 @@
 # PaperAssist
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v4.2.0-2563eb" alt="Version v4.2.0" />
+  <img src="https://img.shields.io/badge/version-v4.2.1-2563eb" alt="Version v4.2.1" />
   <img src="https://img.shields.io/badge/Python-3.10--3.13-3776ab?logo=python&logoColor=white" alt="Python 3.10-3.13" />
 </p>
 
@@ -91,8 +91,10 @@ git clone https://github.com/mahdyarief/paper-assist.git ~/.openclaude/plugins/p
 
 ### Kebutuhan
 
-Hanya Python 3.10+ di `PATH` sebagai `python`; runtime dan MCP server memakai
-standard library saja, jadi tidak perlu `pip install`. Opsional, untuk
+[`uv`](https://docs.astral.sh/uv/) di `PATH` (Windows, Linux, macOS). MCP server
+dijalankan lewat `uv run`, yang memilih Python 3.10–3.13 sendiri (atau
+mengunduhnya), jadi nama perintah `python`/`python3` tidak berpengaruh. Runtime
+dan MCP server memakai standard library saja, jadi tidak perlu `pip install`. Opsional, untuk
 ekstraksi teks PDF referensi:
 
 ```bash

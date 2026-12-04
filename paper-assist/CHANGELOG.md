@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.2.1 — 2026-12-04
+
+- MCP server starts with `uv run --no-project --python ">=3.10,<3.14"` instead of `python`. It no longer fails on Linux where only `python3` exists, works the same on Windows, and picks a supported Python when the system one is 3.14+.
+
 ## 4.2.0 — 2026-11-21
 
 ### Thesis checks across chapters

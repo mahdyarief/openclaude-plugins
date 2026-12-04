@@ -1,7 +1,7 @@
 {
   "name": "paper-assist",
   "displayName": "PaperAssist",
-  "version": "4.2.0",
+  "version": "4.2.1",
   "description": "Model-free research OS. PaperAssist scaffolds deterministic ideation, experiment, writing and review packs; the AI harness is the only language model.",
   "author": {
     "name": "PaperAssist contributors"
@@ -19,8 +19,12 @@
   "skills": "./skills",
   "mcpServers": {
     "paperassist": {
-      "command": "python",
+      "command": "uv",
       "args": [
+        "run",
+        "--no-project",
+        "--python",
+        ">=3.10,<3.14",
         "${CLAUDE_PLUGIN_ROOT}/mcp_servers/stdio.py"
       ],
       "env": {
