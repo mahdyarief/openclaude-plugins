@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 — 2026-12-04
+
+- `dsrm`, `topic`, `slr`: the run step names the Python command per OS (`python3` on Linux/macOS when `python` is missing; `python` or `py` on Windows), so the first call does not fail on a `python3`-only system.
+
 ## 0.2.1 — 2026-12-03
 
 - `dsrm`: a quote shorter than 4 words is rejected, since a short phrase matches almost any manuscript. Lecturer feedback goes to `validasi.md` next to `check.json`, not into the plugin directory, which updates replace.

@@ -137,4 +137,4 @@ Tingkat bukti: B0: pernyataan tanpa data; B1: terukur, tanpa pembanding; B2: ter
 - Pemeriksa hanya membaca naskah. Kebaruan terhadap literatur di luar naskah dan kebenaran angka tidak diperiksa.
 - Bobot bawaan setara. Ambang tingkat bukti per jenis klaim adalah keputusan desain alat ini.
 
-Dibuat dengan thesis-check 0.2.1.
+Dibuat dengan thesis-check 0.2.2.
