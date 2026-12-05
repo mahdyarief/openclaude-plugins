@@ -4,15 +4,24 @@ import { createRequestsApi } from "./demo/api.mjs";
 import { isValidState, seed } from "./demo/fixtures.mjs";
 import { journeys } from "./demo/journeys.mjs";
 import { renderPage } from "./demo/views.mjs";
+import { localize, message } from "./messages.mjs";
+import { project } from "./project.mjs";
+
+document.documentElement.lang = project.locale;
+document.title = project.name;
+document.querySelector(".brand").textContent = project.name;
+document.querySelector("#view-home").content.querySelector("h1").textContent = project.name;
+localize(document);
 
 const url = new URL(location.href);
 const scenarioId = url.searchParams.get("scenario");
 const freeUse = scenarioId === null;
 const chapter = journeys.flatMap((journey) => journey.chapters).find((item) => item.id === scenarioId);
 const scenario = chapter ? createScenario(chapter) : null;
+const unknownScenario = !freeUse && !chapter;
 const homeURL = "./#/";
 const store = createStore({
-  key: "basecoat-work-requests",
+  key: `basecoat-${project.id}`,
   version: 1,
   seed: chapter?.seed ?? seed,
   isValid: isValidState,
@@ -32,7 +41,7 @@ const storageStatus = document.getElementById("storage-status");
 
 if (chapter) {
   history.replaceState(null, "", `#${chapter.startRoute}`);
-  document.getElementById("guide-title").textContent = chapter.title;
+  document.getElementById("guide-title").textContent = message(chapter.title);
   guide.hidden = false;
 }
 
@@ -41,8 +50,8 @@ function renderGuide() {
 
   outlet.querySelector("[data-highlight]")?.removeAttribute("data-highlight");
   const step = scenario.step;
-  const message = step?.instruction ?? "Scenario complete. You can keep exploring this run or return to the prototype.";
-  if (instruction.textContent !== message) instruction.textContent = message;
+  const guidance = message(step?.instruction ?? "Scenario complete. You can keep exploring this run or return to the prototype.");
+  if (instruction.textContent !== guidance) instruction.textContent = guidance;
   if (!step && document.activeElement === skip) restart.focus();
   skip.hidden = !step;
 
@@ -54,17 +63,22 @@ function renderGuide() {
 }
 
 function render({ focus = false, observeRoute = false } = {}) {
-  const route = freeUse || chapter ? location.hash.slice(1) || "/" : "/missing-scenario";
+  const route = unknownScenario ? "/missing-scenario" : location.hash.slice(1) || "/";
   if (observeRoute) scenario?.observe({ route });
 
-  mode.textContent = chapter ? `Scenario · ${chapter.role}` : freeUse && route !== "/" ? "Free Use" : "";
+  if (chapter) {
+    mode.textContent = `${message("Scenario")} · ${message(chapter.role)}`;
+  } else {
+    mode.textContent = freeUse && route !== "/" ? message("Free Use") : "";
+  }
   reset.hidden = !freeUse;
-  if (storageStatus.textContent !== store.warning) storageStatus.textContent = store.warning;
+  const warning = message(store.warning);
+  if (storageStatus.textContent !== warning) storageStatus.textContent = warning;
   renderPage(outlet, route, { journeys, api, homeURL });
 
-  if (!freeUse && !chapter) {
-    outlet.querySelector("h1").textContent = "Scenario unavailable";
-    outlet.querySelector("p").textContent = "Choose a scenario from the prototype home.";
+  if (unknownScenario) {
+    outlet.querySelector("h1").textContent = message("Scenario unavailable");
+    outlet.querySelector("p").textContent = message("Choose a scenario from the prototype home.");
   }
   renderGuide();
   if (focus) outlet.querySelector("h1").focus();

@@ -9,12 +9,12 @@
   <script type="module" src="./js/main.mjs"></script>
 </head>
 <body>
-  <a class="skip-link" href="#screen">Skip to content</a>
+  <a class="skip-link" href="#screen" data-copy>Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
       <a href="./#/" class="brand">Work requests</a>
       <p id="mode" class="muted"></p>
-      <button class="btn reset" type="button" id="reset" data-variant="outline" hidden>Reset Free Use data</button>
+      <button class="btn reset" type="button" id="reset" data-variant="outline" hidden data-copy>Reset Free Use data</button>
     </div>
   </header>
 
@@ -25,9 +25,9 @@
         <p id="guide-instruction" role="status" aria-atomic="true"></p>
       </header>
       <footer class="actions">
-        <button class="btn" type="button" id="skip" data-variant="outline">Skip step</button>
-        <button class="btn" type="button" id="restart" data-variant="outline">Restart scenario</button>
-        <a class="btn" data-variant="ghost" href="./#/">Exit scenario</a>
+        <button class="btn" type="button" id="skip" data-variant="outline" data-copy>Skip step</button>
+        <button class="btn" type="button" id="restart" data-variant="outline" data-copy>Restart scenario</button>
+        <a class="btn" data-variant="ghost" href="./#/" data-copy>Exit scenario</a>
       </footer>
     </aside>
     <p id="storage-status" class="storage-status" role="status"></p>
@@ -38,12 +38,12 @@
 
   <dialog class="dialog" id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-detail">
     <div>
-      <header><h2 id="reset-title">Reset Free Use data?</h2></header>
-      <section><p id="reset-detail">This restores the sample requests in this browser and removes your saved changes.</p></section>
+      <header><h2 id="reset-title" data-copy>Reset Free Use data?</h2></header>
+      <section><p id="reset-detail" data-copy>This restores the sample requests in this browser and removes your saved changes.</p></section>
       <footer>
         <form class="actions" method="dialog">
-          <button class="btn" data-variant="outline" value="cancel" autofocus>Cancel</button>
-          <button class="btn" data-variant="destructive" value="reset">Reset data</button>
+          <button class="btn" data-variant="outline" value="cancel" autofocus data-copy>Cancel</button>
+          <button class="btn" data-variant="destructive" value="reset" data-copy>Reset data</button>
         </form>
       </footer>
     </div>
@@ -52,20 +52,20 @@
   <template id="view-home">
     <header class="page-heading">
       <h1 tabindex="-1">Work requests prototype</h1>
-      <p class="muted">Explore the review queue or follow a guided approval using sample data.</p>
+      <p class="muted" data-copy>Explore the review queue or follow a guided approval using sample data.</p>
     </header>
     <div class="mode-grid">
       <section class="card" aria-labelledby="free-use-title">
         <header>
-          <h2 id="free-use-title">Free Use</h2>
-          <p class="muted">Review requests in any order. Changes are saved in this browser.</p>
+          <h2 id="free-use-title" data-copy>Free Use</h2>
+          <p class="muted" data-copy>Review requests in any order. Changes are saved in this browser.</p>
         </header>
-        <footer><a class="btn" href="./#/requests">Open requests</a></footer>
+        <footer><a class="btn" href="./#/requests" data-copy>Open requests</a></footer>
       </section>
       <section class="card" aria-labelledby="scenarios-title">
         <header>
-          <h2 id="scenarios-title">Scenarios</h2>
-          <p class="muted">Start from a fresh fixture each time and follow a reviewer's workflow.</p>
+          <h2 id="scenarios-title" data-copy>Scenarios</h2>
+          <p class="muted" data-copy>Start from a fresh fixture each time and follow a reviewer's workflow.</p>
         </header>
         <section data-journeys></section>
       </section>
@@ -74,40 +74,40 @@
 
   <template id="view-list">
     <header class="page-heading">
-      <h1 tabindex="-1">Requests</h1>
-      <p class="muted">Open a request to review its details and current status.</p>
+      <h1 tabindex="-1" data-copy>Requests</h1>
+      <p class="muted" data-copy>Open a request to review its details and current status.</p>
     </header>
     <section class="card" aria-labelledby="queue-title">
-      <header><h2 id="queue-title">Review queue</h2></header>
+      <header><h2 id="queue-title" data-copy>Review queue</h2></header>
       <section><ul class="request-list" data-requests></ul></section>
     </section>
   </template>
 
   <template id="view-detail">
-    <a href="#/requests" class="back-link">← All requests</a>
+    <a href="#/requests" class="back-link" data-copy>← All requests</a>
     <header class="page-heading"><h1 tabindex="-1"></h1></header>
     <article class="card">
       <header class="detail-heading">
-        <h2>Request details</h2>
+        <h2 data-copy>Request details</h2>
         <span data-status></span>
       </header>
       <section class="detail-body">
-        <dl><dt>Requested by</dt><dd data-requester></dd></dl>
+        <dl><dt data-copy>Requested by</dt><dd data-requester></dd></dl>
         <p data-description></p>
         <p role="alert"></p>
       </section>
       <footer>
-        <button class="btn" type="button" data-tour="request-approve">Approve request</button>
+        <button class="btn" type="button" data-tour="request-approve" data-copy>Approve request</button>
       </footer>
     </article>
   </template>
 
   <template id="view-missing">
     <header class="page-heading">
-      <h1 tabindex="-1">Page unavailable</h1>
-      <p class="muted">This route is unavailable in the prototype.</p>
+      <h1 tabindex="-1" data-copy>Page unavailable</h1>
+      <p class="muted" data-copy>This route is unavailable in the prototype.</p>
     </header>
-    <a class="btn" href="./#/">Back to prototype home</a>
+    <a class="btn" href="./#/" data-copy>Back to prototype home</a>
   </template>
 </body>
 </html>

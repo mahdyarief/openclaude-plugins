@@ -115,7 +115,7 @@
     {
       "name": "basecoat-ui",
       "source": "./basecoat-ui",
-      "description": "Basecoat UI for HTML. Includes a runnable no-build prototype scaffold with Free Use, guided scenarios, and implementation handoff, plus component references and dashboard and chart patterns.",
+      "description": "Basecoat UI for HTML. Includes a configurable no-build prototype scaffold with Free Use, guided scenarios, and implementation handoff, plus component references and dashboard and chart patterns.",
       "category": "development"
     },
     {

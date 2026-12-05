@@ -1,0 +1,36 @@
+name: Test Basecoat UI
+
+on:
+  push:
+    paths: ['basecoat-ui/**', 'scripts/test-basecoat-ui/**', '.github/workflows/test-basecoat-ui.yml']
+  pull_request:
+    paths: ['basecoat-ui/**', 'scripts/test-basecoat-ui/**', '.github/workflows/test-basecoat-ui.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scripts/test-basecoat-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: scripts/test-basecoat-ui/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: basecoat-browser-traces
+          path: scripts/test-basecoat-ui/test-results/*.zip
+          if-no-files-found: ignore

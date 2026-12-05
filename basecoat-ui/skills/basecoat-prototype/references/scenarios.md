@@ -1,6 +1,6 @@
 # Free Use and scenario contract
 
-**Free Use.** Open a normal hash route. The store restores a versioned, project-scoped snapshot from localStorage and writes after successful mock mutations. Reset clears that one snapshot after confirmation. Customise the storage key and increase the seed version when the snapshot shape changes. The starter reports unavailable storage and lets the user continue in memory. Browser tabs do not sync.
+**Free Use.** Open a normal hash route. The store restores a versioned snapshot from localStorage and writes after successful mock mutations. The storage key is derived from the scaffold's project ID. Reset clears that one snapshot after confirmation. Keep the ID stable across revisions and increase the seed version when the snapshot shape changes. The starter reports unavailable storage and lets the user continue in memory. Browser tabs do not sync.
 
 **Scenario.** Use `?scenario=<id>` to open a chapter directly. Opening or reloading the URL starts on the chapter's `startRoute` with a fresh fixture and the first step. Specific fixtures go in the chapter definition or in a named fixture it references. The store clones the supplied fixture.
 

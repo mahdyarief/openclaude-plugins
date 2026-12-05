@@ -16,12 +16,15 @@ hand agreed behavior to the implementation team.
 
 ## Start a prototype
 
-From `basecoat-ui/`, scaffold a new folder and serve it:
+From `basecoat-ui/`, generate a project with its own name and language:
 
 ```sh
-python3 skills/basecoat-prototype/scripts/scaffold.py ./my-prototype
+python3 skills/basecoat-prototype/scripts/scaffold.py ./my-prototype --name "Approval review" --locale en
 python3 -m http.server 5599 --directory ./my-prototype
 ```
+
+Use `--locale id` for an Indonesian starter. The scaffold assigns a stable project ID so
+each generated project's Free Use data stays separate, even when the previews share an origin.
 
 Open [the starter](http://localhost:5599/) to explore the sample request queue in **Free Use**.
 Changes persist in that browser and can be reset from the header.
@@ -31,6 +34,23 @@ advances through actions in the same screens. Reviewers can skip, restart, or ex
 Use the [basecoat-prototype skill](skills/basecoat-prototype/SKILL.md) to turn a brief into a clickable
 flow. The generated [PROTOTYPE.md](skills/basecoat-prototype/assets/starter/PROTOTYPE.md) links
 requirements and review decisions to routes, actions, mock API behavior, and scenarios.
+
+## Run the browser checks
+
+From the repository root, install the test dependencies and run Chromium:
+
+```sh
+cd scripts/test-basecoat-ui
+npm ci
+npx playwright install chromium
+npm test
+```
+
+The suite generates two starter projects and serves them on one origin. It checks desktop
+and mobile scenarios, reload, reset, and storage isolation. For a failed browser test,
+open its trace with `npx playwright show-trace <path-to-trace.zip>`. GitHub Actions runs
+the same suite when the plugin or test harness changes. Playwright lives outside the plugin
+folder so local plugin installs stay small.
 
 ## Install
 

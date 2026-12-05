@@ -13,14 +13,17 @@ Open [the prototype](http://localhost:5599/), [Free Use](http://localhost:5599/#
 | File | What to change |
 | --- | --- |
 | `index.html`, `prototype.css` | Shell, view templates, theme tokens and responsive layout |
+| `js/project.mjs`, `js/messages.mjs` | Project identity and language; Indonesian equivalents for the English starter copy |
 | `js/demo/views.mjs` | Routes and rendered controls |
 | `js/demo/fixtures.mjs` | Initial data and snapshot validation |
 | `js/demo/api.mjs` | Mock business rules, outcomes and success events |
 | `js/demo/journeys.mjs` | Scenario catalog, fixture overrides and completion conditions |
-| `js/main.mjs` | Project-specific wiring, storage key and seed version |
+| `js/main.mjs` | Project-specific wiring and seed version |
 | [PROTOTYPE.md](PROTOTYPE.md) | Requirements, review decisions and implementation map |
 
-The store and scenario runner under `js/core/` can be reused as the project grows. Keep project data and rules in the app modules and choose a unique storage key before serving several prototypes on the same origin. Each scenario link starts a fresh run. Reset in Free Use clears the saved sample requests for this prototype.
+The store and scenario runner under `js/core/` can be reused as the project grows. Keep project data and rules in the app modules. The scaffold gives each project a unique ID. Keep that ID when moving or renaming the project so its Free Use data stays associated with it on the same origin. Each scenario link starts a fresh run. Reset clears saved sample requests for that project.
+
+For an Indonesian project, update the English source copy and its entries in `js/messages.mjs` when adapting the starter. Mark translatable template labels with `data-copy` and use `message()` for dynamic labels.
 
 ## Check a change
 
