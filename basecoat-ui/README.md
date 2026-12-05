@@ -1,21 +1,36 @@
 # Basecoat UI plugin
 
-Basecoat UI with the shadcn/ui look, for plain HTML with no React. This is a rewrite of
-[zygiu-zygis/basecoat-ui-mcp](https://github.com/zygiu-zygis/basecoat-ui-mcp) as a
-Claude/OpenClaude plugin that contains only skills and commands. There is no MCP server,
-no Node entry point, and no background process.
+Basecoat UI is a no-build HTML prototyping framework and component reference for Codex,
+Claude and OpenClaude. Use the starter to review an interactive workflow with stakeholders and
+hand agreed behavior to the implementation team.
 
 ## What is inside
 
 | Path | Contents |
 |---|---|
 | `skills/basecoat/` | Core protocol, 58 component references, rules (including `rules/lean.md` for lean single-file HTML), design system, install guide |
+| `skills/basecoat-prototype/` | Scaffold, reviewer workflow, Free Use and guided scenario runtime |
 | `skills/basecoat-dashboard/` | Page blueprints, block patterns, audit checklist |
 | `skills/basecoat-charts/` | ApexCharts and SVG chart blueprints |
 | `commands/` | `/basecoat-ui:find <intent>` and `/basecoat-ui:component <name>` |
 
-The agent reads `components/<name>.md` on demand, which is the same lookup the old MCP
-server performed, but through the file system instead of a running process.
+## Start a prototype
+
+From `basecoat-ui/`, scaffold a new folder and serve it:
+
+```sh
+python3 skills/basecoat-prototype/scripts/scaffold.py ./my-prototype
+python3 -m http.server 5599 --directory ./my-prototype
+```
+
+Open [the starter](http://localhost:5599/) to explore the sample request queue in **Free Use**.
+Changes persist in that browser and can be reset from the header.
+[The approval scenario](http://localhost:5599/?scenario=review-request) starts from its seed and
+advances through actions in the same screens. Reviewers can skip, restart, or exit.
+
+Use the [basecoat-prototype skill](skills/basecoat-prototype/SKILL.md) to turn a brief into a clickable
+flow. The generated [PROTOTYPE.md](skills/basecoat-prototype/assets/starter/PROTOTYPE.md) links
+requirements and review decisions to routes, actions, mock API behavior, and scenarios.
 
 ## Install
 
@@ -39,17 +54,19 @@ Or add it to `~/.openclaude/settings.json`:
 }
 ```
 
+With Codex CLI, run from the `openclaude-plugins` repository root:
+
+```sh
+codex plugin marketplace add .
+codex plugin add basecoat-ui@mahdyarief
+```
+
 ## Use
 
 - Ask for UI in the Basecoat or shadcn style; the skill triggers on its own.
+- Ask for a Basecoat prototype with a Free Use preview and a scenario tied to the user's requirements.
 - `/basecoat-ui:find confirm a destructive action`
 - `/basecoat-ui:component alert-dialog`
-
-## Resource footprint
-
-- No process, no port, no network calls.
-- Disk: about 380 KB.
-- Context: one skill description line until the skill is invoked, then only the files the agent opens.
 
 ## CDN quick start
 

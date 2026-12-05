@@ -13,6 +13,9 @@ Basecoat is a headless component library: pure CSS classes on semantic HTML with
 - Any request mentioning `basecoat`, `basecoat-css`, `tailwind v4`, or "shadcn look without React".
 - Choosing which component fits an interaction, such as a menu, dialog, data table, or form field.
 
+For a clickable prototype with mock data, Free Use and guided scenarios, use the
+[basecoat-prototype skill](../basecoat-prototype/SKILL.md).
+
 ## Setup
 
 ### Single-file HTML via CDN, no build

@@ -1,7 +1,7 @@
 {
   "name": "basecoat-ui",
-  "version": "2.1.1",
-  "description": "Basecoat UI for HTML: the shadcn/ui look without React. File-based skills with 58 component markup references, guardrails, dashboard blocks and chart blueprints. No MCP server and no background process.",
+  "version": "2.2.0",
+  "description": "Basecoat UI for HTML. Includes a runnable no-build prototype scaffold with Free Use, guided scenarios, and implementation handoff, plus component references and dashboard and chart patterns.",
   "author": {
     "name": "Žygimantas Jasiulionis / Intellmedia (upstream)",
     "url": "https://github.com/zygiu-zygis/basecoat-ui-mcp"
