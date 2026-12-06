@@ -163,21 +163,21 @@ Short component docs can lag behind the CSS. When in doubt, the shipped CSS sele
 - [ ] Charts read tokens through `col()` and re-render on `basecoat:themechange`.
 - [ ] All motion is disabled under `prefers-reduced-motion`.
 
-## 9. Audit a live app: what joegreen-html actually had
+## 9. Auditing an existing app
 
-joegreen-html is a full Basecoat 1.3 + Tailwind browser app (hash router, ES modules, no build). Auditing it
-surfaced these; look for the same before calling any app compliant.
+A Basecoat + Tailwind browser app can look compliant and still leak. Check these first.
 
-- **Arbitrary pixel utilities are the common leak.** ~70 `[Npx]`/`[Nrem]` values in a single app: floating-label
-  geometry (`left-[18px]`, `pt-[43px]`), fixed heights (`h-[79px]`, `h-[151px]`, `h-[64px]`), reservation cards
-  (`h-[440px]`, `w-[138px]`). Rule of thumb: `w-[…]`/`min-w-[…]` for a print column or a table minimum is
+- **Arbitrary pixel utilities are the common leak.** `[Npx]`/`[Nrem]` values accumulate: floating-label
+  geometry (`left-[18px]`, `pt-[43px]`), fixed heights (`h-[79px]`, `h-[151px]`, `h-[64px]`), fixed card
+  sizes (`h-[440px]`, `w-[138px]`). Rule of thumb: `w-[…]`/`min-w-[…]` for a print column or a table minimum is
   defensible; `h-[…]` and `p[tblr]-[…]` on `input`/`select`/`.field` are not — those are token sizes (`h-9`,
   `h-14`, `px-4`, `py-2`). Floating labels belong to Basecoat `.field` rules, not to hand-tuned offsets in the app.
-- **A custom status pill in `css/components.css`** (`.badge.status-badge { background: color-mix(... var(--tone) ...) }
-  ::before` dot, per-status `--tone` inline style) is the component-restyle smell, not the Basecoat path. Status
-  maps belong in a JS map that emits `data-variant="outline"` + `border-chart-N/50 bg-chart-N/10 *:text-chart-N`
+- **A custom status pill in the app stylesheet** (e.g. `.badge.status-badge { background: color-mix(... var(--tone) ...) }`
+  with a `::before` dot and a per-status `--tone` inline style) is the component-restyle smell, not the Basecoat path.
+  Status maps belong in a JS map that emits `data-variant="outline"` + `border-chart-N/50 bg-chart-N/10 *:text-chart-N`
   plus an icon; the component CSS then has nothing to override.
-- **Keep the app stylesheet empty of component selectors.** If `css/components.css` has `.badge.status-badge`,
-  `.card` etc., the markup is doing something Basecoat already supports — move it to the markup.
-- **`index.html` already follows the lean setup** (bootstrap theme script, `@theme inline` map, border reset,
-  one `components.css` for overrides): a good base to diff new apps against.
+- **Keep the app stylesheet empty of component selectors.** If the app CSS has `.badge.status-badge`, `.card`
+  and the like, the markup is doing something Basecoat already supports — move it to the markup.
+- **The `index.html` setup is worth diffing against**: bootstrap theme script, `@theme inline` map, border reset,
+  and one stylesheet for token overrides is the correct base; anything extra is a suspect.
+
