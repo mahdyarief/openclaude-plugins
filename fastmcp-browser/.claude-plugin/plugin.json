@@ -1,7 +1,7 @@
 {
   "name": "fastmcp-browser",
   "description": "FastMCP Browser — lightweight MCP server + WebExtension for AI browser automation. Drives your real browser (Chromium/Firefox) over loopback WebSocket via WebExtension APIs (no CDP, no Playwright). Synced from upstream rayss868/fastmcp-browser; server builds on first run.",
-  "version": "0.9.0",
+  "version": "0.11.0",
   "keywords": [
     "browser",
     "automation",

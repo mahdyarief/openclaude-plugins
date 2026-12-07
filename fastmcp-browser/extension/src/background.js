@@ -1,6 +1,6 @@
 import { createCommandRouter } from './router.js';
 import { createPageEvaluator } from './evaluate.js';
-import { unwrapInjectionResult } from './page-result.js';
+import { unwrapInjectionResult, describeInjectionResult } from './page-result.js';
 import { captureFullPage, ensureWindowRenderable } from './screenshot.js';
 import { createNetworkMonitor } from './network-monitor.js';
 import { detectBrowser, createSessionManager, createFocusTracker, bridgeIdentity } from './session.js';
@@ -82,7 +82,7 @@ const WAKE_EXEMPT = new Set(['browser_close', 'browser_tabs', 'browser_open', 'b
 // thaws: the workspace adapter's timers are throttled in the background, and a
 // screenshot captures whatever is visible.
 const FOREGROUND_METHODS = new Set([
-  'browser_screenshot', 'browser_image',
+  'browser_screenshot', 'browser_image', 'browser_cdp',
   'browser_workspace_select', 'browser_workspace_write', 'browser_workspace_read'
 ]);
 
@@ -118,6 +118,46 @@ function failure(message, code = 'INVALID_ARGUMENT') {
   return Object.assign(new Error(message), { code, retryable: false });
 }
 
+async function browserDebuggerGranted() {
+  return browser.family === 'chromium'
+    && typeof api.permissions?.contains === 'function'
+    && await api.permissions.contains({ permissions: ['debugger'] });
+}
+
+async function browserCdp(params) {
+  if (browser.family !== 'chromium' || typeof api.debugger?.sendCommand !== 'function') {
+    throw failure('CDP commands are only available in Chromium.', 'UNSUPPORTED_CAPABILITY');
+  }
+  const tabId = Number(params.tabId);
+  if (!Number.isInteger(tabId)) throw failure('tabId is required.', 'INVALID_ARGUMENT');
+  if (!router.authorizedTabs.has(tabId)) {
+    throw failure(`Tab ${tabId} is not authorized for this session. Call browser_tabs to list and authorize tabs.`, 'PERMISSION_DENIED');
+  }
+  const method = typeof params.method === 'string' ? params.method.trim() : '';
+  if (!method) {
+    throw failure('CDP method is required.', 'INVALID_ARGUMENT');
+  }
+  if (params.params !== undefined && (typeof params.params !== 'object' || params.params === null || Array.isArray(params.params))) {
+    throw failure('CDP params must be a plain object.', 'INVALID_ARGUMENT');
+  }
+  if (!(await browserDebuggerGranted())) {
+    throw failure('The required debugger permission was not granted during installation.', 'PERMISSION_DENIED');
+  }
+  const args = params.params ?? {};
+  const target = { tabId };
+  try {
+    await api.debugger.attach(target, '1.3');
+  } catch (error) {
+    throw failure(`Could not attach CDP to tab ${tabId}: ${error?.message ?? 'unknown error'}`, 'DEBUGGER_ATTACH_FAILED');
+  }
+  try {
+    const result = await api.debugger.sendCommand(target, method, args);
+    return { tabId, method, result };
+  } finally {
+    await api.debugger.detach(target).catch(() => {});
+  }
+}
+
 async function token() {
   const configured = api.runtime.getManifest().fastmcpToken;
   if (configured) return configured;
@@ -127,11 +167,16 @@ async function token() {
 
 async function inject(tabId, target = {}) {
   // Fingerprint patches must land in MAIN world first so page JS sees them.
+  // Fingerprint patches are top-frame only: a subframe has no reason to see them
+  // and injecting there multiplies the cost of every call.
   try {
-    await api.scripting.executeScript({ target: { tabId, ...target }, world: 'MAIN', files: fingerprintFiles });
+    await api.scripting.executeScript({ target: { tabId, frameIds: target.frameIds ?? [0] }, world: 'MAIN', files: fingerprintFiles });
   } catch {
     // Firefox < 128 or older Chromium may not support world: 'MAIN' — skip gracefully.
   }
+  // The engine must reach every frame the target asks for: a composer, a payment
+  // widget or an ad iframe renders its controls in a subframe the top document
+  // cannot see, and a snapshot that only reads frame 0 reports an empty page.
   await api.scripting.executeScript({ target: { tabId, ...target }, files: contentFiles });
 }
 
@@ -144,6 +189,11 @@ function splitFrameRef(ref) {
 }
 
 const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+// How long an action waits for a late SPA route change before it is reported as
+// an unreachable tab. Long enough to cover a React commit + history call, short
+// enough that a genuinely dead tab is still reported promptly.
+const NAVIGATION_GRACE_MS = 250;
 
 const ACTION_METHODS = new Set([
   'browser_click', 'browser_fill', 'browser_type', 'browser_press', 'browser_select',
@@ -179,6 +229,97 @@ async function tabInfo(tabId) {
   } catch {
     return null;
   }
+}
+
+// A trivially cheap injected read that only proves the renderer still executes
+// code. It distinguishes "the page is alive but the action's own engine call
+// died" (a stale SPA renderer, a detached React portal) from "the renderer is
+// frozen/discarded", which need different recovery. Never throws.
+async function probePageLiveness(tabId) {
+  try {
+    const hit = await api.scripting.executeScript({
+      target: { tabId },
+      func: () => ({ ready: document.readyState, hasBody: !!document.body, url: location.href })
+    });
+    const value = hit?.[0]?.result;
+    if (!value) return 'no-result';
+    return `alive(${value.ready},body=${value.hasBody})`;
+  } catch (error) {
+    return `probe-failed(${error?.message ?? 'unknown'})`;
+  }
+}
+
+// Cheap synchronous fingerprint of the page, used to tell "the action landed
+// but its result was dropped" from "nothing happened". It reads the engine's
+// ref revision plus a structural checksum of the interactive catalog — both
+// are synchronous and finish in a few milliseconds, so Chrome never has a
+// long promise to capture. Scroll offsets are included because a pure scroll
+// moves no catalog entry, yet it absolutely landed. Never throws.
+function fingerprintPage(tabId) {
+  return api.scripting.executeScript({
+    target: { tabId },
+    func: () => {
+      const engine = globalThis.__fastMcp;
+      try {
+        const entries = engine?.catalogEntries?.({ limit: 400 }) ?? [];
+        // Names + roles only: enough to notice a menu opening / modal showing
+        // without hashing the whole DOM.
+        let sum = 0;
+        for (const entry of entries) {
+          const text = `${entry?.role ?? ''}|${entry?.name ?? ''}`;
+          for (let i = 0; i < text.length; i += 1) sum = (sum * 31 + text.charCodeAt(i)) | 0;
+        }
+        // The largest scrollable element stands in for "did the page move".
+        let scrollTop = 0;
+        let scrollLeft = 0;
+        let bestArea = 0;
+        for (const node of document.querySelectorAll('div, section, main')) {
+          const style = getComputedStyle(node);
+          if (!/auto|scroll/.test(`${style.overflowY ?? ''} ${style.overflowX ?? ''}`)) continue;
+          if ((node.scrollHeight || 0) <= (node.clientHeight || 0) + 1 && (node.scrollWidth || 0) <= (node.clientWidth || 0) + 1) continue;
+          const area = (node.clientHeight || 0) * (node.clientWidth || 0);
+          if (area > bestArea) {
+            bestArea = area;
+            scrollTop = node.scrollTop || 0;
+            scrollLeft = node.scrollLeft || 0;
+          }
+        }
+        const winTop = Number(window.scrollY) || 0;
+        return {
+          revision: engine?.state?.revision ?? 0,
+          count: entries.length,
+          sum,
+          scrollTop: Math.max(scrollTop, winTop),
+          scrollLeft
+        };
+      } catch {
+        return null;
+      }
+    }
+  }).then(hit => hit?.[0]?.result ?? null).catch(() => null);
+}
+
+// Verify whether a silent failure on a live page still had an effect. Callers
+// shoot before the action and after it; any movement in ref revision, catalog
+// size, catalog checksum, or scroll offset means the page reacted, and the AI
+// must not replay the click. Returns { landed: true, ... } or null.
+async function detectLanding(before, tabId) {
+  if (!before) return null;
+  await delay(NAVIGATION_GRACE_MS);
+  const after = await fingerprintPage(tabId);
+  if (!after) return null;
+  const moved = after.revision !== before.revision
+    || after.count !== before.count
+    || after.sum !== before.sum
+    || (after.scrollTop ?? 0) !== (before.scrollTop ?? 0)
+    || (after.scrollLeft ?? 0) !== (before.scrollLeft ?? 0);
+  if (!moved) return null;
+  return {
+    landed: true,
+    before,
+    after,
+    note: 'The action changed the page, but its result was dropped in flight. Verify with a fresh snapshot instead of repeating the action.'
+  };
 }
 
 // Chrome Memory Saver freezes background tabs, and a minimized window keeps
@@ -295,7 +436,9 @@ async function wakeTab(tabId) {
 
 async function callPage(tabId, method, params, attempt = 0, woken = false) {
   const frame = splitFrameRef(params?.ref);
-  const frameTarget = frame.frameId === null ? {} : { frameIds: [frame.frameId] };
+  const explicitFrameId = Number.isInteger(Number(params?.frameId)) && params?.frameId !== undefined && params?.frameId !== null && params?.frameId !== '' ? Number(params.frameId) : null;
+  const targetFrameId = frame.frameId !== null ? frame.frameId : explicitFrameId;
+  const frameTarget = targetFrameId === null ? {} : { frameIds: [targetFrameId] };
   const effective = frame.frameId === null ? params : { ...params, ref: frame.ref };
   // An action can navigate the tab and tear the content script down mid-call,
   // which surfaces as "no result, no error". Capture the URL first so that case
@@ -308,6 +451,12 @@ async function callPage(tabId, method, params, attempt = 0, woken = false) {
     wokenFlag = true;
   }
   const urlBefore = ACTION_METHODS.has(method) ? (await tabInfo(tabId))?.url ?? null : null;
+  // A synchronous page fingerprint taken before the action. If the action later
+  // returns empty, comparing the post-action fingerprint against this one tells
+  // us whether the page actually reacted — a landed action whose result was
+  // dropped is not the same as a frozen tab, and re-clicking it would fire
+  // the side effect twice.
+  const beforeFingerprint = ACTION_METHODS.has(method) ? await fingerprintPage(tabId) : null;
   let result;
   try {
     await inject(tabId, frameTarget);
@@ -339,6 +488,7 @@ async function callPage(tabId, method, params, attempt = 0, woken = false) {
       if (name === 'browser_upload') return engine.upload(input, input.files);
       if (name === 'browser_network') return engine.network(input);
       if (name === 'browser_scroll') return engine.scroll(input);
+      if (name === 'browser_pageMetrics') return { geometry: engine.pageMetrics(), count: (engine.catalogEntries?.({ limit: 400 }) ?? []).length };
       if (name === 'browser_pointer_move') return engine.pointer({ ...input, type: 'pointermove' });
       if (name === 'browser_pointer_click') return engine.pointer({ ...input, type: 'pointerclick' });
       if (name === 'browser_pointer_drag') {
@@ -363,6 +513,7 @@ async function callPage(tabId, method, params, attempt = 0, woken = false) {
     throw injectError;
   }
   const outcome = unwrapInjectionResult(result);
+  const layer = describeInjectionResult(result);
   if (outcome.ok) return redact(outcome.value, tabId);
   if (outcome.error) {
     // A page-engine error (1 MB cap, DOM-walk failure, stale ref): show the
@@ -396,10 +547,121 @@ async function callPage(tabId, method, params, attempt = 0, woken = false) {
       return callPage(tabId, method, params, attempt, true);
     }
   }
+  // A SPA route change (React history.replaceState) can land a few ms after the
+  // action's own call already came back empty, so the single check above reads
+  // the old URL and the call is misreported as a dead tab. Re-check once after
+  // a short grace period: a late navigation is still a landed action.
+  if (ACTION_METHODS.has(method)) {
+    await delay(NAVIGATION_GRACE_MS);
+    const settledTab = await tabInfo(tabId);
+    if (navigatedSince(urlBefore, settledTab)) {
+      return { navigated: true, url: settledTab?.url ?? null, revision: 0, note: `The ${method} navigated the tab; read the new page before acting again.` };
+    }
+  }
+  // Diagnose *where* the call died so callers stop guessing. A page that
+  // rendered but never answered (a dead React/SPA renderer) looks identical to
+  // a frozen tab until we probe it directly.
+  const probe = layer === 'empty-after-injection'
+    ? await probePageLiveness(tabId)
+    : null;
+  // Heavy SPAs are the main victim: continuous React mutations keep
+  // act()'s waitFor(dom_stable) busy for its full timeout, and Chrome can drop
+  // that long promise capture mid-render-tick even though the click had
+  // already landed. Compare a cheap synchronous page fingerprint taken just
+  // before the action with one taken now: movement means the page reacted, so
+  // report a hinted success instead of pushing the caller into a re-click.
+  if (layer === 'empty-after-injection' && ACTION_METHODS.has(method)) {
+    const landed = await detectLanding(beforeFingerprint, tabId);
+    if (landed) return { ...landed, method };
+  }
   throw Object.assign(
-    new Error(`Page returned no result for ${method}; the tab may be navigating, frozen by Memory Saver, or crashed. ${wokenFlag ? 'The tab was woken but still did not answer — re-run browser_snapshot and retry.' : 'Retry the call; the extension will wake a frozen tab automatically.'}`),
+    new Error(`Page returned no result for ${method}; the tab may be navigating, frozen by Memory Saver, or crashed. Injected layer: ${layer}. Probe: ${probe ?? 'n/a'}. ${wokenFlag ? 'The tab was woken but still did not answer — re-run browser_snapshot and retry.' : 'Retry the call; the extension will wake a frozen tab automatically.'}`),
     { code: 'TAB_NOT_ACCESSIBLE', retryable: !ACTION_METHODS.has(method) }
   );
+}
+
+// Scroll until the page stops growing. Virtualised lists (LinkedIn's
+// certifications view, long feeds) render one batch at a time and only respond
+// to further scrolling, so a single scroll followed by a read returns whatever
+// happened to be mounted. Each pass scrolls a small step, lets the container
+// settle, and measures page height, interactive-catalog size, and scroll
+// position. Growth can pause between virtualised batches, so only stop after
+// three no-growth passes that also prove the scroller is at its physical end.
+async function scrollUntilStable(tabId, params) {
+  const stepY = Math.max(100, Math.min(Number(params.stepY) || 600, 3000));
+  const maxIterations = Math.max(1, Math.min(Number(params.maxIterations) || 30, 100));
+  const settleMs = Math.max(150, Math.min(Number(params.settleMs) || 400, 3000));
+  const neededStable = 3;
+
+  let stable = 0;
+  let previous = null;
+  const growth = [];
+  let lastScroll = null;
+  let iterations = 0;
+
+  for (let i = 0; i < maxIterations; i += 1) {
+    iterations = i + 1;
+    try {
+      lastScroll = await callPage(tabId, 'browser_scroll', { ...params, untilStable: undefined, stepY: undefined, maxIterations: undefined, settleMs: undefined, y: stepY, ref: undefined, selector: undefined, intoView: undefined }, 1);
+    } catch {
+      // A dropped scroll on a live page still usually moved it; keep going and
+      // let the next metrics read decide.
+    }
+    await delay(settleMs);
+
+    const metrics = await api.scripting.executeScript({
+      target: { tabId },
+      func: () => {
+        const engine = globalThis.__fastMcp;
+        if (!engine) return null;
+        try {
+          const geometry = engine.pageMetrics();
+          const catalog = engine.catalogEntries?.({ limit: 400 }) ?? [];
+          const scroller = [...document.querySelectorAll('div, section, main')]
+            .filter(node => /auto|scroll/.test(`${getComputedStyle(node).overflowY ?? ''} ${getComputedStyle(node).overflowX ?? ''}`))
+            .filter(node => (node.scrollHeight || 0) > (node.clientHeight || 0) + 1 || (node.scrollWidth || 0) > (node.clientWidth || 0) + 1)
+            .sort((a, b) => (b.clientHeight * b.clientWidth) - (a.clientHeight * a.clientWidth))[0];
+          const scrollTop = Number(scroller?.scrollTop ?? window.scrollY) || 0;
+          const maxScrollTop = scroller
+            ? Math.max(0, (Number(scroller.scrollHeight) || 0) - (Number(scroller.clientHeight) || 0))
+            : Math.max(0, (Number(geometry.pageHeight) || 0) - (Number(geometry.viewportHeight) || 0));
+          return { geometry, count: catalog.length, scrollTop, maxScrollTop, atEnd: scrollTop >= maxScrollTop - 2 };
+        } catch {
+          return null;
+        }
+      }
+    }).then(hit => hit?.[0]?.result ?? null).catch(() => null);
+
+    if (!metrics) { stable = 0; continue; }
+    const height = Number(metrics.geometry?.pageHeight) || 0;
+    if (previous && height <= previous.height && metrics.count <= previous.count) {
+      stable += 1;
+      if (stable >= neededStable && metrics.atEnd) {
+        previous = { height, count: metrics.count, scrollTop: metrics.scrollTop, maxScrollTop: metrics.maxScrollTop, atEnd: metrics.atEnd };
+        break;
+      }
+    } else {
+      stable = 0;
+    }
+    if (!previous || height > previous.height || metrics.count > previous.count) {
+      growth.push({ iteration: iterations, pageHeight: height, count: metrics.count });
+    }
+    previous = { height, count: metrics.count, scrollTop: metrics.scrollTop, maxScrollTop: metrics.maxScrollTop, atEnd: metrics.atEnd };
+  }
+
+  return {
+    moved: Boolean(lastScroll?.moved),
+    container: Boolean(lastScroll?.container),
+    iterations,
+    stableAtEnd: stable >= neededStable && previous?.atEnd === true,
+    finalPageHeight: previous?.height ?? null,
+    finalElementCount: previous?.count ?? null,
+    growth,
+    geometry: previous ? { pageHeight: previous.height } : null,
+    note: stable >= neededStable && previous?.atEnd
+      ? `Scrolled ${iterations} pass(es); the page reached its scroll end with ${previous?.count ?? 0} interactive elements.`
+      : `Hit the ${maxIterations}-pass cap before the scroller reached its end; raise maxIterations or check the scroll container.`
+  };
 }
 
 async function waitForPage(tabId, params) {
@@ -778,7 +1040,9 @@ async function drawMarks(dataUrl, marks, viewport) {
 
 async function visualSnapshot(params) {
   const tabId = Number(params.tabId);
-  const snapshot = await callPage(tabId, 'browser_snapshot', { ...params, mode: undefined, frames: undefined, boundingBox: true });
+  const snapshot = params.frames === true
+    ? await snapshotFrames(tabId, { ...params, mode: undefined, boundingBox: true })
+    : await callPage(tabId, 'browser_snapshot', { ...params, mode: undefined, frames: undefined, boundingBox: true });
   const tab = await api.tabs.get(tabId);
   await ensureWindowRenderable(api, tab.windowId);
   // captureVisibleTab grabs the window's visible tab, not the named one, so a
@@ -814,7 +1078,11 @@ async function visualSnapshot(params) {
 
 async function command(method, params) {
   const pageMethods = ['browser_snapshot', 'browser_find', 'browser_inventory', 'browser_click', 'browser_fill', 'browser_type', 'browser_press', 'browser_select', 'browser_fill_form', 'browser_wait', 'browser_scroll', 'browser_pointer_move', 'browser_pointer_click', 'browser_pointer_drag', 'browser_act', 'browser_evaluate', 'browser_upload', 'browser_workspace_info', 'browser_workspace_select', 'browser_workspace_write', 'browser_workspace_read', 'browser_state'];
+  if (method === 'browser_cdp') return browserCdp(params);
   if (method === 'browser_wait_for') return waitForPage(Number(params.tabId), params);
+  // untilStable is a background-side loop, not a single page call: it repeats
+  // scroll + settle + measure until the virtualised list stops growing.
+  if (method === 'browser_scroll' && params.untilStable === true) return scrollUntilStable(Number(params.tabId), params);
   if (method === 'browser_snapshot' && params.frames === true) return snapshotFrames(Number(params.tabId), params);
   if (method === 'browser_snapshot' && params.mode === 'visual') return visualSnapshot(params);
   // Sheets values never reach the DOM, so the CSV export (cookie-authenticated
@@ -843,7 +1111,8 @@ async function command(method, params) {
       const windowId = activeTabId !== null ? (await api.tabs.get(activeTabId)).windowId : (await api.windows.getCurrent()).id;
       windowState = (await api.windows.get(windowId)).state;
     } catch { /* status must survive a missing window */ }
-    return { connected: true, windowState, browser: api.runtime.getBrowserInfo ? await api.runtime.getBrowserInfo() : 'chromium-compatible', capabilities: { tabs: true, dom: true, snapshot: true, inventory: true, screenshot: 'bitmap', image: true, storage: true, cookies: true, upload: true, download: true, evaluate: true, network_observe: 'live-metadata-headers-upload', network_request_body: true, network_response_body: typeof api.webRequest?.filterResponseData === 'function', network_intercept: false, browser_debugger: false, os_pointer: false, tab_groups: typeof api.tabGroups?.update === 'function' ? 'native' : 'logical' } };
+    const debuggerGranted = await browserDebuggerGranted();
+    return { connected: true, windowState, browser: { family: browser.family, ...(api.runtime.getBrowserInfo ? await api.runtime.getBrowserInfo() : {}) }, capabilities: { tabs: true, dom: true, snapshot: true, inventory: true, screenshot: 'bitmap', image: true, storage: true, cookies: true, upload: true, download: true, evaluate: true, network_observe: 'live-metadata-headers-upload', network_request_body: true, network_response_body: typeof api.webRequest?.filterResponseData === 'function', network_intercept: false, browser_debugger: debuggerGranted, cdp_scroll: debuggerGranted, os_pointer: false, tab_groups: typeof api.tabGroups?.update === 'function' ? 'native' : 'logical' } };
   }
   if (method === 'browser_disconnect') return { connected: false };
   throw Object.assign(new Error(`Unsupported capability: ${method}`), { code: 'UNSUPPORTED_CAPABILITY' });
@@ -905,7 +1174,7 @@ api.runtime.onMessage?.addListener(async message => {
     return {
       connected,
       instance: identity,
-      browser: api.runtime.getBrowserInfo ? await api.runtime.getBrowserInfo() : 'chromium-compatible',
+      browser: { family: browser.family, ...(api.runtime.getBrowserInfo ? await api.runtime.getBrowserInfo() : {}) },
       protocolVersion: 1,
       authorizedTabs: info.tabIds.length,
       session: info,
@@ -925,7 +1194,8 @@ api.runtime.onMessage?.addListener(async message => {
         network_request_body: true,
         network_response_body: typeof api.webRequest?.filterResponseData === 'function',
         network_intercept: false,
-        browser_debugger: false,
+        browser_debugger: await browserDebuggerGranted(),
+        cdp_scroll: await browserDebuggerGranted(),
         os_pointer: false,
         tab_groups: typeof api.tabGroups?.update === 'function' ? 'native' : 'logical'
       }
