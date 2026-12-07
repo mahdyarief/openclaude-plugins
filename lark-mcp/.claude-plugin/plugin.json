@@ -1,0 +1,9 @@
+{
+  "name": "lark-mcp",
+  "description": "Lark/Feishu Base (bitable) access for OpenClaude — official lark-openapi-mcp with a token wrapper that logs in via OAuth, stores the user token, and refreshes it automatically. Tools: list tables, list fields, search records.",
+  "version": "1.0.0",
+  "keywords": ["lark", "feishu", "bitable", "base", "mcp", "oauth"],
+  "author": {
+    "name": "Custom"
+  }
+}

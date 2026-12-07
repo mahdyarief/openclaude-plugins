@@ -123,6 +123,12 @@
       "source": "./thesis-check",
       "description": "One entry for an Information Systems thesis or article, from topic to review. Skills: thesis (front door routing each stage), topic (FINER), slr (Kitchenham + PRISMA 2020 file-based tools), dsrm (DSRM alignment with script-verified quotes, claim-versus-evidence checks, gated score, thesis-proposal rubric view). Installs paper-assist and academic-research-skills as dependencies. Python stdlib scripts.",
       "category": "research"
+    },
+    {
+      "name": "lark-mcp",
+      "source": "./lark-mcp",
+      "description": "Lark/Feishu Base (bitable) MCP via official lark-openapi-mcp. OAuth user-token login, storage and auto-refresh.",
+      "category": "development"
     }
   ]
 }
