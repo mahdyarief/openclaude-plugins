@@ -12,7 +12,7 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans, system-ui, sans-serif);
   line-height: 1.5;
   background: var(--background);
   color: var(--foreground);
@@ -22,7 +22,7 @@ body {
 
 h1, h2, h3, h4, p, dl, dd { margin: 0; }
 h1, .brand { overflow-wrap: anywhere; }
-h1 { font-size: clamp(1.85rem, 4vw, 2.65rem); line-height: 1.16; letter-spacing: -0.04em; font-weight: 720; }
+h1 { font-family: var(--font-heading, var(--font-sans, system-ui, sans-serif)); font-size: clamp(1.85rem, 4vw, 2.65rem); line-height: 1.16; letter-spacing: -0.04em; font-weight: 720; }
 h2 { font-size: 1.125rem; font-weight: 680; }
 h3, h4 { font-size: 0.975rem; font-weight: 650; }
 a { color: var(--primary); }
@@ -32,7 +32,7 @@ a:not(.btn) { text-decoration: underline; text-underline-offset: 0.18em; }
 .wrap { width: min(calc(100% - 2rem), 66rem); margin-inline: auto; }
 .site-header { background: var(--card); border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; gap: 0.65rem 1.25rem; flex-wrap: wrap; min-height: 4rem; padding-block: 0.65rem; }
-.brand { color: var(--foreground); font-weight: 720; }
+.brand { font-family: var(--font-heading, var(--font-sans, system-ui, sans-serif)); color: var(--foreground); font-weight: 720; }
 a.brand { text-decoration: none; }
 .reset { margin-inline-start: auto; }
 .layout { padding-block: clamp(1.5rem, 5vw, 3.5rem); }
