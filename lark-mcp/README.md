@@ -48,14 +48,17 @@ rejects with `20029 Invalid redirect URL`. This plugin runs its own OAuth flow
 
    This file is outside the plugin and must never be committed.
 
-5. Log in once:
+   Optional `"scopes"` (array or space-separated string) sets what login asks for;
+   default is read-only (`base:table:read base:field:read base:record:retrieve offline_access`).
+   For writes add e.g. `base:record:create base:record:update`. `LARK_SCOPE` env overrides it.
 
-   ```bash
-   node login.mjs
-   ```
+5. Log in: `/lark-mcp:oauth-login`, or `node login.mjs`.
 
-   The browser opens; approve and the token is written to
-   `~/.openclaude/lark-user-token.json` (mode 600). It refreshes automatically.
+   You rarely need to: any caller of `getValidAccessToken()` (the MCP wrapper, scripts
+   importing `lark-auth.mjs`) opens the browser login by itself when there is no token,
+   the refresh token is dead, or `scopes` lists something the token lacks. So adding a
+   scope to the config is enough; the next call re-consents. The token is written to
+   `~/.openclaude/lark-user-token.json` (mode 600) and refreshed automatically.
 
 ## Tools
 

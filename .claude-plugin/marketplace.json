@@ -127,7 +127,7 @@
     {
       "name": "lark-mcp",
       "source": "./lark-mcp",
-      "description": "Lark/Feishu Base (bitable) MCP via official lark-openapi-mcp. OAuth user-token login, storage and auto-refresh.",
+      "description": "Lark/Feishu Base (bitable) MCP via official lark-openapi-mcp. OAuth user-token login, storage and auto-refresh; scopes set in lark-credentials.json, automatic re-login when a scope is missing, /lark-mcp:oauth-login command.",
       "category": "development"
     }
   ]

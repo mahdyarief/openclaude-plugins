@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -33,7 +34,26 @@ export function loadCredentials() {
         '{"app_id":"cli_xxx","app_secret":"xxx","domain":"https://open.larksuite.com","redirect_uri":"http://localhost:3000/callback"}'
     );
   }
-  return { appId, appSecret, domain, redirect };
+  // Scopes: LARK_SCOPE env > "scopes" in the credentials file (array or string) > DEFAULT_SCOPE.
+  const scopes = process.env.LARK_SCOPE || (Array.isArray(stored.scopes) ? stored.scopes.join(' ') : stored.scopes) || DEFAULT_SCOPE;
+  return { appId, appSecret, domain, redirect, scope: scopes.trim().split(/\s+/).join(' ') };
+}
+
+// Scopes the config asks for that the stored token does not carry.
+export function missingScopes(token = readToken()) {
+  const have = new Set((token?.scope || '').split(' '));
+  return loadCredentials().scope.split(' ').filter((s) => !have.has(s));
+}
+
+// Browser OAuth with the configured scopes; blocks until done. Output goes to stderr
+// so it is safe inside the MCP stdio server.
+export function login() {
+  const r = spawnSync(process.execPath, [path.join(HERE, 'login.mjs')], { stdio: ['ignore', 2, 2] });
+  if (r.status !== 0) throw new Error('Lark login failed, was cancelled or timed out');
+  const miss = missingScopes();
+  if (miss.length) {
+    throw new Error(`Lark did not grant: ${miss.join(' ')}. Add them under the app's Permissions & Scopes, publish a version, then log in again.`);
+  }
 }
 
 export function readToken() {
@@ -64,15 +84,20 @@ export async function refreshToken(refresh) {
   return { ...json, obtained_at: Date.now(), refresh_token: json.refresh_token || refresh };
 }
 
-// Returns a valid access token, refreshing 5 minutes before expiry.
+// Returns a valid access token, refreshing 5 minutes before expiry. Logs in on its own
+// when there is no token, the config asks for scopes the token lacks, or refresh fails.
 export async function getValidAccessToken() {
-  const token = readToken();
-  if (!token) {
-    throw new Error(`No Lark token. Run: node "${path.join(HERE, 'login.mjs')}"`);
-  }
+  let token = readToken();
+  if (!token || missingScopes(token).length) { login(); token = readToken(); }
   const expiresAt = (token.obtained_at || 0) + ((token.expires_in || 7200) - 300) * 1000;
   if (Date.now() < expiresAt) return token.access_token;
-  const next = await refreshToken(token.refresh_token);
+  let next;
+  try {
+    next = await refreshToken(token.refresh_token);
+  } catch {
+    login();
+    return readToken().access_token;
+  }
   writeToken(next);
   return next.access_token;
 }
