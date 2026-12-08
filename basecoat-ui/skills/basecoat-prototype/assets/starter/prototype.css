@@ -1,15 +1,3 @@
-:root {
-  --background: oklch(0.975 0.006 169);
-  --foreground: oklch(0.23 0.027 169);
-  --card: white;
-  --card-foreground: var(--foreground);
-  --primary: oklch(0.43 0.082 168);
-  --primary-foreground: white;
-  --muted-foreground: oklch(0.48 0.025 163);
-  --border: oklch(0.89 0.015 165);
-  --ring: var(--primary);
-}
-
 body {
   margin: 0;
   font-family: var(--font-sans, system-ui, sans-serif);
