@@ -1,6 +1,8 @@
 # Dashboard Theming & Dark Mode Protocol
 
-## Theme Tokens & Resolver
+## Theme
+
+Packs change shape only. For colour, typography and mood, pick a preset from [../../basecoat/styles/README.md](../../basecoat/styles/README.md). Tokens & Resolver
 
 Basecoat dashboards rely on class-based theming (`html.dark`). All surfaces must reference semantic tokens:
 - `bg-background` -> Primary ground

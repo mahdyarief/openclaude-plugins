@@ -105,6 +105,10 @@ The Basecoat design system defines an OKLCH semantic token palette mapped onto C
 - `gap-6` (24px): Standard gap between page sections, card padding in comfortable mode.
 - `gap-12` (48px): Major distinct regions on landing pages or expansive views.
 
+## Styles
+
+Packs change shape only. For colour, typography and mood, pick a preset from [styles/README.md](./styles/README.md).
+
 ## Shadow & Radius Scales
 
 - Vega: `rounded-md` buttons (0.375rem), `rounded-xl` cards (0.75rem), `shadow-xs` / `shadow-sm` elevation.

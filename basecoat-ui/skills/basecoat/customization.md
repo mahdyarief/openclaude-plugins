@@ -79,6 +79,11 @@ window.basecoat.theme = {
 }
 ```
 
+## Style = pack + theme + fonts
+
+Packs change shape only. For colour, typography and mood, pick a style from
+[styles/README.md](./styles/README.md) (pack + theme + fonts). Theming is still done by overriding token values only (lean.md §4).
+
 ## The 8 Style Packs
 
 | Pack | Import | Aesthetic |

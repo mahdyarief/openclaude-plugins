@@ -57,3 +57,4 @@ Read [install.md](./install.md) for Astro, Vite, Next.js, SvelteKit, and HTMX sp
 3. Copy the Anatomy HTML, keep its `class` and `data-*` attributes, and replace only the content.
 4. Apply the matching rule file: lean pages [rules/lean.md](./rules/lean.md), composition [rules/composition.md](./rules/composition.md), forms [rules/forms.md](./rules/forms.md), icons [rules/icons.md](./rules/icons.md), styling [rules/styling.md](./rules/styling.md).
 5. Re-read the Incorrect Anti-Pattern example in the component file before finishing.
+6. Pick a style preset from [styles/README.md](./styles/README.md) before the first page.
