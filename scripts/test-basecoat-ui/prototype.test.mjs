@@ -17,6 +17,7 @@ const projectName = "Review <Ops> & Planning";
 const contentTypes = {
   ".css": "text/css",
   ".html": "text/html; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
 };
 
@@ -25,8 +26,10 @@ let server;
 let browser;
 let origin;
 
-function generate(name, locale) {
-  execFileSync("python3", [scaffold, join(root, name), "--name", projectName, "--locale", locale], {
+function generate(name, locale, style) {
+  const args = [scaffold, join(root, name), "--name", projectName, "--locale", locale];
+  if (style) args.push("--style", style);
+  execFileSync("python3", args, {
     stdio: ["ignore", "ignore", "inherit"],
   });
 }
@@ -40,6 +43,7 @@ before(async () => {
   root = await mkdtemp(join(tmpdir(), "basecoat-browser-"));
   generate("first", "en");
   generate("second", "id");
+  generate("styled", "en", "clinical");
 });
 
 after(async () => {
@@ -246,5 +250,48 @@ describe("Chromium", () => {
     assert.equal(await button(page, "Reset Free Use data").count(), 0);
     await link(page, "Back to prototype home").click();
     await heading(page, projectName);
+  });
+
+  browserTest("style preset applies theme tokens and dark mode", {}, async (page) => {
+    await page.goto(`${origin}/styled/`);
+    await heading(page, projectName);
+    await page.waitForLoadState('networkidle');
+
+    const primaryClinical = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()
+    );
+    assert.ok(primaryClinical, "--primary should be set");
+    await checkLayout(page);
+
+    await page.goto(`${origin}/styled/?style=metro-explainer`);
+    await heading(page, projectName);
+    await page.waitForLoadState('networkidle');
+    const primaryMetro = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()
+    );
+    assert.ok(primaryMetro, "--primary should be set for metro-explainer");
+    assert.notEqual(primaryMetro, primaryClinical);
+
+    // Reload without query: should restore stored style (metro-explainer).
+    await page.goto(`${origin}/styled/`);
+    await heading(page, projectName);
+    await page.waitForLoadState('networkidle');
+    const primaryAfterReload = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()
+    );
+    assert.equal(primaryAfterReload, primaryMetro);
+
+    // Dark mode toggle changes background token.
+    const bgLight = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--background").trim()
+    );
+    await page.evaluate(() => {
+      localStorage.setItem("themeMode", "dark");
+      document.documentElement.classList.toggle("dark", true);
+    });
+    const bgDark = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--background").trim()
+    );
+    assert.notEqual(bgDark, bgLight);
   });
 });
