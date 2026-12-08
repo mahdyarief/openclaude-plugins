@@ -17,7 +17,7 @@ Tanggal memakai tanggal commit implementasi (`git log --date=short`). Status: `d
 
 | Task | Plan | Catatan |
 | --- | --- | --- |
-| Styles fase 4: gallery/screenshots + version bump 2.4.0 | [styles.md](plan/styles.md) | Belum dikerjakan |
+| Styles fase 4: gallery + version bump 2.4.0 | [styles.md](plan/styles.md) | Gallery dibuat; screenshot matrix belum dijalankan |
 | Optional `/basecoat-ui:style` command | [styles.md](plan/styles.md) | Boleh dilewati jika README cukup |
 
 ## Pending (design foundation)

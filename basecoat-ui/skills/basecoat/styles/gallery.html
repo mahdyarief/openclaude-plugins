@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Basecoat style gallery</title>
+  <script>
+    try {
+      var m = localStorage.getItem('themeMode');
+      document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    } catch (e) {}
+  </script>
+  <link id="bc-pack" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat-nova.cdn.min.css">
+  <link id="bc-theme" rel="stylesheet" href="./themes/blue.css">
+  <link id="bc-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap">
+  <style>
+    body { margin: 0; font-family: var(--font-sans, system-ui, sans-serif); background: var(--background); color: var(--foreground); }
+    .wrap { width: min(calc(100% - 2rem), 72rem); margin-inline: auto; padding-block: 2rem; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+    .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+    .chart { display: flex; gap: .5rem; align-items: end; height: 8rem; }
+    .chart span { flex: 1; border-radius: .25rem; }
+    .sidebar { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; background: var(--card); }
+    .sidebar a { display: block; padding: .375rem .5rem; border-radius: calc(var(--radius) - 2px); color: var(--foreground); text-decoration: none; }
+    .sidebar a.active { background: var(--accent); color: var(--accent-foreground); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header style="margin-block-end:1.5rem">
+      <h1>Style gallery</h1>
+      <p style="color:var(--muted-foreground)">Token colours across presets. Use the picker to switch style and light/dark.</p>
+      <div class="row" style="margin-block-start:.75rem">
+        <label for="preset">Preset</label>
+        <select id="preset"></select>
+        <button type="button" id="dark-toggle" class="btn" data-variant="outline">Toggle dark</button>
+      </div>
+    </header>
+
+    <section style="margin-block-end:1.5rem">
+      <h2>Buttons</h2>
+      <div class="row">
+        <button class="btn">Primary</button>
+        <button class="btn" data-variant="secondary">Secondary</button>
+        <button class="btn" data-variant="outline">Outline</button>
+        <button class="btn" data-variant="ghost">Ghost</button>
+        <button class="btn" data-variant="destructive">Destructive</button>
+      </div>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
+      <h2>Badges</h2>
+      <div class="row">
+        <span class="badge">Default</span>
+        <span class="badge" data-variant="secondary">Secondary</span>
+        <span class="badge" data-variant="outline">Outline</span>
+        <span class="badge" data-variant="destructive">Destructive</span>
+      </div>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
+      <h2>Card</h2>
+      <div class="card" style="max-width:24rem">
+        <header><h3>Card title</h3><p style="color:var(--muted-foreground)">Supporting text uses muted foreground.</p></header>
+        <section>Body content sits on the card surface.</section>
+        <footer><button class="btn" data-variant="outline">Action</button></footer>
+      </div>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
+      <h2>Alert</h2>
+      <div class="alert"><strong>Heads up.</strong> This uses the alert component tokens.</div>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
+      <h2>Tabs</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true">Overview</button>
+        <button role="tab">Details</button>
+        <button role="tab">History</button>
+      </div>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
+      <h2>Progress</h2>
+      <progress value="62" max="100"></progress>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
+      <h2>Table</h2>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Status</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Alpha</td><td><span class="badge" data-variant="secondary">Active</span></td><td>42</td></tr>
+          <tr><td>Beta</td><td><span class="badge" data-variant="outline">Pending</span></td><td>7</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
+      <h2>Sidebar</h2>
+      <div class="sidebar" style="max-width:16rem">
+        <a class="active" href="#">Overview</a>
+        <a href="#">Requests</a>
+        <a href="#">Settings</a>
+      </div>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
+      <h2>Chart tokens</h2>
+      <div class="chart">
+        <span style="background:var(--chart-1);height:60%"></span>
+        <span style="background:var(--chart-2);height:80%"></span>
+        <span style="background:var(--chart-3);height:45%"></span>
+        <span style="background:var(--chart-4);height:70%"></span>
+        <span style="background:var(--chart-5);height:55%"></span>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    const presets = await fetch('./presets.json').then((r) => r.json()).catch(() => []);
+    const packLink = document.getElementById('bc-pack');
+    const themeLink = document.getElementById('bc-theme');
+    const fontsLink = document.getElementById('bc-fonts');
+    const presetSelect = document.getElementById('preset');
+
+    function apply(id) {
+      const preset = presets.find((item) => item.id === id);
+      if (!preset) return;
+      packLink.href = `https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat-${preset.pack}.cdn.min.css`;
+      themeLink.href = `./themes/${preset.theme}.css`;
+      fontsLink.href = preset.fonts.href;
+      document.documentElement.style.setProperty('--font-sans', `'${preset.fonts.sans}', system-ui, sans-serif`);
+      document.documentElement.style.setProperty('--font-heading', `'${preset.fonts.heading}', system-ui, sans-serif`);
+      document.documentElement.style.setProperty('--font-mono', `'${preset.fonts.mono}', ui-monospace, monospace`);
+      try { localStorage.setItem('basecoat-gallery-style', id); } catch (e) {}
+    }
+
+    presetSelect.innerHTML = presets.map((preset) => `<option value="${preset.id}">${preset.label}</option>`).join('');
+    const stored = (() => { try { return localStorage.getItem('basecoat-gallery-style'); } catch (e) { return null; } })();
+    const initial = (stored && presets.some((p) => p.id === stored)) ? stored : (presets[0] ? presets[0].id : null);
+    if (initial) { presetSelect.value = initial; apply(initial); }
+    presetSelect.addEventListener('change', () => apply(presetSelect.value));
+
+    document.getElementById('dark-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      try { localStorage.setItem('themeMode', next); } catch (e) {}
+      document.documentElement.classList.toggle('dark', next === 'dark');
+    });
+  </script>
+</body>
+</html>
+EOF
+echo "written"
