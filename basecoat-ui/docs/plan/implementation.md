@@ -86,6 +86,7 @@ Keep Basecoat-native: no hand-written component CSS, no custom status pill. Wher
 5. ✅ density/print rules + page title/loading (done: lean.md §10-11, page-loading.md, navigation page title row).
 
 All priorities implemented in the skill docs (markdown reference only; no runtime code).
+Phase 2 (runtime kit, tokens, block patterns, playback, CDP): [enrichment-features.md](enrichment-features.md).
 
 ## Verification
 - After edits, run `commands/component.md` mental check: every new file follows the established sections (Overview, Anatomy, Variants, FSM, data-icon, Correct, Incorrect).

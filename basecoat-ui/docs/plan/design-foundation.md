@@ -1,6 +1,7 @@
 # Design foundation for AI-generated Basecoat UI: implementation plan
 
 Status: draft, 2026-12-08. Supersedes the scope of `styles.md`, which becomes axis 1 below.
+Enrichment input (mode, density values, layouts, gates): [enrichment-features.md](enrichment-features.md).
 
 ## Goal
 
@@ -112,7 +113,8 @@ All Node, no dependencies, in `skills/basecoat-design/scripts/`:
   - structure: tabs have tablist/tab/tabpanel, dialogs have `aria-labelledby`, icon-only
     buttons have labels, images have alt, one `h1`;
   - spec conformance: rendered `data-block` and `data-signature` attributes match design.json.
-- **screenshot step**: existing headless Chrome flow from the prototype skill.
+- **screenshot step**: no headless flow exists in this plugin yet; add a zero-dependency
+  CDP driver (enrichment-features.md E4).
 
 ## Prototype starter integration
 
