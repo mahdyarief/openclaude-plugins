@@ -1,6 +1,6 @@
 # Selectable styles for basecoat-ui: implementation plan
 
-Status: Phase 1-3 implemented (themes, check.mjs, presets, docs, starter integration: scaffold --style, dev picker, ?style=, prototype.css font tokens). Phase 4 (gallery/screenshots/version bump) pending. Target version: 2.4.0.
+Status: Phase 1-3 implemented; phase 4 gallery + 2.4.0 done (cbc0cce); prototype.css token override fix landed (see progress). Screenshot matrix pending. Target version: 2.4.0.
 
 Part of [design-foundation.md](design-foundation.md): this file is axis 1 (style) of that plan.
 

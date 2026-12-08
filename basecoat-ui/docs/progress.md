@@ -9,15 +9,17 @@ Tanggal memakai tanggal commit implementasi (`git log --date=short`). Status: `d
 | 2026-12-08 | Prioritas 1-5: referensi komponen/blok/rules (data-table/filters, search-select, steps, upload, confirm, badge status, breadcrumb, image preview, density/print, page title/loading) | [implementation.md](plan/implementation.md) | `942d6f5` |
 | 2026-12-08 | Styles fase 1-2: 10 theme CSS, check.mjs, presets.json, styles README, wiring docs | [styles.md](plan/styles.md) | `8792d71` |
 | 2026-12-08 | Styles fase 3: scaffold `--style`, salin styles, `?style=` + localStorage, dev picker, font tokens, handoff style | [styles.md](plan/styles.md) | `b8d4f94` |
+| 2026-12-08 | Fix: hapus blok `:root` hard-coded di prototype.css agar theme tokens tidak tertimpa | [styles.md](plan/styles.md) | `f08914e` |
 | 2026-12-08 | Plan enrichment (runtime kit, tokens, density, playback, CDP) dicatat | [enrichment-features.md](plan/enrichment-features.md) | `e2984e5` |
 | 2026-12-08 | Sync status plan docs (axis 1/styles phase 3) | [design-foundation.md](plan/design-foundation.md), [implementation.md](plan/implementation.md) | `4bbff5f` |
 | 2026-12-08 | Progress tracker dibuat | [progress.md](progress.md) | `ae56f95` |
+| 2026-12-08 | Styles fase 4: gallery + version bump 2.4.0 | [styles.md](plan/styles.md) | `cbc0cce` |
 
 ## Pending (styles)
 
 | Task | Plan | Catatan |
 | --- | --- | --- |
-| Styles fase 4: gallery + version bump 2.4.0 | [styles.md](plan/styles.md) | Gallery dibuat; screenshot matrix belum dijalankan |
+| Screenshot matrix fase 4 (8 preset × light/dark × 1280/390) | [styles.md](plan/styles.md) | Belum dijalankan |
 | Optional `/basecoat-ui:style` command | [styles.md](plan/styles.md) | Boleh dilewati jika README cukup |
 
 ## Pending (design foundation)
