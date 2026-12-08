@@ -1,6 +1,7 @@
 # Design foundation for AI-generated Basecoat UI: implementation plan
 
 Status: draft, 2026-12-08. Supersedes the scope of `styles.md`, which becomes axis 1 below.
+Axis 1 (styles) implemented through phase 3 (see [styles.md](styles.md)).
 Enrichment input (mode, density values, layouts, gates): [enrichment-features.md](enrichment-features.md).
 
 ## Goal

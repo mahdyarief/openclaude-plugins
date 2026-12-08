@@ -85,7 +85,7 @@ Keep Basecoat-native: no hand-written component CSS, no custom status pill. Wher
 4. ✅ badge status recipe + breadcrumb variant + image zoom (done: badge.md recipe, breadcrumb uppercase, dialog image preview pattern).
 5. ✅ density/print rules + page title/loading (done: lean.md §10-11, page-loading.md, navigation page title row).
 
-All priorities implemented in the skill docs (markdown reference only; no runtime code).
+All priorities implemented in the skill docs (markdown reference). Runtime code now also includes prototype style integration (scaffold `--style`, dev picker, `?style=`, font tokens): see [styles.md](styles.md) phase 3.
 Phase 2 (runtime kit, tokens, block patterns, playback, CDP): [enrichment-features.md](enrichment-features.md).
 
 ## Verification
