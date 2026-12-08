@@ -16,6 +16,21 @@ Compact status tag or counter pill used to classify items or display numeric cou
 ## Variants & Modifiers
 data-variant="default | secondary | outline | destructive"
 
+## Status Badge Recipe (Basecoat-native)
+Map a domain status enum to a Basecoat badge + semantic token + optional icon. Do NOT create a custom `.status-badge`/`.badge.status-badge` CSS component (see lean.md §9).
+
+```html
+<span class="badge" data-variant="outline">
+  <svg data-icon="inline-start" class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+  Active
+</span>
+```
+
+Guidelines:
+- Keep the mapping in JS/TS (enum -> { variant, icon, label }), not in CSS.
+- Use semantic variants + chart tokens for color; labelize enum values (replace `_` with space, capitalize).
+- Derive the label from the enum; do not hard-code per-status markup.
+
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |
 |---|---|---|

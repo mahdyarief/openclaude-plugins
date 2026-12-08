@@ -20,7 +20,8 @@ Hierarchical navigation trail indicating current page location within applicatio
 ```
 
 ## Variants & Modifiers
-Default slash separator, chevron separator.
+- Default slash separator, chevron separator.
+- **Uppercase trail**: `text-xs font-medium uppercase tracking-wide` with slash separator for compact app headers.
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |

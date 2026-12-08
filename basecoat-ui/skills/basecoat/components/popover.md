@@ -19,7 +19,8 @@ Non-modal floating content surface anchored to a trigger control.
 ```
 
 ## Variants & Modifiers
-Anchored popover, alignment options (start, center, end).
+- Anchored popover, alignment options (start, center, end).
+- **Viewport-aware**: fit above/below the trigger based on available space (open above when < 340px below and more space above); clamp width to the visual viewport with an 8px margin; reposition on `visualViewport` resize/scroll.
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |

@@ -1,6 +1,6 @@
 ---
 name: basecoat
-description: Build HTML UI with Basecoat CSS (shadcn/ui look without React). Covers single-file CDN and Tailwind v4 setup, guardrails, and an on-disk reference of 58 components with variants, FSM states, and anti-patterns. Use for basecoat, basecoat-css, shadcn-like HTML, or component selection.
+description: Build HTML UI with Basecoat CSS (shadcn/ui look without React). Covers single-file CDN and Tailwind v4 setup, guardrails, and an on-disk reference of 62 components with variants, FSM states, and anti-patterns. Use for basecoat, basecoat-css, shadcn-like HTML, or component selection.
 ---
 
 # Basecoat UI

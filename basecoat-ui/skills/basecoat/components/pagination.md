@@ -19,13 +19,20 @@ Multi-page navigation controls with previous, numbered page buttons, ellipsis, a
 ```
 
 ## Variants & Modifiers
-Numbered pagination, compact previous/next pagination.
+- **Full**: numbered pages with ellipsis + prev/next + range summary ("1-10 of 128").
+- **Simple**: `1 / 13` text instead of numbered pages (tight spaces, small datasets).
+- **Page-size control**: `<select>` (10/25/50) labeled "Rows per page"; resetting to page 1 on change.
+- **Quick jumper**: numeric input "Go to" page, clamped to `1..pages`.
+- **Compact previous/next**: only chevron buttons (icon-only, `size-8`).
+- **Ellipsis**: render `…` (aria-hidden) between non-adjacent page numbers.
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |
 |---|---|---|
-| current | aria-current="page" | Active page |
-| default | data-variant="ghost" | Inactive page |
+| current | page button `aria-current="page"` + active variant | Active page |
+| default | page button `data-variant="ghost"` | Inactive page |
+| disabled | prev/next `disabled` | At first/last page |
+| loading | controls disabled + spinner | Fetch in flight |
 
 ## `data-icon` Placement
 Chevron arrows with data-icon="inline-start" / data-icon="inline-end".

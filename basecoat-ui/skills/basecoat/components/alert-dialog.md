@@ -25,7 +25,9 @@ Modal confirmation overlay using native <dialog> that interrupts the user and re
 ```
 
 ## Variants & Modifiers
-Destructive confirmation, default primary confirmation.
+- Destructive confirmation: action button `data-variant="destructive"`.
+- Default primary confirmation: action button `data-variant="default"` (or no variant).
+- **Confirm wrapper (Promise<boolean>)**: build on `alert-dialog`; Cancel returns `false`, Confirm returns `true`; Escape/Cancel both resolve `false`. Cap body height with `max-h-[calc(100dvh-2rem)]` + `overflow-y-auto`.
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |

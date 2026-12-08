@@ -47,6 +47,12 @@ When displaying validation errors, apply BOTH state indicators:
 1. `data-invalid="true"` on the enclosing `.field` container.
 2. `aria-invalid="true"` on the input control.
 3. Link the error message with `aria-describedby="field-id-error"`.
+
+## 6. Searchable Select
+Use `search-select` when options exceed ~10 or need filtering; otherwise `select`. Keep a native `<select>` (or hidden value input) as the source of truth for FormData/validation. Support clear, multi-select, keyboard navigation, loading/error/empty/retry for async, and viewport-aware positioning.
+
+## 7. Upload Field
+Use `upload` for single-file/image inputs. Keep a hidden value input for FormData/validation; validate size/type in JS and toast on failure; provide open + remove. Keep the file input outside `.field` so form reset does not clear the upload message.
 ```html
 <div role="group" class="field flex flex-col gap-2" data-invalid="true">
   <label for="username" class="label text-sm font-medium">Username</label>

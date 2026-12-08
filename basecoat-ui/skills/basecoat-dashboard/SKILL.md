@@ -59,7 +59,8 @@ Consult the specialized dashboard guides before generating markup:
 - [foundations/theme.md](./foundations/theme.md) - Design foundations, theming, and dark mode resolver
 - [block-patterns/sidebars.md](./block-patterns/sidebars.md) - Sidebars 01-16 architectures and slot targets
 - [block-patterns/metrics.md](./block-patterns/metrics.md) - Metric cards, KPI grids, delta badges
-- [block-patterns/tables.md](./block-patterns/tables.md) - Data tables, sticky headers, row actions
+- [block-patterns/tables.md](./block-patterns/tables.md) - Data tables, sticky headers, row actions, pagination footer, density
+- [block-patterns/filters.md](./block-patterns/filters.md) - Filter bars, status groups, debounced search, URL-query state
 - [block-patterns/forms.md](./block-patterns/forms.md) - Form hierarchy, input groups, validation
 - [block-patterns/charts.md](./block-patterns/charts.md) - Dashboard chart containers and responsive layouts
 - [block-patterns/navigation.md](./block-patterns/navigation.md) - App shells, breadcrumbs, command menus

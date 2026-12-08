@@ -22,13 +22,21 @@ Native HTML5 modal overlay with backdrop blur and escape dismissal.
 ```
 
 ## Variants & Modifiers
-Standard modal, max-w-2xl wide modal, fullscreen modal.
+- Standard modal: `max-w-md`/`max-w-lg` centered.
+- Size presets: `sm` (30rem), `md` (45rem), `lg` (65rem), `xl` (90rem), all clamped to `calc(100vw-2rem)`.
+- Wide modal: `max-w-2xl`/`max-w-4xl`.
+- Fullscreen: `max-h-[100dvh]` with scrollable body.
+- Sticky header/footer: header and footer `shrink-0`; body `min-h-0 overflow-auto overscroll-contain`.
+- Colored header (optional brand variant): `bg-primary text-primary-foreground` (brand choice, not a Basecoat default).
+- Image preview: body contains a single `img` with `max-h-[70vh] w-full object-contain`.
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |
 |---|---|---|
 | closed | data-state="closed" data-fsm-state="closed" | Initial state |
 | open | data-state="open" data-fsm-state="open" | dialog.showModal() called |
+| dismissible | backdrop click / Escape closes | `dismissible=true` |
+| managed | header close routes to Cancel/Close button or dispatches `cancel` | `dismissible=false` (unsaved changes) |
 
 ## `data-icon` Placement
 data-icon on action buttons.

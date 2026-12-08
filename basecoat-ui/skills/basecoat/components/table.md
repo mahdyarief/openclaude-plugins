@@ -6,7 +6,7 @@ description: Basecoat UI Table component reference, DOM anatomy, FSM states, and
 # Table (`table`)
 
 ## Overview & Intent
-Tabular data grid for rendering comparable rows and columns.
+Tabular data grid for rendering comparable rows and columns. Prefer `data-table` for operational list pages (it adds footer/pagination/empty/loading). Use `table` directly for read-only grids, summaries, and settings panels.
 
 ## Anatomy & DOM Structure
 ```html
@@ -19,13 +19,23 @@ Tabular data grid for rendering comparable rows and columns.
 ```
 
 ## Variants & Modifiers
-Bordered table, striped table, compact table.
+- **Bordered**: outer `rounded-md border border-border` + `border-b` on rows.
+- **Striped**: `odd:bg-muted/30` (or `even:bg-muted/20`) on rows.
+- **Compact/operate**: `text-sm leading-5` with `px-3 py-2` (36-40px rows); header stays `h-10`.
+- **Sticky header**: `sticky top-0 z-10 bg-background/95 backdrop-blur`.
+- **Merged cell**: primary + secondary line in one cell (see data-table).
+- **Empty**: one `td[colspan]` row with centered muted copy.
+- **Loading**: skeleton rows or a centered spinner row; keep shell height stable.
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |
 |---|---|---|
 | default | Basecoat .table | Normal rows |
 | hover | hover:bg-muted/50 | Row hover |
+| selected | row `bg-muted/60` + `aria-selected="true"` | Row selected |
+| sorted | header `aria-sort="ascending|descending|none"` | Sort toggled |
+| empty | one `td[colspan]` row | Zero records matched |
+| loading | skeleton/spinner rows | Fetch in flight |
 
 ## `data-icon` Placement
 Sort icons in th with data-icon="inline-end".
