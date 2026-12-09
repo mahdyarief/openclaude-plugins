@@ -1,7 +1,12 @@
 # Enrichment features: runtime kit, operate density and design-foundation input
 
-Status: draft, 2026-12-08. Follows [implementation.md](implementation.md) (component references, done) and feeds
+Status: E4-E6 implemented 2026-12-09 (see [progress.md](../progress.md)); the rest of this document
+is the design rationale. Follows [implementation.md](implementation.md) (component references, done) and feeds
 [design-foundation.md](design-foundation.md).
+
+The scripts landed in `skills/basecoat/scripts/` and the runtime kit in
+`skills/basecoat-prototype/assets/starter/js/ui/` rather than a separate `basecoat-design` skill, so the
+existing gates and starter keep one home.
 
 ## Review of the current plans
 

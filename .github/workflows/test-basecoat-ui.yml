@@ -37,6 +37,8 @@ jobs:
         run: node basecoat-ui/skills/basecoat/styles/check.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm test
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - name: Gallery screenshot matrix
         run: npm run shots
       - name: Prototype page screenshots

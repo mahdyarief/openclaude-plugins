@@ -30,21 +30,17 @@ Tanggal memakai tanggal commit implementasi (`git log --date=short`). Status: `d
 | 2026-12-09 | M3: `prototype-shots.mjs` (home/list/detail × 2 viewport, gagal pada error konsol/scroll) | [enhancements.md](plan/enhancements.md) | `e7f5cf9` |
 | 2026-12-09 | M4: registries + `check-spec.mjs` + generator `DESIGN.md` | [enhancements.md](plan/enhancements.md) | `a05be3c` |
 | 2026-12-09 | DF fase 3: 9 layout skeleton, `rules/density.md` (operate + print), block patterns terisi dengan id, page type settings/reading, `ref` registry + gate resolusi | [design-foundation.md](plan/design-foundation.md), [enrichment-features.md](plan/enrichment-features.md) | `b1e504e` |
+| 2026-12-09 | DF fase 4: markup 8 signature + `ref`, `rules.json` deklaratif, `tones.json`, `variation.mjs` + tes | [design-foundation.md](plan/design-foundation.md) | `065bd95` |
+| 2026-12-09 | DF fase 5: scaffold `--spec`/`--layout`/`--density`, density picker `?dev`, 7 brief eval + gate | [design-foundation.md](plan/design-foundation.md) | `211fb50` |
+| 2026-12-09 | E5: runtime kit `search-select`/`confirm`/`nav-guard` + halaman uji dan tes browser | [enrichment-features.md](plan/enrichment-features.md) | `308f436` |
+| 2026-12-09 | E6: playback `act` (skip target hilang/disabled/inert) + handoff antar-surface | [enrichment-features.md](plan/enrichment-features.md) | `26e5679` |
+| 2026-12-09 | E4: CDP driver tanpa dependensi + `shoot.mjs` (light/dark, gagal pada error konsol) | [enrichment-features.md](plan/enrichment-features.md) | `60ce4e6` |
 
-## Pending (design foundation)
+## Pending
 
-| Task | Plan | Catatan |
-| --- | --- | --- |
-| DF fase 4: signatures + rules.json + variation mode | [design-foundation.md](plan/design-foundation.md) | id signature ada di registry, markup dan `ref` belum |
-| DF fase 5: starter flags + evals | [design-foundation.md](plan/design-foundation.md) | termasuk 7 brief eval |
-
-## Pending (enrichment features)
-
-| ID | Task | Plan | Catatan |
-| --- | --- | --- | --- |
-| E4 | Zero-dependency CDP driver + `shoot.mjs` | [enrichment-features.md](plan/enrichment-features.md) | screenshot saat ini memakai Playwright di `scripts/test-basecoat-ui`, bukan CDP tanpa dependensi di skill |
-| E5 | Runtime kit (search-select, confirm, nav-guard) | [enrichment-features.md](plan/enrichment-features.md) | - |
-| E6 | Scenario playback + cross-surface handoff | [enrichment-features.md](plan/enrichment-features.md) | `scenario.mjs` sudah ada; `act` dan handoff belum |
+Tidak ada item backlog yang tersisa. Gate aktif: `npm test` (prototype, runtime, gallery, lint, spec,
+eval, CDP), `npm run shots`, `npm run prototype-shots`, dan `styles/check.mjs`; semuanya berjalan
+di [workflow CI](../../.github/workflows/test-basecoat-ui.yml).
 
 ## Cara pakai
 
