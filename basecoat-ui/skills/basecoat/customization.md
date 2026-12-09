@@ -28,6 +28,8 @@ Tailwind CSS v4 introduces `@theme inline` to bind design tokens directly into y
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  /* Heading font: presets set --font-heading; without one, headings follow --font-sans. */
+  --font-heading: var(--font-heading, var(--font-sans));
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

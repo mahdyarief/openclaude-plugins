@@ -43,7 +43,23 @@ The Basecoat design system defines an OKLCH semantic token palette mapped onto C
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
+
+  /* Operational Tokens (styles/themes ship them; a custom theme may omit them) */
+  --body: oklch(0.97 0 0);
+  --table-header: var(--muted);
+  --table-header-foreground: var(--foreground);
+  --table-stripe: var(--muted);
+  --chart-6: var(--chart-4);
 }
+
+When a theme omits an operational token, use the documented fallback instead of inventing a
+colour: `--body` -> `--background`, `--table-header` -> `--muted`, `--table-header-foreground` ->
+`--foreground`, `--table-stripe` -> `--muted`, `--chart-6` -> `--chart-4`. `--body` is the app
+surface behind cards (page background stays `--background`); it must be set in both modes.
+
+A preset may declare `sidebar-tone: "brand-dark"` to keep a dark sidebar on a light page. The
+supported markup is the standard shadcn trick: put `class="dark"` on the sidebar element so the
+theme's `.dark` sidebar tokens apply to that subtree only.
 
 .dark {
   --background: oklch(0.145 0 0);
@@ -84,6 +100,17 @@ The Basecoat design system defines an OKLCH semantic token palette mapped onto C
   --chart-5: oklch(0.645 0.246 16.439);
 }
 ```
+
+## Font tokens
+
+| Token | Default | Notes |
+|---|---|---|
+| `--font-sans` | Basecoat pack value | Body and UI text. |
+| `--font-heading` | `var(--font-sans)` | Headings only. Presets set it (styles/presets.json `fonts.heading`) and map it in `@theme inline` so `font-heading` exists as a utility. |
+| `--font-mono` | Basecoat pack value | Code, IDs, tabular values that need fixed width. |
+
+A theme may set these; a preset overrides them on `:root` with a Google Fonts `href`. Never
+name a font in a component class — set the token.
 
 ## Typography Ladder
 

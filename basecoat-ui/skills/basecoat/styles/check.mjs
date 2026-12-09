@@ -26,6 +26,7 @@ const REQUIRED = [
   '--sidebar-background','--sidebar-foreground','--sidebar-primary','--sidebar-primary-foreground',
   '--sidebar-accent','--sidebar-accent-foreground','--sidebar-border','--sidebar-ring',
   '--chart-1','--chart-2','--chart-3','--chart-4','--chart-5',
+  '--body','--table-header','--table-header-foreground','--table-stripe','--chart-6',
 ];
 
 // Tokens that carry a length, not a colour.
@@ -34,6 +35,8 @@ const NON_COLOR = new Set(['--radius']);
 // Text the user reads: 4.5:1. --primary is here because prototype links use it as text.
 const TEXT_PAIRS = [
   ['--foreground','--background'],
+  ['--foreground','--body'],
+  ['--table-header-foreground','--table-header'],
   ['--card-foreground','--card'],
   ['--popover-foreground','--popover'],
   ['--primary','--background'],
@@ -56,6 +59,7 @@ const INDICATOR_PAIRS = [
   ['--chart-3','--card'],
   ['--chart-4','--card'],
   ['--chart-5','--card'],
+  ['--chart-6','--card'],
   ['--ring','--background'],
   ['--sidebar-ring','--sidebar-background'],
 ];
@@ -226,6 +230,22 @@ if (fs.existsSync(versionPath)) {
   warnings.push('version.json missing; the CDN version lives in more than one place');
 }
 
+// The starter template has to pin a version in HTML (it must render before any script runs),
+// so keep that pin in step with version.json instead of trusting a bump to remember it.
+const starterIndex = path.join(here, '..', '..', 'basecoat-prototype', 'assets', 'starter', 'index.html');
+if (version && fs.existsSync(starterIndex)) {
+  const html = fs.readFileSync(starterIndex, 'utf8');
+  const tag = html.match(/<link[^>]*\bid="bc-pack"[^>]*>/i);
+  const pinned = tag ? tag[0].match(/basecoat-css@([0-9]+\.[0-9]+\.[0-9]+)/) : null;
+  if (!tag) {
+    failures.push('starter index.html has no link#bc-pack to carry the pack stylesheet');
+  } else if (!pinned) {
+    failures.push(`starter index.html link#bc-pack has no basecoat-css@<version> URL: ${tag[0].trim()}`);
+  } else if (pinned[1] !== version) {
+    failures.push(`starter index.html pins basecoat ${pinned[1]} but version.json says ${version}`);
+  }
+}
+
 if (fs.existsSync(presetsPath)) {
   let presets = null;
   try {
@@ -250,6 +270,9 @@ if (fs.existsSync(presetsPath)) {
     if (!packs.has(p.pack)) failures.push(`preset ${id}: unknown pack ${p.pack}`);
     if (!themeIds.has(p.theme)) failures.push(`preset ${id}: unknown theme ${p.theme}`);
     if (!p.mood) failures.push(`preset ${id}: missing mood`);
+    if (p['sidebar-tone'] && !['default', 'brand-dark'].includes(p['sidebar-tone'])) {
+      failures.push(`preset ${id}: sidebar-tone must be default or brand-dark, got ${p['sidebar-tone']}`);
+    }
     if (!Array.isArray(p.useFor) || p.useFor.length === 0) failures.push(`preset ${id}: missing useFor entries`);
 
     const fonts = p.fonts || {};
