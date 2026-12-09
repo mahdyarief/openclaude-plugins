@@ -17,19 +17,11 @@ const registriesDir = path.join(root, 'registries');
 const stylesDir = path.join(root, 'styles');
 const dashboardDir = path.join(root, '..', 'basecoat-dashboard');
 
-const MODES = ['operate', 'monitor', 'explore', 'present'];
-const MODE_DENSITY = {
-  operate: ['compact', 'dense'],
-  monitor: ['compact', 'comfortable'],
-  explore: ['comfortable'],
-  present: ['comfortable'],
-};
-// Layouts with constraints that do not follow from mode alone.
-const LAYOUT_REQUIRES = {
-  'command-center': { density: ['comfortable'], modes: ['monitor'] },
-  'mobile-scanner': { modes: ['operate'] },
-  'print-sheet': { density: ['compact', 'dense'] },
-};
+// Compatibility lives in rules.json so the registries, not this script, own the constraints.
+const rulesDoc = readJson(path.join(registriesDir, 'rules.json'));
+const tones = readJson(path.join(registriesDir, 'tones.json'));
+const MODES = Object.keys(rulesDoc.modeDensity);
+const MODE_DENSITY = rulesDoc.modeDensity;
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -69,7 +61,7 @@ const slug = (heading) =>
 
 // A registry entry points at markdown an agent reads. Validate the pointer so a renamed block
 // cannot leave the registry dangling, and so the id stays greppable in its own reference.
-for (const [axis, list] of Object.entries({ layouts, blocks, pageTypes })) {
+for (const [axis, list] of Object.entries({ layouts, blocks, pageTypes, signatures })) {
   for (const entry of list) {
     if (!entry.ref) continue;
     const [file, anchor] = entry.ref.split('#');
@@ -97,7 +89,11 @@ if (!MODES.includes(intent.mode)) fail('intent.mode', `must be one of ${MODES.jo
 for (const key of ['audience', 'task']) {
   if (!isString(intent[key])) fail(`intent.${key}`, 'must be a non-empty string');
 }
-if (intent.tone !== undefined && !isString(intent.tone)) fail('intent.tone', 'must be a string');
+const toneIds = ids(tones);
+if (intent.tone !== undefined) {
+  if (!isString(intent.tone)) fail('intent.tone', 'must be a string');
+  else if (!toneIds.has(intent.tone)) fail('intent.tone', `unknown tone ${JSON.stringify(intent.tone)}; use one of ${[...toneIds].join(', ')}`);
+}
 
 const style = spec.style || {};
 const preset = presets.find((item) => item.id === style.preset);
@@ -118,13 +114,29 @@ if (MODES.includes(intent.mode) && densityIds.has(spec.density)) {
 const signatureIds = ids(signatures);
 if (!signatureIds.has(spec.signature)) fail('signature', `unknown signature ${JSON.stringify(spec.signature)}; use one of ${[...signatureIds].join(', ')}`);
 
-const layoutRule = LAYOUT_REQUIRES[spec.layout];
-if (layoutRule) {
-  if (layoutRule.density && !layoutRule.density.includes(spec.density)) {
-    fail('layout', `${spec.layout} requires density ${layoutRule.density.join(' or ')}`);
+// Derived values let rules match on what a choice means, not only its registry id.
+const context = {
+  mode: intent.mode,
+  tone: intent.tone,
+  layout: spec.layout,
+  density: spec.density,
+  signature: spec.signature,
+  preset: preset?.id,
+  pack: preset?.pack,
+  theme: preset?.theme,
+};
+for (const rule of rulesDoc.rules) {
+  const active = Object.entries(rule.when).every(([key, value]) => context[key] === value);
+  if (!active) continue;
+  for (const [key, allowed] of Object.entries(rule.require ?? {})) {
+    if (!allowed.includes(context[key])) {
+      fail(key === 'mode' ? 'intent.mode' : key, `${rule.id}: ${key} must be ${allowed.join(' or ')} (${rule.why})`);
+    }
   }
-  if (layoutRule.modes && !layoutRule.modes.includes(intent.mode)) {
-    fail('layout', `${spec.layout} requires mode ${layoutRule.modes.join(' or ')}`);
+  for (const [key, forbidden] of Object.entries(rule.exclude ?? {})) {
+    if (forbidden.includes(context[key])) {
+      fail(key === 'mode' ? 'intent.mode' : key, `${rule.id}: ${key} cannot be ${forbidden.join(' or ')} (${rule.why})`);
+    }
   }
 }
 

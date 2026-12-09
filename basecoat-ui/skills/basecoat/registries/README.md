@@ -8,13 +8,15 @@ tone) and action labels; everything else must be an id listed here or in `../sty
 | `layouts.json` | Page structure (sidebar-app, master-detail, print-sheet, ...) |
 | `density.json` | Rhythm: header/control/row sizes per level |
 | `signatures.json` | The one memorable element per page (or `none`) |
+| `tones.json` | Ranks preferred layouts, density, signatures, and presets per tone |
+| `rules.json` | Declarative mode/density constraints plus `require` / `exclude` rules |
 | `blocks.json` | Content modules a page is built from |
 | `page-types.json` | Page skeletons; every id now has a blueprint (`page-types/*.md`) |
 
-Each entry in `layouts.json`, `blocks.json`, and `page-types.json` carries a `ref`
-(`path#heading`, relative to `skills/basecoat-dashboard/`) pointing at the markup an agent renders.
-`check-spec.mjs` fails when that file, heading, or id is missing, so a renamed pattern cannot leave
-the registry dangling.
+Each entry in `layouts.json`, `blocks.json`, `page-types.json`, and `signatures.json` carries a
+`ref` (`path#heading`, relative to `skills/basecoat-dashboard/`) pointing at the markup an agent
+renders. `check-spec.mjs` fails when that file, heading, or id is missing, so a renamed pattern
+cannot leave the registry dangling.
 
 ## design.json
 
@@ -46,3 +48,14 @@ come from [density.json](density.json) and their rules from
 
 A spec is the handoff: keep `design.json` next to `PROTOTYPE.md` so a later agent can re-render the
 same choices.
+
+## Variation mode
+
+```bash
+node skills/basecoat/scripts/variation.mjs design.json --count 3 --seed 7 --out-dir variants/
+```
+
+Variation mode writes `design-1.json`.. plus their `DESIGN.md` files. Each variant differs from the
+brief and from every other variant on at least two of `style.preset`, `layout`, `density`, and
+`signature`; every candidate is validated by `check-spec.mjs`, so the rules and tone constraints
+still apply. The same seed and registries produce the same set.

@@ -66,6 +66,7 @@ Consult the specialized dashboard guides before generating markup:
 - [block-patterns/navigation.md](./block-patterns/navigation.md) - App shells, breadcrumbs, command menus, tabs
 - [block-patterns/content.md](./block-patterns/content.md) - Collapsed record metadata
 - [layouts/SKILL.md](./layouts/SKILL.md) - Page-structure skeletons (sidebar-app through print-sheet)
+- [signatures/SKILL.md](./signatures/SKILL.md) - The one memorable element for a page
 - [page-types/dashboard.md](./page-types/dashboard.md) - Dashboards 01-07 complete blueprints
 - [page-types/auth.md](./page-types/auth.md) - Auth split-screens (login 01-05, signup 01-05, otp 01-05)
 - [page-types/settings.md](./page-types/settings.md) - Workspace settings and preferences

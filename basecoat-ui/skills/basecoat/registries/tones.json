@@ -1,0 +1,50 @@
+[
+  {
+    "id": "calm",
+    "useFor": "Trust and low stress: healthcare, finance, regulated work.",
+    "layouts": ["sidebar-app", "master-detail", "report-column"],
+    "density": ["comfortable", "compact"],
+    "signatures": ["hero-metric", "timeline", "none"],
+    "presets": ["clinical", "corporate", "editorial"]
+  },
+  {
+    "id": "dense",
+    "useFor": "Expert operators who scan all day.",
+    "layouts": ["master-detail", "sidebar-app", "canvas-builder"],
+    "density": ["compact", "dense"],
+    "signatures": ["capacity-band", "big-number-band", "none"],
+    "presets": ["technical", "corporate", "ops-green"]
+  },
+  {
+    "id": "editorial",
+    "useFor": "Reports and explainers that are read, not operated.",
+    "layouts": ["report-column", "sidebar-app", "master-detail"],
+    "density": ["comfortable"],
+    "signatures": ["editorial-lede", "big-number-band", "timeline"],
+    "presets": ["editorial", "corporate", "metro-explainer"]
+  },
+  {
+    "id": "warm",
+    "useFor": "Retail, hospitality, consumer-facing internal tools.",
+    "layouts": ["topnav-wide", "sidebar-app", "wizard-focus"],
+    "density": ["comfortable", "compact"],
+    "signatures": ["hero-metric", "big-number-band", "none"],
+    "presets": ["retail-warm", "soft-consumer", "ops-green"]
+  },
+  {
+    "id": "technical",
+    "useFor": "Infrastructure, developer, and operations consoles.",
+    "layouts": ["command-center", "master-detail", "sidebar-app"],
+    "density": ["compact", "dense"],
+    "signatures": ["capacity-band", "metro-line", "none"],
+    "presets": ["technical", "analytics", "ops-green"]
+  },
+  {
+    "id": "playful",
+    "useFor": "Explainers, onboarding, and consumer demos.",
+    "layouts": ["wizard-focus", "topnav-wide", "report-column"],
+    "density": ["comfortable"],
+    "signatures": ["metro-line", "floor-map", "editorial-lede"],
+    "presets": ["metro-explainer", "soft-consumer", "analytics"]
+  }
+]

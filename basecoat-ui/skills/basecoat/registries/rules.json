@@ -1,0 +1,46 @@
+{
+  "modeDensity": {
+    "operate": ["compact", "dense"],
+    "monitor": ["compact", "comfortable"],
+    "explore": ["comfortable"],
+    "present": ["comfortable"]
+  },
+  "rules": [
+    {
+      "id": "command-center-monitor",
+      "when": { "layout": "command-center" },
+      "require": { "mode": ["monitor"], "density": ["comfortable"] },
+      "why": "A wall display is watched from a distance and never edited."
+    },
+    {
+      "id": "mobile-scanner-operate",
+      "when": { "layout": "mobile-scanner" },
+      "require": { "mode": ["operate"] },
+      "why": "The scanner is used one task at a time in the field."
+    },
+    {
+      "id": "print-sheet-density",
+      "when": { "layout": "print-sheet" },
+      "require": { "density": ["compact", "dense"] },
+      "why": "A4 rows need compact spacing to fit one page."
+    },
+    {
+      "id": "lyra-no-comfortable",
+      "when": { "pack": "lyra" },
+      "exclude": { "density": ["comfortable"] },
+      "why": "The lyra pack is built for dense, technical surfaces."
+    },
+    {
+      "id": "playful-no-clinical",
+      "when": { "tone": "playful" },
+      "exclude": { "preset": ["clinical"] },
+      "why": "The clinical pack reads as regulated, not playful."
+    },
+    {
+      "id": "metro-line-needs-metro",
+      "when": { "signature": "metro-line" },
+      "require": { "preset": ["metro-explainer"] },
+      "why": "The metro line needs the four distinct chart tokens of the metro theme."
+    }
+  ]
+}
