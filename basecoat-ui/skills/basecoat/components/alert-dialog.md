@@ -62,3 +62,17 @@ data-icon="inline-start" on buttons if icons are used.
   </div>
 </div>
 ```
+
+## Runtime kit (prototype starter)
+
+For a promise-based confirm, use `js/ui/confirm.mjs` instead of hand-writing a dialog per page. It
+renders the Basecoat `dialog` anatomy, focuses Cancel, resolves `false` on cancel, Escape, or a
+backdrop click, and `true` only on the confirm button:
+
+```js
+import { confirmAction } from "./js/ui/confirm.mjs";
+if (await confirmAction({ title: "Delete this record?", detail: "This cannot be undone.",
+                          confirmLabel: "Delete", destructive: true })) {
+  api.remove(id);
+}
+```

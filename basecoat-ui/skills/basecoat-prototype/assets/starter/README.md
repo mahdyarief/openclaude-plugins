@@ -41,9 +41,23 @@ choice.
 | `js/demo/journeys.mjs` | Scenario catalog, fixture overrides and completion conditions |
 | `js/main.mjs` | Project-specific wiring and seed version |
 | `js/style.mjs` | Preset, theme mode, and density resolution |
+| `js/ui/` | Opt-in runtime kit: searchable select, promise confirm, dirty-form nav guard |
 | [PROTOTYPE.md](PROTOTYPE.md) | Requirements, review decisions and implementation map |
 
 The store and scenario runner under `js/core/` can be reused as the project grows. Keep project data and rules in the app modules. The scaffold gives each project a unique ID. Keep that ID when moving or renaming the project so its Free Use data stays associated with it on the same origin. Each scenario link starts a fresh run. Reset clears saved sample requests for that project.
+
+## Runtime kit
+
+Three opt-in ES modules under `js/ui/` add behavior without a build step or new component CSS.
+Import only the ones the flow needs.
+
+- `search-select.mjs` — `createSearchSelect(root, { name, options | load })`. Sync options and async
+  `load(query)` share one path; the hidden input keeps native `FormData` submission; arrows, Enter,
+  Escape, and stale-response protection are built in.
+- `confirm.mjs` — `await confirmAction({ title, detail, confirmLabel, destructive })` resolves
+  `true` only on confirm.
+- `nav-guard.mjs` — `createNavGuard({ isDirty })` asks before a hash change or tab close, and
+  restores the old URL when the user declines.
 
 For an Indonesian project, update the English source copy and its entries in `js/messages.mjs` when adapting the starter. Mark translatable template labels with `data-copy` and use `message()` for dynamic labels.
 

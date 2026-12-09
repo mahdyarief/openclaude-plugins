@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runtime kit</title>
+</head>
+<body>
+  <main>
+    <h1>Runtime kit</h1>
+
+    <form id="form" method="get">
+      <div data-search-select data-name="owner" class="relative">
+        <label for="owner-input">Owner</label>
+        <input id="owner-input" class="input" type="search" role="combobox" aria-expanded="false"
+               aria-controls="owner-list" autocomplete="off" placeholder="Search owners">
+        <ul id="owner-list" role="listbox" aria-label="Owners" hidden></ul>
+      </div>
+      <button class="btn" type="submit">Submit</button>
+    </form>
+
+    <p id="submitted" role="status"></p>
+
+    <button class="btn" type="button" id="delete">Delete record</button>
+    <p id="confirmed" role="status"></p>
+
+    <label><input type="checkbox" id="dirty"> Dirty</label>
+    <a id="leave" href="#/elsewhere">Leave this form</a>
+
+    <script type="module">
+      import { confirmAction } from "./ui/confirm.mjs";
+      import { createNavGuard } from "./ui/nav-guard.mjs";
+      import { createSearchSelect } from "./ui/search-select.mjs";
+
+      const people = [
+        { value: "p1", label: "Alex Chen" },
+        { value: "p2", label: "Abigail Stone" },
+        { value: "p3", label: "Bianca Reyes" },
+      ];
+
+      createSearchSelect(document.querySelector("[data-search-select]"), {
+        name: "owner",
+        label: "Owner",
+        load(query) {
+          // "a" resolves late so the test can prove the older response is ignored.
+          const delay = query === "a" ? 150 : 20;
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              resolve(people.filter((person) => person.label.toLowerCase().includes(query.toLowerCase())));
+            }, delay);
+          });
+        },
+      });
+
+      document.querySelector("#form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const owner = new FormData(event.target).get("owner");
+        window.__submitted = owner;
+        document.querySelector("#submitted").textContent = `Submitted ${owner}`;
+      });
+
+      document.querySelector("#delete").addEventListener("click", async () => {
+        const confirmed = await confirmAction({
+          title: "Delete this record?",
+          detail: "This cannot be undone.",
+          confirmLabel: "Delete",
+          destructive: true,
+        });
+        window.__confirmed = confirmed;
+        document.querySelector("#confirmed").textContent = String(confirmed);
+      });
+
+      createNavGuard({
+        isDirty: () => document.querySelector("#dirty").checked,
+        message: "Discard changes?",
+      });
+    </script>
+  </main>
+</body>
+</html>

@@ -46,3 +46,24 @@ None.
 <!-- Anti-Pattern: Missing dark mode CSS contract causing white-on-white text in dark mode -->
 <select class="border p-2 bg-white text-black"><option>Admin</option></select>
 ```
+
+## Runtime kit (prototype starter)
+
+A searchable select is opt-in in the prototype starter: `js/ui/search-select.mjs`. It keeps a hidden
+input so native `FormData` works, supports sync or async sources, arrow/Enter/Escape keys, and drops
+a stale async response. The markup stays a Basecoat `input` plus a `role="listbox"` list:
+
+```html
+<div class="relative" data-search-select data-name="owner">
+  <input class="input" type="search" role="combobox" aria-expanded="false"
+         aria-controls="owner-list" autocomplete="off">
+  <ul id="owner-list" role="listbox" hidden></ul>
+</div>
+```
+
+```js
+import { createSearchSelect } from "./js/ui/search-select.mjs";
+createSearchSelect(root, { name: "owner", load: (query) => api.searchOwners(query) });
+```
+
+There is no search-select component class; the module only wires behavior.
