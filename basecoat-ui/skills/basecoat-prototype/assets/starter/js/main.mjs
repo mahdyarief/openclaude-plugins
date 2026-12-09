@@ -6,7 +6,7 @@ import { journeys } from "./demo/journeys.mjs";
 import { renderPage } from "./demo/views.mjs";
 import { localize, message } from "./messages.mjs";
 import { project } from "./project.mjs";
-import { loadPresets, getInitialStyle, applyStyle, isDev, initThemeMode, toggleDark } from "./style.mjs";
+import { loadPresets, loadVersion, getInitialStyle, applyStyle, isDev, initThemeMode, toggleDark } from "./style.mjs";
 
 initThemeMode();
 
@@ -19,9 +19,9 @@ localize(document);
 const url = new URL(location.href);
 const scenarioId = url.searchParams.get("scenario");
 
-const presets = await loadPresets();
+const [presets, version] = await Promise.all([loadPresets(), loadVersion()]);
 const initialStyle = getInitialStyle(project.style, presets);
-applyStyle(initialStyle, presets);
+applyStyle(initialStyle, presets, version);
 const freeUse = scenarioId === null;
 const chapter = journeys.flatMap((journey) => journey.chapters).find((item) => item.id === scenarioId);
 const scenario = chapter ? createScenario(chapter) : null;
@@ -124,7 +124,7 @@ if (isDev() && stylePicker) {
       .map((preset) => `<option value="${preset.id}">${preset.label}</option>`)
       .join("");
     styleSelect.value = initialStyle;
-    styleSelect.addEventListener("change", () => applyStyle(styleSelect.value, presets));
+    styleSelect.addEventListener("change", () => applyStyle(styleSelect.value, presets, version));
   }
   document.getElementById("style-dark-toggle")?.addEventListener("click", toggleDark);
 }

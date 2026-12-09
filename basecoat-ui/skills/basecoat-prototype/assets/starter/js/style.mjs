@@ -1,5 +1,18 @@
 export const STYLE_STORAGE_KEY = "basecoat-style";
 export const THEME_MODE_KEY = "themeMode";
+// Only used when styles/version.json is missing; that file is the single source.
+export const BASECOAT_VERSION_FALLBACK = "1.3.0";
+
+export async function loadVersion() {
+  try {
+    const response = await fetch("./styles/version.json");
+    if (!response.ok) return BASECOAT_VERSION_FALLBACK;
+    const data = await response.json();
+    return typeof data.basecoat === "string" ? data.basecoat : BASECOAT_VERSION_FALLBACK;
+  } catch (error) {
+    return BASECOAT_VERSION_FALLBACK;
+  }
+}
 
 export async function loadPresets() {
   try {
@@ -31,7 +44,7 @@ export function getInitialStyle(projectStyle, presets) {
   return presets[0] ? presets[0].id : null;
 }
 
-export function applyStyle(styleId, presets) {
+export function applyStyle(styleId, presets, version = BASECOAT_VERSION_FALLBACK) {
   const preset = (presets || []).find((item) => item.id === styleId);
   if (!preset) return styleId;
 
@@ -39,7 +52,7 @@ export function applyStyle(styleId, presets) {
   const themeLink = document.getElementById("bc-theme");
   const fontsLink = document.getElementById("bc-fonts");
   if (packLink) {
-    packLink.href = `https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat-${preset.pack}.cdn.min.css`;
+    packLink.href = `https://cdn.jsdelivr.net/npm/basecoat-css@${version}/dist/basecoat-${preset.pack}.cdn.min.css`;
   }
   if (themeLink) {
     themeLink.href = `./styles/themes/${preset.theme}.css`;

@@ -13,6 +13,15 @@ from uuid import uuid4
 DEFAULT_NAMES = {"en": "Work requests", "id": "Permintaan kerja"}
 
 STYLE_SOURCE = Path(__file__).resolve().parents[2] / "basecoat" / "styles"
+DEFAULT_BASECOAT_VERSION = "1.3.0"
+
+
+def load_basecoat_version():
+    version_path = STYLE_SOURCE / "version.json"
+    if not version_path.is_file():
+        return DEFAULT_BASECOAT_VERSION
+    with version_path.open(encoding="utf-8") as handle:
+        return json.load(handle).get("basecoat", DEFAULT_BASECOAT_VERSION)
 
 
 def load_presets():
@@ -36,9 +45,10 @@ def copy_styles(destination):
     themes_destination = styles_destination / "themes"
     if themes_source.is_dir():
         shutil.copytree(themes_source, themes_destination, dirs_exist_ok=True)
-    presets_source = STYLE_SOURCE / "presets.json"
-    if presets_source.is_file():
-        shutil.copy2(presets_source, styles_destination / "presets.json")
+    for name in ("presets.json", "version.json"):
+        source = STYLE_SOURCE / name
+        if source.is_file():
+            shutil.copy2(source, styles_destination / name)
 
 
 def apply_style_links(index_path, preset):
@@ -47,7 +57,7 @@ def apply_style_links(index_path, preset):
     pack = preset["pack"]
     theme = preset["theme"]
     fonts_href = preset["fonts"]["href"]
-    pack_url = f"https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat-{pack}.cdn.min.css"
+    pack_url = f"https://cdn.jsdelivr.net/npm/basecoat-css@{load_basecoat_version()}/dist/basecoat-{pack}.cdn.min.css"
     theme_url = f"./styles/themes/{theme}.css"
     text = index_path.read_text(encoding="utf-8")
     text = re.sub(r'(<link\b[^>]*\bid="bc-pack"[^>]*\bhref=")[^"]*(")', lambda m: m.group(1) + pack_url + m.group(2), text)
