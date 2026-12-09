@@ -74,10 +74,13 @@
 
     <section style="margin-block-end:1.5rem">
       <h2>Tabs</h2>
-      <div class="tabs" role="tablist">
-        <button role="tab" aria-selected="true">Overview</button>
-        <button role="tab">Details</button>
-        <button role="tab">History</button>
+      <div class="tabs">
+        <nav role="tablist" aria-label="Views">
+          <button type="button" role="tab" aria-selected="true">Overview</button>
+          <button type="button" role="tab" aria-selected="false">Details</button>
+          <button type="button" role="tab" aria-selected="false">History</button>
+        </nav>
+        <section role="tabpanel">Overview panel content.</section>
       </div>
     </section>
 
@@ -152,5 +155,3 @@
   </script>
 </body>
 </html>
-EOF
-echo "written"
