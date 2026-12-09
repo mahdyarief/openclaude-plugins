@@ -1,6 +1,9 @@
 # Selectable styles for basecoat-ui: implementation plan
 
-Status: Phase 1-3 implemented; phase 4 gallery + 2.4.0 done (cbc0cce); prototype.css token override fix landed; screenshot matrix done (ebe07f7). Target version: 2.4.0.
+Status: Phase 1-3 implemented; phase 4 gallery + 2.4.0 done (cbc0cce); prototype.css token override fix landed;
+screenshot matrix done (ebe07f7); gate hardened (destructive/popover/sidebar text pairs, readable-colour parsing,
+preset integrity), gallery covers form/popover/dialog tokens and `?style=`, and `/basecoat-ui:style` shipped.
+Target version: 2.4.0.
 
 Part of [design-foundation.md](design-foundation.md): this file is axis 1 (style) of that plan.
 
@@ -131,7 +134,9 @@ Exit non-zero with a per-token report. This is the gate for any new theme.
   light/dark at 1280 and 390 px; review the matrix by eye.
 - `scaffold.py /tmp/x --style clinical` → serve → the page loads clinical, picker switches
   preset, reload keeps it, `?style=metro-explainer` overrides it.
-- Screenshot matrix: `cd scripts/test-basecoat-ui && npm run shots` writes 8 presets × light/dark × 1280/390 px to the git-ignored `test-results/gallery/` and prints a per-row layout report.
+- Screenshot matrix: `cd scripts/test-basecoat-ui && npm run shots` writes 8 presets × light/dark × 1280/390 px to the git-ignored `test-results/gallery/`, prints a per-row layout report, and exits non-zero when a row is clipped or the page scrolls sideways. `--presets=` and `--sizes=` narrow the run.
+- CI runs both gates on every `basecoat-ui/**` change: `check.mjs` before the browser tests and `npm run shots` after them.
+- Basecoat CDN version is read from `skills/basecoat/styles/version.json`; the starter, gallery, screenshot script and `scaffold.py` share that one value.
 - Existing prototype browser checks (commit 5ef508e) still pass.
 - grep: no new component class names, no `space-x/y`, no raw colours outside themes/*.css.
 

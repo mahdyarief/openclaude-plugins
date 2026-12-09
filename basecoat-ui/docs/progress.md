@@ -16,12 +16,12 @@ Tanggal memakai tanggal commit implementasi (`git log --date=short`). Status: `d
 | 2026-12-08 | Styles fase 4: gallery + version bump 2.4.0 | [styles.md](plan/styles.md) | `cbc0cce` |
 | 2026-12-08 | Styles: regression test browser token preset + dark mode (gagal sebelum fix, lulus sesudahnya) | [styles.md](plan/styles.md) | `1041150` |
 | 2026-12-09 | Styles fase 4: screenshot matrix 8 preset × light/dark × 1280/390, perbaikan tabs + artefak heredoc gallery | [styles.md](plan/styles.md) | `ebe07f7` |
-
-## Pending (styles)
-
-| Task | Plan | Catatan |
-| --- | --- | --- |
-| Optional `/basecoat-ui:style` command | [styles.md](plan/styles.md) | Boleh dilewati jika README cukup |
+| 2026-12-09 | Styles: perbaikan kontras destructive (neutral identik 1.00:1) + sidebar ring neutral di semua tema | [styles.md](plan/styles.md) | `8328e92` |
+| 2026-12-09 | Styles: gate check.mjs diperketat (parse oklch/rgb/hex/var, pasangan destructive/popover/sidebar/link, integritas presets, version.json) | [styles.md](plan/styles.md) | `18209db` |
+| 2026-12-09 | Styles: matriks screenshot jadi gate (exit 1), check.mjs + shots dijalankan di CI | [styles.md](plan/styles.md) | `8a6effb` |
+| 2026-12-09 | Styles: galeri menampilkan token form/popover/dialog dan menerima `?style=` | [styles.md](plan/styles.md) | `8a6effb` |
+| 2026-12-09 | Styles: command `/basecoat-ui:style` | [styles.md](plan/styles.md) | `2374368` |
+| 2026-12-09 | Styles: satu sumber versi Basecoat (`version.json`) + tes menunggu stylesheet, bukan networkidle | [styles.md](plan/styles.md) | `885923a`, `cae82d4` |
 
 ## Pending (design foundation)
 
