@@ -11,4 +11,5 @@ Routing for dashboard structural patterns:
 - [tables.md](./tables.md) - Record tables and grids
 - [forms.md](./forms.md) - Sectioned form layouts
 - [charts.md](./charts.md) - Chart containers
-- [navigation.md](./navigation.md) - Topbars and command palettes
+- [navigation.md](./navigation.md) - Topbars, page title rows, tabs
+- [content.md](./content.md) - Collapsed record metadata

@@ -1,13 +1,14 @@
 [
-  { "id": "kpi-row-4", "pattern": "metrics" },
-  { "id": "chart-area-wide", "pattern": "charts" },
-  { "id": "chart-line-compare", "pattern": "charts" },
-  { "id": "table-ranked", "pattern": "tables" },
-  { "id": "table-expand-row", "pattern": "tables" },
-  { "id": "summary-line", "pattern": "metrics" },
-  { "id": "usage-bar", "pattern": "metrics" },
-  { "id": "choice-tiles", "pattern": "forms" },
-  { "id": "metadata-details", "pattern": "content" },
-  { "id": "filters-row", "pattern": "forms" },
-  { "id": "nav-tabs", "pattern": "navigation" }
+  { "id": "kpi-row-4", "pattern": "metrics", "ref": "block-patterns/metrics.md#kpi-row-4" },
+  { "id": "summary-line", "pattern": "metrics", "ref": "block-patterns/metrics.md#summary-line" },
+  { "id": "usage-bar", "pattern": "metrics", "ref": "block-patterns/metrics.md#usage-bar" },
+  { "id": "chart-area-wide", "pattern": "charts", "ref": "block-patterns/charts.md#chart-area-wide" },
+  { "id": "chart-line-compare", "pattern": "charts", "ref": "block-patterns/charts.md#chart-line-compare" },
+  { "id": "table-ranked", "pattern": "tables", "ref": "block-patterns/tables.md#table-ranked" },
+  { "id": "table-expand-row", "pattern": "tables", "ref": "block-patterns/tables.md#table-expand-row" },
+  { "id": "form-sectioned", "pattern": "forms", "ref": "block-patterns/forms.md#form-sectioned" },
+  { "id": "choice-tiles", "pattern": "forms", "ref": "block-patterns/forms.md#choice-tiles" },
+  { "id": "filters-row", "pattern": "forms", "ref": "block-patterns/filters.md#filters-row" },
+  { "id": "nav-tabs", "pattern": "navigation", "ref": "block-patterns/navigation.md#nav-tabs" },
+  { "id": "metadata-details", "pattern": "content", "ref": "block-patterns/content.md#metadata-details" }
 ]

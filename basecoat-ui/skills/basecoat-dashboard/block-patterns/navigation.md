@@ -26,6 +26,28 @@ Topbars provide workspace breadcrumbs, global search triggers, style pack select
 </header>
 ```
 
+## `nav-tabs`
+
+Peer views of the same object (Overview / Activity / Settings) switch in place, without a page
+load. Use Basecoat tabs, not links styled as tabs.
+
+```html
+<div class="tabs flex flex-col gap-4" data-state="active" data-fsm-recipe="tabs">
+  <nav role="tablist" class="tabs-list inline-flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground" aria-label="Outlet views">
+    <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true"
+            class="tabs-trigger inline-flex items-center rounded-md px-3 py-1 text-sm font-medium" data-state="active">Overview</button>
+    <button type="button" role="tab" id="tab-activity" aria-controls="panel-activity" aria-selected="false"
+            class="tabs-trigger inline-flex items-center rounded-md px-3 py-1 text-sm font-medium" data-state="inactive">Activity</button>
+  </nav>
+  <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" class="tabs-content" data-state="active">…</section>
+  <section role="tabpanel" id="panel-activity" aria-labelledby="tab-activity" class="tabs-content" data-state="inactive" hidden>…</section>
+</div>
+```
+
+- Keep the tab in the URL (`#activity`) when the view is linkable.
+- Guardrails: every tab has `aria-controls`; every panel has `aria-labelledby`; inactive panels are
+  `hidden`. Never use tabs for navigation between pages.
+
 ## Anti-Patterns
 - Stacking title and actions in separate full-width rows on desktop.
 - Omitting the back button on detail pages.

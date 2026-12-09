@@ -29,31 +29,22 @@ Tanggal memakai tanggal commit implementasi (`git log --date=short`). Status: `d
 | 2026-12-09 | M2: `lint-html.mjs` + `lint-allow.json` + fixture test | [enhancements.md](plan/enhancements.md) | `03d7ca4` |
 | 2026-12-09 | M3: `prototype-shots.mjs` (home/list/detail × 2 viewport, gagal pada error konsol/scroll) | [enhancements.md](plan/enhancements.md) | `e7f5cf9` |
 | 2026-12-09 | M4: registries + `check-spec.mjs` + generator `DESIGN.md` | [enhancements.md](plan/enhancements.md) | `a05be3c` |
+| 2026-12-09 | DF fase 3: 9 layout skeleton, `rules/density.md` (operate + print), block patterns terisi dengan id, page type settings/reading, `ref` registry + gate resolusi | [design-foundation.md](plan/design-foundation.md), [enrichment-features.md](plan/enrichment-features.md) | `7b18d54` |
 
 ## Pending (design foundation)
 
 | Task | Plan | Catatan |
 | --- | --- | --- |
-| DF fase 1: design.json schema + check-spec.mjs | [design-foundation.md](plan/design-foundation.md) | styles axis sudah selesai |
-| DF fase 1: intent.mode + token extension (E1) + DESIGN.md generator (E8) | [design-foundation.md](plan/design-foundation.md), [enrichment-features.md](plan/enrichment-features.md) | - |
-| DF fase 2: lint-html.mjs + allowlist + screenshot (CDP) | [design-foundation.md](plan/design-foundation.md), [enrichment-features.md](plan/enrichment-features.md) | - |
-| DF fase 3: layout/density/block registries (E2/E3/E7) | [design-foundation.md](plan/design-foundation.md), [enrichment-features.md](plan/enrichment-features.md) | - |
-| DF fase 4: signatures + rules.json + variation mode | [design-foundation.md](plan/design-foundation.md) | termasuk capacity-band |
-| DF fase 5: starter flags + evals | [design-foundation.md](plan/design-foundation.md) | - |
+| DF fase 4: signatures + rules.json + variation mode | [design-foundation.md](plan/design-foundation.md) | id signature ada di registry, markup dan `ref` belum |
+| DF fase 5: starter flags + evals | [design-foundation.md](plan/design-foundation.md) | termasuk 7 brief eval |
 
 ## Pending (enrichment features)
 
 | ID | Task | Plan | Catatan |
 | --- | --- | --- | --- |
-| E1 | Extended tokens + sidebar-tone | [enrichment-features.md](plan/enrichment-features.md) | - |
-| E2 | Block patterns (summary line, usage bar, choice tiles, details, expand row) | [enrichment-features.md](plan/enrichment-features.md) | - |
-| E3 | Density table + operate content rules | [enrichment-features.md](plan/enrichment-features.md) | - |
-| E4 | CDP driver + screenshot script | [enrichment-features.md](plan/enrichment-features.md) | - |
+| E4 | Zero-dependency CDP driver + `shoot.mjs` | [enrichment-features.md](plan/enrichment-features.md) | screenshot saat ini memakai Playwright di `scripts/test-basecoat-ui`, bukan CDP tanpa dependensi di skill |
 | E5 | Runtime kit (search-select, confirm, nav-guard) | [enrichment-features.md](plan/enrichment-features.md) | - |
-| E6 | Scenario playback + cross-surface handoff | [enrichment-features.md](plan/enrichment-features.md) | - |
-| E7 | Layouts mobile-scanner/print-sheet + print rules | [enrichment-features.md](plan/enrichment-features.md) | - |
-| E8 | DESIGN.md generator | [enrichment-features.md](plan/enrichment-features.md) | - |
-| E9 | lint-allow.json exception format | [enrichment-features.md](plan/enrichment-features.md) | - |
+| E6 | Scenario playback + cross-surface handoff | [enrichment-features.md](plan/enrichment-features.md) | `scenario.mjs` sudah ada; `act` dan handoff belum |
 
 ## Cara pakai
 

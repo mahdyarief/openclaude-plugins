@@ -1,11 +1,11 @@
 [
-  { "id": "sidebar-app", "useFor": "Task-heavy tools where navigation stays visible.", "avoid": "Pages with one primary object and no sibling sections." },
-  { "id": "topnav-wide", "useFor": "Few sections, wide tables, external-facing dashboards.", "avoid": "More than five destinations, or deep hierarchies." },
-  { "id": "master-detail", "useFor": "Queues and inboxes: list on the left, record on the right.", "avoid": "Comparing many records at once." },
-  { "id": "command-center", "useFor": "Ambient monitoring on a large screen; dark, generous spacing.", "avoid": "Editing or data entry; phones." },
-  { "id": "report-column", "useFor": "Reading long reports and documents.", "avoid": "Dense operational scanning." },
-  { "id": "wizard-focus", "useFor": "Multi-step setup where one decision is made per screen.", "avoid": "Free navigation between unrelated tasks." },
-  { "id": "canvas-builder", "useFor": "Spatial editing: canvas plus inspector panel.", "avoid": "List and form work." },
-  { "id": "mobile-scanner", "useFor": "Phones in the field: one task per screen, large targets.", "avoid": "Desktop-first analysis." },
-  { "id": "print-sheet", "useFor": "One A4 page: invoices, statements, sign-off sheets.", "avoid": "Anything interactive." }
+  { "id": "sidebar-app", "ref": "layouts/SKILL.md#sidebar-app", "useFor": "Task-heavy tools where navigation stays visible.", "avoid": "Pages with one primary object and no sibling sections." },
+  { "id": "topnav-wide", "ref": "layouts/SKILL.md#topnav-wide", "useFor": "Few sections, wide tables, external-facing dashboards.", "avoid": "More than five destinations, or deep hierarchies." },
+  { "id": "master-detail", "ref": "layouts/SKILL.md#master-detail", "useFor": "Queues and inboxes: list on the left, record on the right.", "avoid": "Comparing many records at once." },
+  { "id": "command-center", "ref": "layouts/SKILL.md#command-center", "useFor": "Ambient monitoring on a large screen; dark, generous spacing.", "avoid": "Editing or data entry; phones." },
+  { "id": "report-column", "ref": "layouts/SKILL.md#report-column", "useFor": "Reading long reports and documents.", "avoid": "Dense operational scanning." },
+  { "id": "wizard-focus", "ref": "layouts/SKILL.md#wizard-focus", "useFor": "Multi-step setup where one decision is made per screen.", "avoid": "Free navigation between unrelated tasks." },
+  { "id": "canvas-builder", "ref": "layouts/SKILL.md#canvas-builder", "useFor": "Spatial editing: canvas plus inspector panel.", "avoid": "List and form work." },
+  { "id": "mobile-scanner", "ref": "layouts/SKILL.md#mobile-scanner", "useFor": "Phones in the field: one task per screen, large targets.", "avoid": "Desktop-first analysis." },
+  { "id": "print-sheet", "ref": "layouts/SKILL.md#print-sheet", "useFor": "One A4 page: invoices, statements, sign-off sheets.", "avoid": "Anything interactive." }
 ]

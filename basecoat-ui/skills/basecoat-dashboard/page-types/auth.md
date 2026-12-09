@@ -69,3 +69,11 @@
   </div>
 </div>
 ```
+
+## Registry ids
+
+The auth catalog is finer than the page registry: pick a concrete archetype here, then record the
+matching registry id in `design.json`.
+
+- `auth-login` — any of `login-01..05`.
+- `auth-register` — any of `signup-01..05`; `otp-01..05` is the verification step that follows.

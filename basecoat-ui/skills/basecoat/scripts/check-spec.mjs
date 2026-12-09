@@ -15,6 +15,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
 const registriesDir = path.join(root, 'registries');
 const stylesDir = path.join(root, 'styles');
+const dashboardDir = path.join(root, '..', 'basecoat-dashboard');
 
 const MODES = ['operate', 'monitor', 'explore', 'present'];
 const MODE_DENSITY = {
@@ -63,6 +64,28 @@ const failures = [];
 const fail = (field, message) => failures.push(`${field}: ${message}`);
 const isString = (value) => typeof value === 'string' && value.trim().length > 0;
 const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const slug = (heading) =>
+  heading.replace(/`/g, '').toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
+
+// A registry entry points at markdown an agent reads. Validate the pointer so a renamed block
+// cannot leave the registry dangling, and so the id stays greppable in its own reference.
+for (const [axis, list] of Object.entries({ layouts, blocks, pageTypes })) {
+  for (const entry of list) {
+    if (!entry.ref) continue;
+    const [file, anchor] = entry.ref.split('#');
+    const target = path.join(dashboardDir, file);
+    if (!fs.existsSync(target)) {
+      fail(`${axis}.${entry.id}`, `ref ${entry.ref} does not exist`);
+      continue;
+    }
+    const text = fs.readFileSync(target, 'utf8');
+    if (!text.includes(entry.id)) fail(`${axis}.${entry.id}`, `ref ${entry.ref} never mentions the id`);
+    if (anchor) {
+      const headings = text.split('\n').filter((line) => line.startsWith('#')).map(slug);
+      if (!headings.includes(anchor)) fail(`${axis}.${entry.id}`, `ref ${entry.ref} has no such heading`);
+    }
+  }
+}
 
 if (typeof spec !== 'object' || spec === null || Array.isArray(spec)) {
   console.error('FAIL: design.json must be an object');

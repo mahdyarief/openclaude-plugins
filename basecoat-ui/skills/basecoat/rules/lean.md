@@ -181,23 +181,9 @@ A Basecoat + Tailwind browser app can look compliant and still leak. Check these
 - **The `index.html` setup is worth diffing against**: bootstrap theme script, `@theme inline` map, border reset,
   and one stylesheet for token overrides is the correct base; anything extra is a suspect.
 
-## 10. Density / operate mode (back-office lists)
+## 10. Density, operate mode, and print
 
-For dense operational screens (admin, back-office, inventory):
-
-- Header row height <= 56px; page title row <= 56px; table rows 36-40px (28px when printing).
-- Default to <= 9 visible columns; move low-value columns behind a column-visibility control.
-- Use at most 2 tooltips per table; prefer inline helper text or a detail drawer.
-- No jargon in default labels; spell out abbreviations in tooltips only.
-- Percentages without decimals; volumes with 2 decimals; currency with 2 decimals.
-- Default filters should be useful on first load (a meaningful status, not "ALL" only when empty).
-- Keep primary actions above the fold at 1440x900.
-
-## 11. Print layout (A4)
-
-- Add a page class (e.g. `.print-page`) and `@page { size: A4; margin: 12mm; }`.
-- Hide app shell (sidebar, topbar, filters) with `print:hidden`.
-- Compact table rows to 28px and reduce padding in print.
-- Repeat table header on each page (`thead { display: table-header-group; }`).
-- Avoid breaking rows across pages (`tr { break-inside: avoid; }`).
+Density is a registry choice (`comfortable`, `compact`, `dense`) with fixed header, control, row,
+and gap values; operate-mode content rules and the A4 print recipe live in
+[density.md](density.md). Use those values instead of tuning spacing per page.
 

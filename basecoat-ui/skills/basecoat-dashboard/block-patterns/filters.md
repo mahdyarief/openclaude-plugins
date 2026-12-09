@@ -1,6 +1,6 @@
 # Filter Bars & List Controls
 
-## Filter Bar Layout
+## `filters-row`
 - Single row on desktop (`lg:flex-row lg:items-center`), stacked on mobile (`flex-col`).
 - Structure: status button group -> debounced search input (with leading search icon) -> select filters -> optional `extra` slot (primary action, view toggle).
 - Status group is a `button-group` of `btn data-size="sm"` with active variant `primary` and `aria-pressed`.

@@ -47,8 +47,8 @@ Trigger this skill whenever designing, scaffolding, or generating UI code for:
 ## File-Based Workflow
 
 Before authoring custom markup, resolve every piece from the local references:
-1. **Page shape**: read [page-types/dashboard.md](./page-types/dashboard.md), [auth.md](./page-types/auth.md), [settings.md](./page-types/settings.md), or [reading-views.md](./page-types/reading-views.md) for the chosen layout and its slot structure.
-2. **Blocks**: read the matching guide in [block-patterns/](./block-patterns/) for sidebars, metrics, tables, forms, charts, and navigation.
+1. **Page shape**: pick one layout from [layouts/SKILL.md](./layouts/SKILL.md), then read [page-types/dashboard.md](./page-types/dashboard.md), [auth.md](./page-types/auth.md), [settings.md](./page-types/settings.md), or [reading-views.md](./page-types/reading-views.md) for its slot structure.
+2. **Blocks**: read the matching guide in [block-patterns/](./block-patterns/) for sidebars, metrics, tables, forms, charts, navigation, and content.
 3. **Components**: open `../basecoat/components/<name>.md` and copy the Anatomy markup with its `class` and `data-*` attributes intact. Never invent component classes.
 4. **Rules**: apply [../basecoat/rules/composition.md](../basecoat/rules/composition.md), plus `forms.md`, `icons.md`, and `styling.md` from the same folder.
 5. **Self-audit**: work through [audit/checklist.md](./audit/checklist.md) against the generated markup and fix every unchecked item before finishing.
@@ -63,10 +63,13 @@ Consult the specialized dashboard guides before generating markup:
 - [block-patterns/filters.md](./block-patterns/filters.md) - Filter bars, status groups, debounced search, URL-query state
 - [block-patterns/forms.md](./block-patterns/forms.md) - Form hierarchy, input groups, validation
 - [block-patterns/charts.md](./block-patterns/charts.md) - Dashboard chart containers and responsive layouts
-- [block-patterns/navigation.md](./block-patterns/navigation.md) - App shells, breadcrumbs, command menus
+- [block-patterns/navigation.md](./block-patterns/navigation.md) - App shells, breadcrumbs, command menus, tabs
+- [block-patterns/content.md](./block-patterns/content.md) - Collapsed record metadata
+- [layouts/SKILL.md](./layouts/SKILL.md) - Page-structure skeletons (sidebar-app through print-sheet)
 - [page-types/dashboard.md](./page-types/dashboard.md) - Dashboards 01-07 complete blueprints
 - [page-types/auth.md](./page-types/auth.md) - Auth split-screens (login 01-05, signup 01-05, otp 01-05)
 - [page-types/settings.md](./page-types/settings.md) - Workspace settings and preferences
 - [page-types/reading-views.md](./page-types/reading-views.md) - Document viewers, detail slide-overs
 - [audit/checklist.md](./audit/checklist.md) - Quality inspection checklist and audit protocol
 - [../basecoat/rules/lean.md](../basecoat/rules/lean.md) - Lean single-file HTML: CDN setup, real 1.3 markup traps, token theming, mobile, zero-KB effects, theme-aware charts
+- [../basecoat/rules/density.md](../basecoat/rules/density.md) - Density levels, operate-mode content rules, A4 print recipe
