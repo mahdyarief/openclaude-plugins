@@ -29,7 +29,7 @@ Tanggal memakai tanggal commit implementasi (`git log --date=short`). Status: `d
 | 2026-12-09 | M2: `lint-html.mjs` + `lint-allow.json` + fixture test | [enhancements.md](plan/enhancements.md) | `03d7ca4` |
 | 2026-12-09 | M3: `prototype-shots.mjs` (home/list/detail × 2 viewport, gagal pada error konsol/scroll) | [enhancements.md](plan/enhancements.md) | `e7f5cf9` |
 | 2026-12-09 | M4: registries + `check-spec.mjs` + generator `DESIGN.md` | [enhancements.md](plan/enhancements.md) | `a05be3c` |
-| 2026-12-09 | DF fase 3: 9 layout skeleton, `rules/density.md` (operate + print), block patterns terisi dengan id, page type settings/reading, `ref` registry + gate resolusi | [design-foundation.md](plan/design-foundation.md), [enrichment-features.md](plan/enrichment-features.md) | `7b18d54` |
+| 2026-12-09 | DF fase 3: 9 layout skeleton, `rules/density.md` (operate + print), block patterns terisi dengan id, page type settings/reading, `ref` registry + gate resolusi | [design-foundation.md](plan/design-foundation.md), [enrichment-features.md](plan/enrichment-features.md) | `b1e504e` |
 
 ## Pending (design foundation)
 
