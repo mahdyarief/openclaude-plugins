@@ -130,17 +130,26 @@
     <section style="margin-block-end:1.5rem">
       <h2>Table</h2>
       <table class="table">
-        <thead><tr><th>Name</th><th>Status</th><th>Value</th></tr></thead>
+        <thead style="background:var(--table-header);color:var(--table-header-foreground)"><tr><th>Name</th><th>Status</th><th>Value</th></tr></thead>
         <tbody>
           <tr><td>Alpha</td><td><span class="badge" data-variant="secondary">Active</span></td><td>42</td></tr>
-          <tr><td>Beta</td><td><span class="badge" data-variant="outline">Pending</span></td><td>7</td></tr>
+          <tr style="background:var(--table-stripe)"><td>Beta</td><td><span class="badge" data-variant="outline">Pending</span></td><td>7</td></tr>
         </tbody>
       </table>
     </section>
 
     <section style="margin-block-end:1.5rem">
+      <h2>Surfaces</h2>
+      <div style="background:var(--body);padding:1rem;border-radius:var(--radius)">
+        <div class="card" style="max-width:20rem">
+          <header><h3>Card on --body</h3><p style="color:var(--muted-foreground)">--body is the app surface behind cards.</p></header>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
       <h2>Sidebar</h2>
-      <div class="nav-card" style="max-width:16rem">
+      <div class="nav-card" id="sidebar-sample" style="max-width:16rem">
         <a class="active" href="#">Overview</a>
         <a href="#">Requests</a>
         <a href="#">Settings</a>
@@ -195,6 +204,8 @@
       document.documentElement.style.setProperty('--font-sans', `'${preset.fonts.sans}', system-ui, sans-serif`);
       document.documentElement.style.setProperty('--font-heading', `'${preset.fonts.heading}', system-ui, sans-serif`);
       document.documentElement.style.setProperty('--font-mono', `'${preset.fonts.mono}', ui-monospace, monospace`);
+      // A brand-dark sidebar is the theme's own .dark sidebar tokens applied to one subtree.
+      document.getElementById('sidebar-sample').classList.toggle('dark', preset['sidebar-tone'] === 'brand-dark');
       try { localStorage.setItem('basecoat-gallery-style', id); } catch (e) {}
       if (share) history.replaceState(null, '', `?style=${id}`);
     }

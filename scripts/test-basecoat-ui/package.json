@@ -2,8 +2,11 @@
   "name": "basecoat-prototype-browser-tests",
   "private": true,
   "scripts": {
-    "test": "node prototype.test.mjs",
-    "shots": "node gallery-shots.mjs"
+    "test": "node prototype.test.mjs && node gallery.test.mjs && node lint.test.mjs && node spec.test.mjs",
+    "test:prototype": "node prototype.test.mjs",
+    "test:gallery": "node gallery.test.mjs",
+    "shots": "node gallery-shots.mjs",
+    "prototype-shots": "node prototype-shots.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.2"

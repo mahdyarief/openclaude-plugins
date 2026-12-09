@@ -1,0 +1,275 @@
+{
+  "version": "1.3.0",
+  "images": {
+    "corporate-light-1280.png": {
+      "hash": "00208080002000cc",
+      "primary": "oklch(0.45 0.18 250)",
+      "background": "oklch(0.99 0.005 250)"
+    },
+    "corporate-light-dialog.png": {
+      "hash": "00200080002c0ecc",
+      "primary": "oklch(0.45 0.18 250)",
+      "background": "oklch(0.99 0.005 250)"
+    },
+    "corporate-dark-1280.png": {
+      "hash": "f0d070404073e033",
+      "primary": "oklch(0.7 0.14 250)",
+      "background": "oklch(0.16 0.03 250)"
+    },
+    "corporate-dark-dialog.png": {
+      "hash": "f0d07040c0f3ce33",
+      "primary": "oklch(0.7 0.14 250)",
+      "background": "oklch(0.16 0.03 250)"
+    },
+    "ops-green-light-1280.png": {
+      "hash": "0020800024a400cc",
+      "primary": "oklch(0.45 0.14 145)",
+      "background": "oklch(0.99 0.005 145)"
+    },
+    "ops-green-light-dialog.png": {
+      "hash": "00200000248e0ecc",
+      "primary": "oklch(0.45 0.14 145)",
+      "background": "oklch(0.99 0.005 145)"
+    },
+    "ops-green-dark-1280.png": {
+      "hash": "f0d060e0d371e033",
+      "primary": "oklch(0.7 0.12 145)",
+      "background": "oklch(0.16 0.03 145)"
+    },
+    "ops-green-dark-dialog.png": {
+      "hash": "f0d060c0e0048e33",
+      "primary": "oklch(0.7 0.12 145)",
+      "background": "oklch(0.16 0.03 145)"
+    },
+    "corporate-light-390.png": {
+      "hash": "cc0089b182a480cc",
+      "primary": "oklch(0.45 0.18 250)",
+      "background": "oklch(0.99 0.005 250)"
+    },
+    "corporate-dark-390.png": {
+      "hash": "33e0614f424b6c33",
+      "primary": "oklch(0.7 0.14 250)",
+      "background": "oklch(0.16 0.03 250)"
+    },
+    "clinical-light-1280.png": {
+      "hash": "0020800000a4008c",
+      "primary": "oklch(0.42 0.09 220)",
+      "background": "oklch(0.99 0.003 220)"
+    },
+    "clinical-light-390.png": {
+      "hash": "d80191a186a480cc",
+      "primary": "oklch(0.42 0.09 220)",
+      "background": "oklch(0.99 0.003 220)"
+    },
+    "clinical-light-dialog.png": {
+      "hash": "0020800024ac0e88",
+      "primary": "oklch(0.42 0.09 220)",
+      "background": "oklch(0.99 0.003 220)"
+    },
+    "clinical-dark-1280.png": {
+      "hash": "f0d070c0e171e033",
+      "primary": "oklch(0.72 0.08 220)",
+      "background": "oklch(0.16 0.02 220)"
+    },
+    "clinical-dark-390.png": {
+      "hash": "26e1614f425b6e33",
+      "primary": "oklch(0.72 0.08 220)",
+      "background": "oklch(0.16 0.02 220)"
+    },
+    "clinical-dark-dialog.png": {
+      "hash": "f0d070c0e171ce33",
+      "primary": "oklch(0.72 0.08 220)",
+      "background": "oklch(0.16 0.02 220)"
+    },
+    "technical-light-1280.png": {
+      "hash": "0000208000a480cc",
+      "primary": "oklch(0.3 0.04 240)",
+      "background": "oklch(0.99 0.002 240)"
+    },
+    "technical-light-390.png": {
+      "hash": "c800910182a4e0cc",
+      "primary": "oklch(0.3 0.04 240)",
+      "background": "oklch(0.99 0.002 240)"
+    },
+    "technical-light-dialog.png": {
+      "hash": "0000208000a48ecc",
+      "primary": "oklch(0.3 0.04 240)",
+      "background": "oklch(0.99 0.002 240)"
+    },
+    "technical-dark-1280.png": {
+      "hash": "f0f070404071e033",
+      "primary": "oklch(0.9 0.03 240)",
+      "background": "oklch(0.16 0.02 240)"
+    },
+    "technical-dark-390.png": {
+      "hash": "32e06ded425b6c33",
+      "primary": "oklch(0.9 0.03 240)",
+      "background": "oklch(0.16 0.02 240)"
+    },
+    "technical-dark-dialog.png": {
+      "hash": "f0f070c04071ce33",
+      "primary": "oklch(0.9 0.03 240)",
+      "background": "oklch(0.16 0.02 240)"
+    },
+    "editorial-light-1280.png": {
+      "hash": "002030000424008c",
+      "primary": "oklch(0.18 0.01 0)",
+      "background": "oklch(0.985 0.002 0)"
+    },
+    "editorial-light-390.png": {
+      "hash": "cc80910084a480cc",
+      "primary": "oklch(0.18 0.01 0)",
+      "background": "oklch(0.985 0.002 0)"
+    },
+    "editorial-light-dialog.png": {
+      "hash": "00203000040e0e8c",
+      "primary": "oklch(0.18 0.01 0)",
+      "background": "oklch(0.985 0.002 0)"
+    },
+    "editorial-dark-1280.png": {
+      "hash": "f0d0f0c061f1e033",
+      "primary": "oklch(0.96 0.005 0)",
+      "background": "oklch(0.12 0.01 0)"
+    },
+    "editorial-dark-390.png": {
+      "hash": "32714dd842536c33",
+      "primary": "oklch(0.96 0.005 0)",
+      "background": "oklch(0.12 0.01 0)"
+    },
+    "editorial-dark-dialog.png": {
+      "hash": "f0d0f0c040988e33",
+      "primary": "oklch(0.96 0.005 0)",
+      "background": "oklch(0.12 0.01 0)"
+    },
+    "soft-consumer-light-1280.png": {
+      "hash": "0020800024a400cc",
+      "primary": "oklch(0.5 0.18 10)",
+      "background": "oklch(0.99 0.006 10)"
+    },
+    "soft-consumer-light-390.png": {
+      "hash": "ac80919102a480cc",
+      "primary": "oklch(0.5 0.18 10)",
+      "background": "oklch(0.99 0.006 10)"
+    },
+    "soft-consumer-light-dialog.png": {
+      "hash": "00208000248e0ecc",
+      "primary": "oklch(0.5 0.18 10)",
+      "background": "oklch(0.99 0.006 10)"
+    },
+    "soft-consumer-dark-1280.png": {
+      "hash": "f0d070e0f371e033",
+      "primary": "oklch(0.72 0.15 10)",
+      "background": "oklch(0.16 0.03 10)"
+    },
+    "soft-consumer-dark-390.png": {
+      "hash": "5271674f425b6e33",
+      "primary": "oklch(0.72 0.15 10)",
+      "background": "oklch(0.16 0.03 10)"
+    },
+    "soft-consumer-dark-dialog.png": {
+      "hash": "f0d070e0e179ce33",
+      "primary": "oklch(0.72 0.15 10)",
+      "background": "oklch(0.16 0.03 10)"
+    },
+    "retail-warm-light-1280.png": {
+      "hash": "0000110024a400cc",
+      "primary": "oklch(0.55 0.16 55)",
+      "background": "oklch(0.99 0.008 70)"
+    },
+    "retail-warm-light-390.png": {
+      "hash": "cc00990186a480cc",
+      "primary": "oklch(0.55 0.16 55)",
+      "background": "oklch(0.99 0.008 70)"
+    },
+    "retail-warm-light-dialog.png": {
+      "hash": "00200100248e0ecc",
+      "primary": "oklch(0.55 0.16 55)",
+      "background": "oklch(0.99 0.008 70)"
+    },
+    "retail-warm-dark-1280.png": {
+      "hash": "f0d06160f371e073",
+      "primary": "oklch(0.75 0.14 55)",
+      "background": "oklch(0.16 0.03 60)"
+    },
+    "retail-warm-dark-390.png": {
+      "hash": "33e167ce425b6e33",
+      "primary": "oklch(0.75 0.14 55)",
+      "background": "oklch(0.16 0.03 60)"
+    },
+    "retail-warm-dark-dialog.png": {
+      "hash": "f0d061e0e15bce73",
+      "primary": "oklch(0.75 0.14 55)",
+      "background": "oklch(0.16 0.03 60)"
+    },
+    "analytics-light-1280.png": {
+      "hash": "00208080002400cc",
+      "primary": "oklch(0.5 0.2 290)",
+      "background": "oklch(0.99 0.006 290)"
+    },
+    "analytics-light-390.png": {
+      "hash": "cc0081b182a480cc",
+      "primary": "oklch(0.5 0.2 290)",
+      "background": "oklch(0.99 0.006 290)"
+    },
+    "analytics-light-dialog.png": {
+      "hash": "00200080002c0ecc",
+      "primary": "oklch(0.5 0.2 290)",
+      "background": "oklch(0.99 0.006 290)"
+    },
+    "analytics-dark-1280.png": {
+      "hash": "f0d070404071e033",
+      "primary": "oklch(0.72 0.16 290)",
+      "background": "oklch(0.16 0.03 290)"
+    },
+    "analytics-dark-390.png": {
+      "hash": "33e0614f42136c33",
+      "primary": "oklch(0.72 0.16 290)",
+      "background": "oklch(0.16 0.03 290)"
+    },
+    "analytics-dark-dialog.png": {
+      "hash": "f0d07040c071ce33",
+      "primary": "oklch(0.72 0.16 290)",
+      "background": "oklch(0.16 0.03 290)"
+    },
+    "ops-green-light-390.png": {
+      "hash": "cc80999186a480cc",
+      "primary": "oklch(0.45 0.14 145)",
+      "background": "oklch(0.99 0.005 145)"
+    },
+    "ops-green-dark-390.png": {
+      "hash": "3371676f425b6e33",
+      "primary": "oklch(0.7 0.12 145)",
+      "background": "oklch(0.16 0.03 145)"
+    },
+    "metro-explainer-light-1280.png": {
+      "hash": "0020800000a000cc",
+      "primary": "oklch(0.5 0.22 25)",
+      "background": "oklch(1 0 0)"
+    },
+    "metro-explainer-light-390.png": {
+      "hash": "ec01819180a480cc",
+      "primary": "oklch(0.5 0.22 25)",
+      "background": "oklch(1 0 0)"
+    },
+    "metro-explainer-light-dialog.png": {
+      "hash": "0000800000a40ecc",
+      "primary": "oklch(0.5 0.22 25)",
+      "background": "oklch(1 0 0)"
+    },
+    "metro-explainer-dark-1280.png": {
+      "hash": "f0d070e0e071e015",
+      "primary": "oklch(0.65 0.2 25)",
+      "background": "oklch(0.15 0 0)"
+    },
+    "metro-explainer-dark-390.png": {
+      "hash": "1261616f425b6e33",
+      "primary": "oklch(0.65 0.2 25)",
+      "background": "oklch(0.15 0 0)"
+    },
+    "metro-explainer-dark-dialog.png": {
+      "hash": "f0d070e0e173ce15",
+      "primary": "oklch(0.65 0.2 25)",
+      "background": "oklch(0.15 0 0)"
+    }
+  }
+}

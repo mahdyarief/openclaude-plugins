@@ -27,6 +27,11 @@ jobs:
           cache: npm
           cache-dependency-path: scripts/test-basecoat-ui/package-lock.json
       - run: npm ci
+      - name: Cache CDN pack CSS
+        uses: actions/cache@v4
+        with:
+          path: scripts/test-basecoat-ui/.cache/cdn
+          key: basecoat-cdn-${{ hashFiles('basecoat-ui/skills/basecoat/styles/version.json') }}
       - name: Theme contrast gate
         working-directory: ${{ github.workspace }}
         run: node basecoat-ui/skills/basecoat/styles/check.mjs
@@ -34,11 +39,14 @@ jobs:
       - run: npm test
       - name: Gallery screenshot matrix
         run: npm run shots
+      - name: Prototype page screenshots
+        run: npm run prototype-shots -- --presets=corporate,clinical
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: basecoat-browser-traces
+          name: basecoat-browser-artifacts
           path: |
             scripts/test-basecoat-ui/test-results/*.zip
             scripts/test-basecoat-ui/test-results/gallery/*.png
+            scripts/test-basecoat-ui/test-results/prototype/**/*.png
           if-no-files-found: ignore
