@@ -1,6 +1,8 @@
 {
-  "fastmcp-browser": {
-    "command": "node",
-    "args": ["${CLAUDE_PLUGIN_ROOT}/launch.mjs"]
+  "mcpServers": {
+    "fastmcp-browser": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/launch.mjs"]
+    }
   }
 }
