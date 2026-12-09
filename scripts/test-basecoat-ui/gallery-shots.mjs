@@ -24,6 +24,21 @@ const sizes = [
 const modes = ["light", "dark"];
 
 const presets = JSON.parse(await readFile(join(stylesDir, "presets.json"), "utf8"));
+const { basecoat: version } = JSON.parse(await readFile(join(stylesDir, "version.json"), "utf8"));
+if (typeof version !== "string") throw new Error("version.json is missing the basecoat version");
+
+// Optional filters keep CI quick: --presets=corporate,metro-explainer --sizes=1280
+function arg(name) {
+  const match = process.argv.find((value) => value.startsWith(`--${name}=`));
+  return match ? match.slice(name.length + 3).split(",").filter(Boolean) : null;
+}
+const onlyPresets = arg("presets");
+const onlySizes = arg("sizes");
+const selectedPresets = presets.filter((preset) => !onlyPresets || onlyPresets.includes(preset.id));
+const selectedSizes = sizes.filter((size) => !onlySizes || onlySizes.includes(size.name));
+if (!selectedPresets.length || !selectedSizes.length) {
+  throw new Error("No preset/size selected; check --presets and --sizes");
+}
 
 async function serve(request, response) {
   try {
@@ -76,11 +91,11 @@ const browser = await chromium.launch();
 const rows = [];
 
 try {
-  for (const preset of presets) {
-    const packHref = `https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat-${preset.pack}.cdn.min.css`;
+  for (const preset of selectedPresets) {
+    const packHref = `https://cdn.jsdelivr.net/npm/basecoat-css@${version}/dist/basecoat-${preset.pack}.cdn.min.css`;
     const themeHref = `./themes/${preset.theme}.css`;
     for (const mode of modes) {
-      const context = await browser.newContext({ viewport: sizes[0].viewport });
+      const context = await browser.newContext({ viewport: selectedSizes[0].viewport });
       context.setDefaultTimeout(60000);
       const page = await context.newPage();
       await page.addInitScript(
@@ -124,7 +139,7 @@ try {
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(250);
 
-      for (const size of sizes) {
+      for (const size of selectedSizes) {
         await page.setViewportSize(size.viewport);
         await page.waitForTimeout(100);
         const report = await page.evaluate(overflowReport);
@@ -161,3 +176,5 @@ const failing = rows.filter(
 );
 console.log(`\n${rows.length} screenshots in ${output}`);
 console.log(failing.length ? `${failing.length} rows with layout findings` : "no layout findings");
+// This is a gate: a clipped row or a sideways-scrolling page must fail the run.
+if (failing.length) process.exitCode = 1;

@@ -20,9 +20,11 @@
     .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
     .chart { display: flex; gap: .5rem; align-items: end; height: 8rem; }
     .chart span { flex: 1; border-radius: .25rem; }
-    .sidebar { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; background: var(--card); }
-    .sidebar a { display: block; padding: .375rem .5rem; border-radius: calc(var(--radius) - 2px); color: var(--foreground); text-decoration: none; }
-    .sidebar a.active { background: var(--accent); color: var(--accent-foreground); }
+    /* Token swatches only: these class names must not collide with Basecoat components. */
+    .nav-card { border: 1px solid var(--sidebar-border); border-radius: var(--radius); padding: .75rem; background: var(--sidebar-background); color: var(--sidebar-foreground); }
+    .nav-card a { display: block; padding: .375rem .5rem; border-radius: calc(var(--radius) - 2px); color: inherit; text-decoration: none; }
+    .nav-card a.active { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
+    .menu-surface { border: 1px solid var(--border); border-radius: var(--radius); padding: .25rem; background: var(--popover); color: var(--popover-foreground); }
   </style>
 </head>
 <body>
@@ -59,6 +61,33 @@
     </section>
 
     <section style="margin-block-end:1.5rem">
+      <h2>Form controls</h2>
+      <div class="grid" style="max-width:42rem">
+        <div class="field">
+          <label class="label" for="sample-name">Name</label>
+          <input class="input" id="sample-name" type="text" value="Ada Lovelace" placeholder="Enter text...">
+        </div>
+        <div class="field">
+          <label class="label" for="sample-role">Role</label>
+          <select class="select" id="sample-role">
+            <option>Administrator</option>
+            <option>Team member</option>
+          </select>
+        </div>
+        <div class="row">
+          <input class="checkbox" type="checkbox" id="sample-terms" checked data-state="checked">
+          <label class="label" for="sample-terms">Accept terms</label>
+        </div>
+        <div class="row">
+          <input class="radio" type="radio" name="sample-plan" id="sample-plan-monthly" checked>
+          <label class="label" for="sample-plan-monthly">Monthly</label>
+          <input class="radio" type="radio" name="sample-plan" id="sample-plan-yearly">
+          <label class="label" for="sample-plan-yearly">Yearly</label>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
       <h2>Card</h2>
       <div class="card" style="max-width:24rem">
         <header><h3>Card title</h3><p style="color:var(--muted-foreground)">Supporting text uses muted foreground.</p></header>
@@ -85,6 +114,15 @@
     </section>
 
     <section style="margin-block-end:1.5rem">
+      <h2>Popover menu</h2>
+      <div class="menu-surface" style="max-width:18rem" role="menu" aria-label="Actions">
+        <button type="button" role="menuitem" class="item flex w-full items-center px-2 py-1.5 text-sm rounded-sm">Edit</button>
+        <button type="button" role="menuitem" class="item flex w-full items-center px-2 py-1.5 text-sm rounded-sm">Duplicate</button>
+        <button type="button" role="menuitem" class="item flex w-full items-center px-2 py-1.5 text-sm rounded-sm" data-variant="destructive">Delete</button>
+      </div>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
       <h2>Progress</h2>
       <progress value="62" max="100"></progress>
     </section>
@@ -102,11 +140,26 @@
 
     <section style="margin-block-end:1.5rem">
       <h2>Sidebar</h2>
-      <div class="sidebar" style="max-width:16rem">
+      <div class="nav-card" style="max-width:16rem">
         <a class="active" href="#">Overview</a>
         <a href="#">Requests</a>
         <a href="#">Settings</a>
       </div>
+    </section>
+
+    <section style="margin-block-end:1.5rem">
+      <h2>Dialog</h2>
+      <button type="button" class="btn" data-variant="outline" id="open-dialog">Open dialog</button>
+      <dialog class="dialog" id="sample-dialog" aria-labelledby="sample-dialog-title">
+        <div>
+          <header><h2 id="sample-dialog-title">Dialog title</h2></header>
+          <section><p>Dialog surfaces use the card and border tokens.</p></section>
+          <footer>
+            <button type="button" class="btn" data-variant="outline" data-close>Close</button>
+            <button type="button" class="btn" data-variant="destructive" data-close>Delete</button>
+          </footer>
+        </div>
+      </dialog>
     </section>
 
     <section style="margin-block-end:1.5rem">
@@ -122,29 +175,37 @@
   </div>
 
   <script type="module">
-    const presets = await fetch('./presets.json').then((r) => r.json()).catch(() => []);
+    const styles = await Promise.all([
+      fetch('./presets.json').then((r) => r.json()).catch(() => []),
+      fetch('./version.json').then((r) => r.json()).catch(() => ({})),
+    ]);
+    const presets = Array.isArray(styles[0]) ? styles[0] : [];
+    const version = typeof styles[1].basecoat === 'string' ? styles[1].basecoat : '1.3.0';
     const packLink = document.getElementById('bc-pack');
     const themeLink = document.getElementById('bc-theme');
     const fontsLink = document.getElementById('bc-fonts');
     const presetSelect = document.getElementById('preset');
 
-    function apply(id) {
+    function apply(id, { share = false } = {}) {
       const preset = presets.find((item) => item.id === id);
       if (!preset) return;
-      packLink.href = `https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat-${preset.pack}.cdn.min.css`;
+      packLink.href = `https://cdn.jsdelivr.net/npm/basecoat-css@${version}/dist/basecoat-${preset.pack}.cdn.min.css`;
       themeLink.href = `./themes/${preset.theme}.css`;
       fontsLink.href = preset.fonts.href;
       document.documentElement.style.setProperty('--font-sans', `'${preset.fonts.sans}', system-ui, sans-serif`);
       document.documentElement.style.setProperty('--font-heading', `'${preset.fonts.heading}', system-ui, sans-serif`);
       document.documentElement.style.setProperty('--font-mono', `'${preset.fonts.mono}', ui-monospace, monospace`);
       try { localStorage.setItem('basecoat-gallery-style', id); } catch (e) {}
+      if (share) history.replaceState(null, '', `?style=${id}`);
     }
 
     presetSelect.innerHTML = presets.map((preset) => `<option value="${preset.id}">${preset.label}</option>`).join('');
+    const fromUrl = new URL(location.href).searchParams.get('style');
     const stored = (() => { try { return localStorage.getItem('basecoat-gallery-style'); } catch (e) { return null; } })();
-    const initial = (stored && presets.some((p) => p.id === stored)) ? stored : (presets[0] ? presets[0].id : null);
+    const initial = [fromUrl, stored].find((id) => id && presets.some((preset) => preset.id === id))
+      || (presets[0] ? presets[0].id : null);
     if (initial) { presetSelect.value = initial; apply(initial); }
-    presetSelect.addEventListener('change', () => apply(presetSelect.value));
+    presetSelect.addEventListener('change', () => apply(presetSelect.value, { share: true }));
 
     document.getElementById('dark-toggle').addEventListener('click', () => {
       const isDark = document.documentElement.classList.contains('dark');
@@ -152,6 +213,11 @@
       try { localStorage.setItem('themeMode', next); } catch (e) {}
       document.documentElement.classList.toggle('dark', next === 'dark');
     });
+
+    const dialog = document.getElementById('sample-dialog');
+    document.getElementById('open-dialog').addEventListener('click', () => dialog.showModal());
+    dialog.querySelectorAll('[data-close]').forEach((button) =>
+      button.addEventListener('click', () => dialog.close()));
   </script>
 </body>
 </html>
