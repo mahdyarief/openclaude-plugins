@@ -14,12 +14,13 @@ Tanggal memakai tanggal commit implementasi (`git log --date=short`). Status: `d
 | 2026-12-08 | Sync status plan docs (axis 1/styles phase 3) | [design-foundation.md](plan/design-foundation.md), [implementation.md](plan/implementation.md) | `4bbff5f` |
 | 2026-12-08 | Progress tracker dibuat | [progress.md](progress.md) | `ae56f95` |
 | 2026-12-08 | Styles fase 4: gallery + version bump 2.4.0 | [styles.md](plan/styles.md) | `cbc0cce` |
+| 2026-12-08 | Styles: regression test browser token preset + dark mode (gagal sebelum fix, lulus sesudahnya) | [styles.md](plan/styles.md) | `1041150` |
+| 2026-12-09 | Styles fase 4: screenshot matrix 8 preset × light/dark × 1280/390, perbaikan tabs + artefak heredoc gallery | [styles.md](plan/styles.md) | `ebe07f7` |
 
 ## Pending (styles)
 
 | Task | Plan | Catatan |
 | --- | --- | --- |
-| Screenshot matrix fase 4 (8 preset × light/dark × 1280/390) | [styles.md](plan/styles.md) | Belum dijalankan |
 | Optional `/basecoat-ui:style` command | [styles.md](plan/styles.md) | Boleh dilewati jika README cukup |
 
 ## Pending (design foundation)
