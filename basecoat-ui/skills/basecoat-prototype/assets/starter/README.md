@@ -8,6 +8,27 @@ python3 -m http.server 5599
 
 Open [the prototype](http://localhost:5599/), [Free Use](http://localhost:5599/#/requests), or [the approval scenario](http://localhost:5599/?scenario=review-request).
 
+## Scaffold from a spec
+
+```sh
+python3 scripts/scaffold.py ../my-prototype --spec design.json --name "Outlet operations"
+```
+
+`--spec` copies `design.json` into the prototype, takes `style.preset`, `layout`, and `density` from
+it, records them in `js/project.mjs` and `PROTOTYPE.md`, and sets `data-density` on `<html>`.
+`--style`, `--layout`, and `--density` override individual values and are validated against the
+registries. A layout is a choice recorded for re-rendering; the starter still ships one shell, so
+read `layouts/SKILL.md#<id>` before changing the page structure. See
+[padding and density below](#density) for the live picker.
+
+## Density
+
+`comfortable`, `compact`, and `dense` map to `--proto-row-pad` and `--proto-gap` in
+`prototype.css`; list rows, the page heading, and the card grid use those variables. The scaffold
+writes the chosen level to `data-density`. With `?dev`, the style picker also offers density and
+saves the choice in `localStorage`. `?density=dense` previews a level without changing the saved
+choice.
+
 ## Adapt the starter
 
 | File | What to change |
@@ -19,6 +40,7 @@ Open [the prototype](http://localhost:5599/), [Free Use](http://localhost:5599/#
 | `js/demo/api.mjs` | Mock business rules, outcomes and success events |
 | `js/demo/journeys.mjs` | Scenario catalog, fixture overrides and completion conditions |
 | `js/main.mjs` | Project-specific wiring and seed version |
+| `js/style.mjs` | Preset, theme mode, and density resolution |
 | [PROTOTYPE.md](PROTOTYPE.md) | Requirements, review decisions and implementation map |
 
 The store and scenario runner under `js/core/` can be reused as the project grows. Keep project data and rules in the app modules. The scaffold gives each project a unique ID. Keep that ID when moving or renaming the project so its Free Use data stays associated with it on the same origin. Each scenario link starts a fresh run. Reset clears saved sample requests for that project.

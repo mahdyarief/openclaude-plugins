@@ -1,0 +1,27 @@
+{
+  "title": "Monthly report",
+  "intent": {
+    "audience": "outlet managers",
+    "task": "read last month's results",
+    "tone": "editorial",
+    "mode": "present"
+  },
+  "style": {
+    "preset": "editorial"
+  },
+  "layout": "report-column",
+  "density": "comfortable",
+  "signature": "editorial-lede",
+  "pages": [
+    {
+      "id": "report",
+      "type": "reading-article",
+      "blocks": [
+        "summary-line",
+        "table-ranked",
+        "metadata-details"
+      ],
+      "primaryAction": "Print report"
+    }
+  ]
+}

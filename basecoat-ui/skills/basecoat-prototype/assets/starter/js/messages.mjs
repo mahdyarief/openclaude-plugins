@@ -4,6 +4,10 @@ import { project } from "./project.mjs";
 const indonesian = new Map(Object.entries({
   "Skip to content": "Lewati ke konten",
   "Reset Free Use data": "Reset data Eksplorasi Bebas",
+  "Density": "Kepadatan",
+  "Comfortable": "Lega",
+  "Compact": "Padat",
+  "Dense": "Sangat padat",
   "Skip step": "Lewati langkah",
   "Restart scenario": "Ulangi skenario",
   "Exit scenario": "Keluar dari skenario",

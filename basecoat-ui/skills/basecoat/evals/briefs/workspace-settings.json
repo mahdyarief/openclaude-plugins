@@ -1,0 +1,27 @@
+{
+  "title": "Workspace settings",
+  "intent": {
+    "audience": "workspace admins",
+    "task": "invite members and set defaults",
+    "tone": "calm",
+    "mode": "operate"
+  },
+  "style": {
+    "preset": "corporate"
+  },
+  "layout": "sidebar-app",
+  "density": "compact",
+  "signature": "none",
+  "pages": [
+    {
+      "id": "profile",
+      "type": "settings-profile",
+      "blocks": [
+        "form-sectioned",
+        "choice-tiles",
+        "nav-tabs"
+      ],
+      "primaryAction": "Save changes"
+    }
+  ]
+}

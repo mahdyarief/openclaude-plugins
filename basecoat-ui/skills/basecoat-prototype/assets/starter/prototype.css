@@ -1,3 +1,7 @@
+:root { --proto-row-pad: 0.85rem; --proto-gap: 1.25rem; }
+html[data-density="compact"] { --proto-row-pad: 0.6rem; --proto-gap: 1rem; }
+html[data-density="dense"] { --proto-row-pad: 0.4rem; --proto-gap: 0.75rem; }
+
 body {
   margin: 0;
   font-family: var(--font-sans, system-ui, sans-serif);
@@ -24,9 +28,9 @@ a:not(.btn) { text-decoration: underline; text-underline-offset: 0.18em; }
 a.brand { text-decoration: none; }
 .reset { margin-inline-start: auto; }
 .layout { padding-block: clamp(1.5rem, 5vw, 3.5rem); }
-.page-heading { display: grid; gap: 0.55rem; margin-block-end: 1.5rem; }
+.page-heading { display: grid; gap: 0.55rem; margin-block-end: calc(var(--proto-gap) + 0.25rem); }
 .muted { color: var(--muted-foreground); }
-.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--proto-gap); align-items: start; }
 .actions, .detail-heading { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
 .detail-heading { justify-content: space-between; }
 .detail-body { display: grid; gap: 0.8rem; }
@@ -42,7 +46,7 @@ a.brand { text-decoration: none; }
   gap: 0.65rem 1rem;
   flex-wrap: wrap;
   align-items: center;
-  padding-block: 0.85rem;
+  padding-block: var(--proto-row-pad);
 }
 
 .scenario-row > div, .request-list li > div { flex: 1 1 13rem; min-width: 0; }

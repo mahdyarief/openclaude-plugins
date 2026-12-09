@@ -78,6 +78,37 @@ test("scaffold gives same-named projects different IDs and preserves existing fo
   assert.equal(await readFile(path, "utf8"), initial);
 });
 
+test("scaffold reads design.json and records layout and density", async () => {
+  const spec = fileURLToPath(new URL("./fixtures/spec/design.json", import.meta.url));
+  const directory = join(root, "specced");
+  execFileSync("python3", [scaffold, directory, "--spec", spec, "--name", "Spec project"], {
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+
+  const config = await projectConfig("specced");
+  assert.equal(config.style, "corporate");
+  assert.equal(config.layout, "sidebar-app");
+  assert.equal(config.density, "compact");
+  assert.deepEqual(
+    JSON.parse(await readFile(join(directory, "design.json"), "utf8")),
+    JSON.parse(await readFile(spec, "utf8")),
+  );
+
+  const page = await readFile(join(directory, "index.html"), "utf8");
+  assert.match(page, /<html data-density="compact"/);
+  const handoff = await readFile(join(directory, "PROTOTYPE.md"), "utf8");
+  assert.match(handoff, /Layout: `sidebar-app`/);
+  assert.match(handoff, /Density: `compact`/);
+});
+
+test("scaffold rejects an unknown layout", () => {
+  const result = spawnSync("python3", [scaffold, join(root, "bad-layout"), "--layout", "nope"], {
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--layout must be one of/);
+});
+
 async function serveFixture(request, response) {
   try {
     const path = new URL(request.url, "http://127.0.0.1").pathname;
@@ -311,5 +342,22 @@ describe("Chromium", () => {
       getComputedStyle(document.documentElement).getPropertyValue("--background").trim()
     );
     assert.notEqual(bgDark, bgLight);
+  });
+
+  browserTest("dev picker switches density and the choice persists", {}, async (page) => {
+    await page.goto(`${origin}/first/?dev`);
+    await heading(page, projectName);
+    assert.equal(await page.locator("html").getAttribute("data-density"), "comfortable");
+
+    await page.getByRole("combobox", { name: "Density", exact: true }).selectOption("dense");
+    assert.equal(await page.locator("html").getAttribute("data-density"), "dense");
+    const rowPadding = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--proto-row-pad").trim()
+    );
+    assert.notEqual(rowPadding, "0.85rem");
+
+    await page.goto(`${origin}/first/`);
+    await heading(page, projectName);
+    assert.equal(await page.locator("html").getAttribute("data-density"), "dense");
   });
 });

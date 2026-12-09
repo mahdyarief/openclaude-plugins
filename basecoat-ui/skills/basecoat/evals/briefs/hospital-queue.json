@@ -1,0 +1,27 @@
+{
+  "title": "Hospital queue",
+  "intent": {
+    "audience": "triage nurses",
+    "task": "move the queue forward safely",
+    "tone": "calm",
+    "mode": "operate"
+  },
+  "style": {
+    "preset": "clinical"
+  },
+  "layout": "master-detail",
+  "density": "compact",
+  "signature": "timeline",
+  "pages": [
+    {
+      "id": "queue",
+      "type": "dashboard-06",
+      "blocks": [
+        "filters-row",
+        "table-ranked",
+        "summary-line"
+      ],
+      "primaryAction": "Open next patient"
+    }
+  ]
+}

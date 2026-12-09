@@ -6,7 +6,10 @@ import { journeys } from "./demo/journeys.mjs";
 import { renderPage } from "./demo/views.mjs";
 import { localize, message } from "./messages.mjs";
 import { project } from "./project.mjs";
-import { loadPresets, loadVersion, getInitialStyle, applyStyle, isDev, initThemeMode, toggleDark } from "./style.mjs";
+import {
+  DENSITY_IDS, applyDensity, applyStyle, getInitialDensity, getInitialStyle, initThemeMode, isDev,
+  loadPresets, loadVersion, toggleDark,
+} from "./style.mjs";
 
 initThemeMode();
 
@@ -22,6 +25,8 @@ const scenarioId = url.searchParams.get("scenario");
 const [presets, version] = await Promise.all([loadPresets(), loadVersion()]);
 const initialStyle = getInitialStyle(project.style, presets);
 applyStyle(initialStyle, presets, version);
+const initialDensity = getInitialDensity(project.density);
+applyDensity(initialDensity);
 const freeUse = scenarioId === null;
 const chapter = journeys.flatMap((journey) => journey.chapters).find((item) => item.id === scenarioId);
 const scenario = chapter ? createScenario(chapter) : null;
@@ -125,6 +130,14 @@ if (isDev() && stylePicker) {
       .join("");
     styleSelect.value = initialStyle;
     styleSelect.addEventListener("change", () => applyStyle(styleSelect.value, presets, version));
+  }
+  const densitySelect = document.getElementById("density-select");
+  if (densitySelect) {
+    densitySelect.innerHTML = DENSITY_IDS
+      .map((id) => `<option value="${id}">${message(id.charAt(0).toUpperCase() + id.slice(1))}</option>`)
+      .join("");
+    densitySelect.value = initialDensity;
+    densitySelect.addEventListener("change", () => applyDensity(densitySelect.value));
   }
   document.getElementById("style-dark-toggle")?.addEventListener("click", toggleDark);
 }

@@ -1,0 +1,27 @@
+{
+  "title": "Retail BI overview",
+  "intent": {
+    "audience": "retail analysts",
+    "task": "compare store performance weekly",
+    "tone": "warm",
+    "mode": "explore"
+  },
+  "style": {
+    "preset": "analytics"
+  },
+  "layout": "topnav-wide",
+  "density": "comfortable",
+  "signature": "big-number-band",
+  "pages": [
+    {
+      "id": "overview",
+      "type": "dashboard-01",
+      "blocks": [
+        "kpi-row-4",
+        "chart-area-wide",
+        "table-ranked"
+      ],
+      "primaryAction": "Export CSV"
+    }
+  ]
+}

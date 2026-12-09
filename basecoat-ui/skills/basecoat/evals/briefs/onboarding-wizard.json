@@ -1,0 +1,26 @@
+{
+  "title": "Onboarding wizard",
+  "intent": {
+    "audience": "new workspace owners",
+    "task": "set up the first workspace",
+    "tone": "playful",
+    "mode": "explore"
+  },
+  "style": {
+    "preset": "metro-explainer"
+  },
+  "layout": "wizard-focus",
+  "density": "comfortable",
+  "signature": "metro-line",
+  "pages": [
+    {
+      "id": "setup",
+      "type": "settings-profile",
+      "blocks": [
+        "form-sectioned",
+        "choice-tiles"
+      ],
+      "primaryAction": "Create workspace"
+    }
+  ]
+}

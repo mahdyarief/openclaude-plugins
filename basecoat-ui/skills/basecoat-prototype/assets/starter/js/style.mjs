@@ -1,4 +1,6 @@
 export const STYLE_STORAGE_KEY = "basecoat-style";
+export const DENSITY_STORAGE_KEY = "basecoat-density";
+export const DENSITY_IDS = ["comfortable", "compact", "dense"];
 export const THEME_MODE_KEY = "themeMode";
 // Only used when styles/version.json is missing; that file is the single source.
 export const BASECOAT_VERSION_FALLBACK = "1.3.0";
@@ -72,6 +74,29 @@ export function applyStyle(styleId, presets, version = BASECOAT_VERSION_FALLBACK
     // Ignore storage access errors.
   }
   return styleId;
+}
+
+export function getInitialDensity(projectDensity) {
+  const fromUrl = new URL(location.href).searchParams.get("density");
+  if (fromUrl && DENSITY_IDS.includes(fromUrl)) return fromUrl;
+  try {
+    const stored = localStorage.getItem(DENSITY_STORAGE_KEY);
+    if (stored && DENSITY_IDS.includes(stored)) return stored;
+  } catch (error) {
+    // Ignore storage access errors.
+  }
+  return DENSITY_IDS.includes(projectDensity) ? projectDensity : "comfortable";
+}
+
+export function applyDensity(densityId) {
+  if (!DENSITY_IDS.includes(densityId)) return null;
+  document.documentElement.dataset.density = densityId;
+  try {
+    localStorage.setItem(DENSITY_STORAGE_KEY, densityId);
+  } catch (error) {
+    // Ignore storage access errors.
+  }
+  return densityId;
 }
 
 export function isDev() {

@@ -1,0 +1,27 @@
+{
+  "title": "Executive wall",
+  "intent": {
+    "audience": "operations leadership",
+    "task": "watch capacity on a wall display",
+    "tone": "technical",
+    "mode": "monitor"
+  },
+  "style": {
+    "preset": "analytics"
+  },
+  "layout": "command-center",
+  "density": "comfortable",
+  "signature": "capacity-band",
+  "pages": [
+    {
+      "id": "wall",
+      "type": "dashboard-07",
+      "blocks": [
+        "kpi-row-4",
+        "chart-line-compare",
+        "table-ranked"
+      ],
+      "primaryAction": "Refresh now"
+    }
+  ]
+}

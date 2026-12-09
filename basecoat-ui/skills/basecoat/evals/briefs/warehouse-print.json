@@ -1,0 +1,27 @@
+{
+  "title": "Warehouse print sheet",
+  "intent": {
+    "audience": "warehouse leads",
+    "task": "hand off a picking list on paper",
+    "tone": "dense",
+    "mode": "operate"
+  },
+  "style": {
+    "preset": "ops-green"
+  },
+  "layout": "print-sheet",
+  "density": "compact",
+  "signature": "capacity-band",
+  "pages": [
+    {
+      "id": "picking",
+      "type": "dashboard-03",
+      "blocks": [
+        "usage-bar",
+        "table-ranked",
+        "summary-line"
+      ],
+      "primaryAction": "Print sheet"
+    }
+  ]
+}
