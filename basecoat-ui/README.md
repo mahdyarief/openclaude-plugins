@@ -12,7 +12,7 @@ hand agreed behavior to the implementation team.
 | `skills/basecoat-prototype/` | Scaffold, reviewer workflow, Free Use and guided scenario runtime |
 | `skills/basecoat-dashboard/` | Page blueprints, block patterns, audit checklist |
 | `skills/basecoat-charts/` | ApexCharts and SVG chart blueprints |
-| `commands/` | `/basecoat-ui:find <intent>` and `/basecoat-ui:component <name>` |
+| `commands/` | `/basecoat-ui:find <intent>`, `/basecoat-ui:component <name>` and `/basecoat-ui:style [preset]` |
 
 ## Start a prototype
 
@@ -87,6 +87,7 @@ codex plugin add basecoat-ui@mahdyarief
 - Ask for a Basecoat prototype with a Free Use preview and a scenario tied to the user's requirements.
 - `/basecoat-ui:find confirm a destructive action`
 - `/basecoat-ui:component alert-dialog`
+- `/basecoat-ui:style clinical`
 
 ## CDN quick start
 
