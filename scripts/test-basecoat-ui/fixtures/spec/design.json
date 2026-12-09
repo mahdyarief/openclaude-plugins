@@ -1,0 +1,21 @@
+{
+  "title": "Outlet operations",
+  "intent": {
+    "audience": "outlet managers",
+    "task": "compare outlets daily",
+    "tone": "calm",
+    "mode": "operate"
+  },
+  "style": { "preset": "corporate" },
+  "layout": "sidebar-app",
+  "density": "compact",
+  "signature": "hero-metric",
+  "pages": [
+    {
+      "id": "overview",
+      "type": "dashboard-03",
+      "blocks": ["kpi-row-4", "chart-area-wide", "table-ranked"],
+      "primaryAction": "Export CSV"
+    }
+  ]
+}

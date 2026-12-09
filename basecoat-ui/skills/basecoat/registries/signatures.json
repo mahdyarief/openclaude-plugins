@@ -1,0 +1,10 @@
+[
+  { "id": "hero-metric", "useFor": "One number the page is about.", "needs": "A single KPI with a comparable period." },
+  { "id": "big-number-band", "useFor": "Three or four headline numbers in a strip.", "needs": "KPIs of equal weight." },
+  { "id": "timeline", "useFor": "Sequence of events or stages.", "needs": "Ordered records with timestamps." },
+  { "id": "metro-line", "useFor": "Path through stops, routes or stages.", "needs": "Named stops and at most two branches." },
+  { "id": "floor-map", "useFor": "Physical layout with status per zone.", "needs": "Zones with one status each." },
+  { "id": "editorial-lede", "useFor": "Long reading with one opening statement.", "needs": "A standfirst and a body." },
+  { "id": "capacity-band", "useFor": "Usage against a limit, including over-limit.", "needs": "Used, limit and an over-limit state." },
+  { "id": "none", "useFor": "When no element deserves the emphasis.", "needs": "Nothing." }
+]

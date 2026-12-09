@@ -1,0 +1,19 @@
+{
+  "intent": {
+    "audience": "outlet managers",
+    "task": "compare outlets daily",
+    "mode": "present"
+  },
+  "style": { "preset": "not-a-preset" },
+  "layout": "sidebar-app",
+  "density": "dense",
+  "signature": "hero-metric",
+  "pages": [
+    {
+      "id": "overview",
+      "type": "dashboard-03",
+      "blocks": ["kpi-row-4"],
+      "primaryAction": "Export CSV"
+    }
+  ]
+}

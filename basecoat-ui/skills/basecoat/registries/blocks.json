@@ -1,0 +1,13 @@
+[
+  { "id": "kpi-row-4", "pattern": "metrics" },
+  { "id": "chart-area-wide", "pattern": "charts" },
+  { "id": "chart-line-compare", "pattern": "charts" },
+  { "id": "table-ranked", "pattern": "tables" },
+  { "id": "table-expand-row", "pattern": "tables" },
+  { "id": "summary-line", "pattern": "metrics" },
+  { "id": "usage-bar", "pattern": "metrics" },
+  { "id": "choice-tiles", "pattern": "forms" },
+  { "id": "metadata-details", "pattern": "content" },
+  { "id": "filters-row", "pattern": "forms" },
+  { "id": "nav-tabs", "pattern": "navigation" }
+]

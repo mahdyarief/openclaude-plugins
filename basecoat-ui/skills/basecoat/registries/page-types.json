@@ -1,0 +1,13 @@
+[
+  { "id": "dashboard-01", "name": "Executive KPI overview", "source": "dashboard" },
+  { "id": "dashboard-02", "name": "Analytics workspace", "source": "dashboard" },
+  { "id": "dashboard-03", "name": "E-commerce storefront manager", "source": "dashboard" },
+  { "id": "dashboard-04", "name": "SaaS subscription console", "source": "dashboard" },
+  { "id": "dashboard-05", "name": "Project and task management", "source": "dashboard" },
+  { "id": "dashboard-06", "name": "CRM and customer pipeline", "source": "dashboard" },
+  { "id": "dashboard-07", "name": "DevOps and infrastructure health", "source": "dashboard" },
+  { "id": "auth-login", "name": "Sign in", "source": "auth", "provisional": true },
+  { "id": "auth-register", "name": "Create account", "source": "auth", "provisional": true },
+  { "id": "settings-profile", "name": "Profile settings", "source": "settings", "provisional": true },
+  { "id": "reading-article", "name": "Reading view", "source": "reading-views", "provisional": true }
+]

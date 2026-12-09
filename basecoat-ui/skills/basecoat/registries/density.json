@@ -1,0 +1,26 @@
+[
+  {
+    "id": "comfortable",
+    "useFor": "Presentation, reading, low-frequency use.",
+    "header": "h-16",
+    "control": "h-10",
+    "tableRow": "py-3",
+    "sectionGap": "gap-6"
+  },
+  {
+    "id": "compact",
+    "useFor": "Operate mode: daily work at a desk.",
+    "header": "h-14",
+    "control": "h-9",
+    "tableRow": "px-3 py-2",
+    "sectionGap": "gap-4"
+  },
+  {
+    "id": "dense",
+    "useFor": "Monitoring walls and expert tables with many columns.",
+    "header": "h-12",
+    "control": "h-8",
+    "tableRow": "px-2 py-1",
+    "sectionGap": "gap-3"
+  }
+]
