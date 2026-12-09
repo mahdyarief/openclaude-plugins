@@ -64,3 +64,17 @@ For an Indonesian project, update the English source copy and its entries in `js
 ## Check a change
 
 Walk through the requirement in Free Use and in the scenario. Approve a request in Free Use and reload to confirm the status persists. Start the scenario and check that the request starts as Pending. Approve it, exit, and check that Free Use kept its own data. Use Reset and verify the original fixture returns. Open the scenario again and exercise Skip, Restart, and Exit. Check keyboard access and narrow-screen layout.
+
+## Screenshots without dependencies
+
+`skills/basecoat/scripts/shoot.mjs` drives a local Chrome over the DevTools protocol; no npm
+package is needed. It captures the supported widths in light and dark and fails on a page or
+console error.
+
+```sh
+node <plugin>/skills/basecoat/scripts/shoot.mjs http://localhost:5599/ --out shots --wait-for h1
+```
+
+`--sizes 1280,390`, `--themes light,dark`, `--height`, and `--timeout` adjust the run. Use it as a
+smoke test before handoff: a page that throws or logs an error cannot pass, even if the screenshot
+looks fine.
