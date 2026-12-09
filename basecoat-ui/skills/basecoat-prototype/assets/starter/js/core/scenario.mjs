@@ -5,6 +5,9 @@ export function createScenario(chapter) {
     get step() {
       return chapter.steps[position] ?? null;
     },
+    get index() {
+      return position;
+    },
     observe(signal) {
       const { route, event, id } = this.step?.done ?? {};
 

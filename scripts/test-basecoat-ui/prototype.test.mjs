@@ -344,6 +344,34 @@ describe("Chromium", () => {
     assert.notEqual(bgDark, bgLight);
   });
 
+  browserTest("playback completes unattended and hands off to another surface", {}, async (page) => {
+    await page.goto(`${origin}/first/?scenario=handoff-request&play=1`);
+    const guide = page.getByRole("complementary", { name: "Hand off an approved request" });
+    await guide.getByText(/Scenario complete/).waitFor();
+    await heading(page, "Replace the meeting room display");
+    await status(page, "Approved");
+    assert.ok(
+      await page.evaluate(() => Object.keys(localStorage).some((key) => key.startsWith("basecoat-handoff-"))),
+      "the completed chapter should leave a handoff snapshot",
+    );
+
+    const field = await page.context().newPage();
+    await field.goto(`${origin}/first/?handoff`);
+    await heading(field, "Replace the meeting room display");
+    await status(field, "Approved");
+    const handoffGuide = field.getByRole("complementary", { name: "Handoff" });
+    await handoffGuide.getByText("Continue in the field app").waitFor();
+    assert.equal(new URL(field.url()).hash, "#/requests/demo-101");
+  });
+
+  browserTest("playback skips a control that is not on the screen", {}, async (page) => {
+    await page.goto(`${origin}/first/?scenario=resilient-playback&play=1`);
+    const guide = page.getByRole("complementary", { name: "Playback with a missing control" });
+    await guide.getByText(/Scenario complete/).waitFor();
+    await heading(page, "Update visitor instructions");
+    await status(page, "Approved");
+  });
+
   browserTest("dev picker switches density and the choice persists", {}, async (page) => {
     await page.goto(`${origin}/first/?dev`);
     await heading(page, projectName);

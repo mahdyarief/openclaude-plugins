@@ -1,3 +1,4 @@
+import { readHandoff, saveHandoff } from "./core/handoff.mjs";
 import { createScenario } from "./core/scenario.mjs";
 import { createStore } from "./core/store.mjs";
 import { createRequestsApi } from "./demo/api.mjs";
@@ -21,21 +22,23 @@ localize(document);
 
 const url = new URL(location.href);
 const scenarioId = url.searchParams.get("scenario");
+const playing = url.searchParams.has("play");
 
 const [presets, version] = await Promise.all([loadPresets(), loadVersion()]);
 const initialStyle = getInitialStyle(project.style, presets);
 applyStyle(initialStyle, presets, version);
 const initialDensity = getInitialDensity(project.density);
 applyDensity(initialDensity);
-const freeUse = scenarioId === null;
 const chapter = journeys.flatMap((journey) => journey.chapters).find((item) => item.id === scenarioId);
+const handoff = url.searchParams.has("handoff") ? readHandoff(project.id, isValidState) : null;
+const freeUse = scenarioId === null && handoff === null;
 const scenario = chapter ? createScenario(chapter) : null;
-const unknownScenario = !freeUse && !chapter;
+const unknownScenario = !freeUse && !chapter && !handoff;
 const homeURL = "./#/";
 const store = createStore({
   key: `basecoat-${project.id}`,
   version: 1,
-  seed: chapter?.seed ?? seed,
+  seed: handoff?.state ?? chapter?.seed ?? seed,
   isValid: isValidState,
   persist: freeUse,
 });
@@ -55,10 +58,43 @@ if (chapter) {
   history.replaceState(null, "", `#${chapter.startRoute}`);
   document.getElementById("guide-title").textContent = message(chapter.title);
   guide.hidden = false;
+} else if (handoff) {
+  history.replaceState(null, "", `#${handoff.route}`);
+  document.getElementById("guide-title").textContent = message("Handoff");
+  guide.hidden = false;
+}
+
+let handoffSaved = false;
+let playedIndex = -1;
+
+function playNext() {
+  if (!playing || !scenario?.step || scenario.index === playedIndex) return;
+  const act = scenario.step.act;
+  if (!act?.click) return;
+
+  const target = [...outlet.querySelectorAll("[data-tour]")]
+    .find((node) => node.dataset.tour === act.click && !node.hidden);
+  const blocked =
+    !target || target.disabled || target.getAttribute("aria-disabled") === "true" || target.closest("[inert]");
+  playedIndex = scenario.index;
+
+  if (blocked) {
+    // A demo that cannot press a control skips the step instead of clicking something else.
+    scenario.skip();
+    render();
+    return;
+  }
+  target.click();
 }
 
 function renderGuide() {
-  if (!scenario) return;
+  if (!scenario) {
+    if (!handoff) return;
+    const guidance = message(handoff.label ?? "Continue on this device");
+    if (instruction.textContent !== guidance) instruction.textContent = guidance;
+    skip.hidden = true;
+    return;
+  }
 
   outlet.querySelector("[data-highlight]")?.removeAttribute("data-highlight");
   const step = scenario.step;
@@ -72,6 +108,18 @@ function renderGuide() {
       .find((node) => node.dataset.tour === step.target && !node.hidden);
     target?.setAttribute("data-highlight", "");
   }
+
+  if (!step && chapter?.handoff && !handoffSaved) {
+    handoffSaved = saveHandoff(project.id, {
+      chapter: chapter.id,
+      role: chapter.role,
+      route: location.hash.slice(1) || "/",
+      state: store.read(),
+      label: chapter.handoff.label,
+    });
+  }
+
+  if (playing) queueMicrotask(playNext);
 }
 
 function render({ focus = false, observeRoute = false } = {}) {
@@ -80,6 +128,8 @@ function render({ focus = false, observeRoute = false } = {}) {
 
   if (chapter) {
     mode.textContent = `${message("Scenario")} · ${message(chapter.role)}`;
+  } else if (handoff) {
+    mode.textContent = message("Handoff");
   } else {
     mode.textContent = freeUse && route !== "/" ? message("Free Use") : "";
   }

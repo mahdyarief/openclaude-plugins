@@ -6,7 +6,7 @@ Serve this folder over HTTP. It uses native ES modules and Basecoat CSS from a C
 python3 -m http.server 5599
 ```
 
-Open [the prototype](http://localhost:5599/), [Free Use](http://localhost:5599/#/requests), or [the approval scenario](http://localhost:5599/?scenario=review-request).
+Open [the prototype](http://localhost:5599/), [Free Use](http://localhost:5599/#/requests), or [the approval scenario](http://localhost:5599/?scenario=review-request). Append `&play=1` to a chapter that has `act` steps for unattended playback, and open `?handoff` after the handoff chapter completes to continue from its snapshot.
 
 ## Scaffold from a spec
 
