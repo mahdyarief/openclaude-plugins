@@ -1,6 +1,6 @@
 # Enhancement backlog after the styles round
 
-Status: draft, 2026-12-09. Companion to [styles.md](styles.md) (axis 1, done),
+Status: implemented, 2026-12-09 (S1-S7, M1-M4; see As built below). Companion to [styles.md](styles.md) (axis 1, done),
 [design-foundation.md](design-foundation.md) and [enrichment-features.md](enrichment-features.md).
 This file records what the styles round left behind. Items S1-S7 are small enough to ship alone;
 M1-M4 name the medium work and add the acceptance criteria the parent plans do not state.
@@ -214,6 +214,27 @@ in the order that makes the next one cheaper:
 6. M2 (enforce what lean.md says, before more pages exist to fix).
 7. M3 (see the pages those tokens produce).
 8. M4 (record the choices; needs the token list from M1 and the page types from M3).
+
+## As built (2026-12-09)
+
+Where the implementation differs from the items above, and why:
+
+- **S4** added a `ops-green` preset (maia + green + Public Sans) and documented `neutral` as the
+  manual fallback in `styles/README.md`. The matrix grew to 9 presets.
+- **S6** keeps the dHash but also stores the computed `--primary` and `--background` per image.
+  A 0.1 lightness change on `--primary` stayed inside the 6-bit hash tolerance, so the hash alone
+  was not a colour gate; the exact token values are.
+- **S7** caches pack CSS under `scripts/test-basecoat-ui/.cache/cdn/<version>/` and serves it from
+  memory through a route handler. Fonts are still fetched live; they fall back to the system stack.
+- **M1** derives `--body` from each theme's `--background` (lightness -0.02) and points the other
+  tokens at existing ones (`--table-header` -> `--muted`, `--chart-6` -> `--chart-4`), so no theme
+  needed a new palette decision. `sidebar-tone: brand-dark` is exercised by the `technical` preset
+  and applied with `class="dark"` on the sidebar subtree.
+- **M2** lives at `skills/basecoat/scripts/lint-html.mjs` with the default exception file at
+  `skills/basecoat/lint-allow.json` (empty: no exceptions recorded yet).
+- **M4** ships registries for layouts, density, signatures, blocks and page types. The dashboard
+  ids exist today; `auth-*`, `settings-profile` and `reading-article` are marked `provisional`
+  until DF phase 3 fleshes the page types out.
 
 ## Non-goals
 

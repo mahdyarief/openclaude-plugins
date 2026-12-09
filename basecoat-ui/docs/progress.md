@@ -23,6 +23,12 @@ Tanggal memakai tanggal commit implementasi (`git log --date=short`). Status: `d
 | 2026-12-09 | Styles: command `/basecoat-ui:style` | [styles.md](plan/styles.md) | `2374368` |
 | 2026-12-09 | Styles: satu sumber versi Basecoat (`version.json`) + tes menunggu stylesheet, bukan networkidle | [styles.md](plan/styles.md) | `885923a`, `cae82d4` |
 | 2026-12-09 | Enhancement backlog plan: S1-S7 + M1-M4 dengan kriteria selesai dan urutan | [enhancements.md](plan/enhancements.md) | `b786411` |
+| 2026-12-09 | S1+S2: `--font-heading` di `@theme inline` + docs; gate menolak pin template != `version.json` | [enhancements.md](plan/enhancements.md) | `9266fdc` |
+| 2026-12-09 | M1: token `--body`/`--table-header(-foreground)`/`--table-stripe`/`--chart-6` di 10 tema, pasangan gate, `sidebar-tone` | [enhancements.md](plan/enhancements.md) | `a3a28ce` |
+| 2026-12-09 | S3+S4+S5+S6+S7: dialog di matriks, preset `ops-green`, tes `?style=`, baseline hash+token, cache CDN | [enhancements.md](plan/enhancements.md) | `42756f6` |
+| 2026-12-09 | M2: `lint-html.mjs` + `lint-allow.json` + fixture test | [enhancements.md](plan/enhancements.md) | `03d7ca4` |
+| 2026-12-09 | M3: `prototype-shots.mjs` (home/list/detail × 2 viewport, gagal pada error konsol/scroll) | [enhancements.md](plan/enhancements.md) | `e7f5cf9` |
+| 2026-12-09 | M4: registries + `check-spec.mjs` + generator `DESIGN.md` | [enhancements.md](plan/enhancements.md) | `a05be3c` |
 
 ## Pending (design foundation)
 
@@ -48,22 +54,6 @@ Tanggal memakai tanggal commit implementasi (`git log --date=short`). Status: `d
 | E7 | Layouts mobile-scanner/print-sheet + print rules | [enrichment-features.md](plan/enrichment-features.md) | - |
 | E8 | DESIGN.md generator | [enrichment-features.md](plan/enrichment-features.md) | - |
 | E9 | lint-allow.json exception format | [enrichment-features.md](plan/enrichment-features.md) | - |
-
-## Pending (enhancement backlog)
-
-| ID | Task | Plan | Kriteria selesai (ringkas) |
-| --- | --- | --- | --- |
-| S1 | Petakan `--font-heading` di `@theme inline` + token docs | [enhancements.md](plan/enhancements.md) | muncul di `customization.md` dan `design-system.md` |
-| S2 | `check.mjs` gagal bila pin versi template != `version.json` | [enhancements.md](plan/enhancements.md) | ubah `version.json` saja -> exit non-zero |
-| S3 | Screenshot dialog terbuka (`--dialogs`, light 1280) | [enhancements.md](plan/enhancements.md) | 8 PNG dialog open |
-| S4 | Putuskan nasib tema `neutral` dan `green` | [enhancements.md](plan/enhancements.md) | tiap tema punya preset atau paragraf di README |
-| S5 | Tes `?style=` galeri di CI | [enhancements.md](plan/enhancements.md) | `npm test` gagal bila parameter diabaikan |
-| S6 | Baseline hash dHash manifest + toleransi | [enhancements.md](plan/enhancements.md) | ubah satu token -> gagal dengan nama gambar |
-| S7 | Cache CDN + retry di matriks | [enhancements.md](plan/enhancements.md) | run kedua lulus tanpa jaringan |
-| M1 | Extended tokens (`--body`, `--table-header(-foreground)`, `--table-stripe`, `--chart-6`, `sidebar-tone`) | [enhancements.md](plan/enhancements.md) | pasangan kontras baru lulus gate |
-| M2 | `lint-html.mjs` + `lint-allow.json` | [enhancements.md](plan/enhancements.md) | fixture `space-x`/hex mentah gagal, print lulus via allow |
-| M3 | Screenshot prototype hasil scaffold per preset | [enhancements.md](plan/enhancements.md) | error konsol / scroll samping menggagalkan run |
-| M4 | `design.json` + `check-spec.mjs` + `DESIGN.md` | [enhancements.md](plan/enhancements.md) | preset tak dikenal ditolak dengan nama field |
 
 ## Cara pakai
 
