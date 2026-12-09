@@ -1,0 +1,8 @@
+[
+  {
+    "rule": "component-css",
+    "value": ".print-sheet",
+    "date": "2026-12-09",
+    "reason": "A4 print sheets need @page and fixed padding that utilities cannot express."
+  }
+]
