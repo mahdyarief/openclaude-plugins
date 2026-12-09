@@ -126,6 +126,24 @@ function browserTest(name, options, run) {
   });
 }
 
+// Wait for the preset's pack and theme stylesheets to finish applying. networkidle resolves
+// on slow CDN responses before the new CSS is usable, which made token reads flaky.
+async function waitForPreset(page, theme) {
+  await page.waitForFunction(
+    (themeId) => {
+      const themeLink = document.getElementById("bc-theme");
+      const packLink = document.getElementById("bc-pack");
+      return Boolean(
+        themeLink && themeLink.sheet && themeLink.href.includes(`/styles/themes/${themeId}.css`)
+        && packLink && packLink.sheet
+      );
+    },
+    theme,
+    { timeout: 20000 },
+  );
+  await page.evaluate(() => document.fonts.ready);
+}
+
 const heading = (page, name) => page.getByRole("heading", { name, exact: true, level: 1 }).waitFor();
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const link = (page, name) => page.getByRole("link", { name, exact: true });
@@ -255,7 +273,7 @@ describe("Chromium", () => {
   browserTest("style preset applies theme tokens and dark mode", {}, async (page) => {
     await page.goto(`${origin}/styled/`);
     await heading(page, projectName);
-    await page.waitForLoadState('networkidle');
+    await waitForPreset(page, "clinical");
 
     const primaryClinical = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()
@@ -265,7 +283,7 @@ describe("Chromium", () => {
 
     await page.goto(`${origin}/styled/?style=metro-explainer`);
     await heading(page, projectName);
-    await page.waitForLoadState('networkidle');
+    await waitForPreset(page, "metro");
     const primaryMetro = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()
     );
@@ -275,7 +293,7 @@ describe("Chromium", () => {
     // Reload without query: should restore stored style (metro-explainer).
     await page.goto(`${origin}/styled/`);
     await heading(page, projectName);
-    await page.waitForLoadState('networkidle');
+    await waitForPreset(page, "metro");
     const primaryAfterReload = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()
     );
