@@ -43,6 +43,9 @@ Thumbs.db
 # graft output (regenerable, not committed)
 **/graft/
 
+# Agent session state (checkpoints, session ids) — local only
+.omc/
+
 # Python build artifacts
 __pycache__/
 *.egg-info/
