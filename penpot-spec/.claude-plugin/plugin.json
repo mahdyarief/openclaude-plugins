@@ -1,0 +1,7 @@
+{
+  "name": "penpot-spec",
+  "version": "0.1.0-alpha.0",
+  "author": { "name": "mahdyarief" },
+  "description": "Manual workflows for Penpot snapshots, offline implementation and visual review.",
+  "skills": "./skills/"
+}

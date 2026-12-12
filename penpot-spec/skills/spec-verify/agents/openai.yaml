@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec Verify"
+  short_description: "Compare a rendered screen against its offline reference PNG."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec Setup"
+  short_description: "Check the official Penpot MCP connection for snapshot export."
+policy:
+  allow_implicit_invocation: false

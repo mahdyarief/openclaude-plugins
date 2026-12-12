@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec Export"
+  short_description: "Export a read-only snapshot of a Penpot page."
+policy:
+  allow_implicit_invocation: false

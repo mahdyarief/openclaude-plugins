@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec Review"
+  short_description: "Review and revise a Penpot design before handoff"
+policy:
+  allow_implicit_invocation: false

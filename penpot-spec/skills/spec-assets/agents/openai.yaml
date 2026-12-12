@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec Assets"
+  short_description: "Inventory local design assets and identify missing exports."
+policy:
+  allow_implicit_invocation: false

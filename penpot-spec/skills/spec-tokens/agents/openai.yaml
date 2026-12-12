@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec Tokens"
+  short_description: "Inspect typography, colors and radii in a local snapshot."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec Sync"
+  short_description: "Refresh a local snapshot from a connected Penpot page."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec Fix"
+  short_description: "Correct measured visual differences in an implementation."
+policy:
+  allow_implicit_invocation: false

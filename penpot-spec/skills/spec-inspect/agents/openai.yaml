@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec Inspect"
+  short_description: "Find boards, layers and text in an offline Penpot snapshot."
+policy:
+  allow_implicit_invocation: false

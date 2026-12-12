@@ -8,6 +8,12 @@
   },
   "plugins": [
     {
+      "name": "penpot-spec",
+      "source": "./penpot-spec",
+      "description": "Export approved Penpot designs and verify implementations offline.",
+      "category": "development"
+    },
+    {
       "name": "vision-ocr",
       "source": "./vision-ocr",
       "description": "Vision OCR plugin for OpenClaude — extract text from images, PDFs, and URLs using RapidOCR (ONNX, CPU)",

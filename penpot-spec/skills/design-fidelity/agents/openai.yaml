@@ -1,0 +1,5 @@
+interface:
+  display_name: "Design Fidelity"
+  short_description: "Implement an existing Penpot snapshot in code with visual fidelity."
+policy:
+  allow_implicit_invocation: false
