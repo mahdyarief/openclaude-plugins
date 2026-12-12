@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import manifest from "../../plugin.json" with { type: "json" };
 
 export function config() {
   if (process.env.PENPOT_MCP_URL)
@@ -52,7 +53,7 @@ export async function connect(session) {
     const headers = {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
-      "User-Agent": "Mozilla/5.0 PenpotSpec/0.1",
+      "User-Agent": `Mozilla/5.0 PenpotSpec/${manifest.version}`,
     };
     if (sid) headers["mcp-session-id"] = sid;
     const res = await fetch(endpoint, {
@@ -88,7 +89,7 @@ export async function connect(session) {
   await rpc("initialize", {
     protocolVersion: "2025-03-26",
     capabilities: {},
-    clientInfo: { name: "penpot-spec", version: "0.1.0" },
+    clientInfo: { name: manifest.name, version: manifest.version },
   });
   await rpc("notifications/initialized");
   const { tools } = await rpc("tools/list", {});

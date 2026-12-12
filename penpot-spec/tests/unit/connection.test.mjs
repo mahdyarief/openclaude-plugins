@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { once } from "node:events";
+import manifest from "../../plugin.json" with { type: "json" };
+import claude from "../../.claude-plugin/plugin.json" with { type: "json" };
 import { connect } from "../../scripts/connection/mcp.mjs";
 import { inventory } from "../../scripts/extraction/export.mjs";
 import { SERIALIZE_JS } from "../../scripts/extraction/tree.mjs";
@@ -12,7 +14,8 @@ test("MCP HTTP, SSE, session reuse and error redaction", async (t) => {
     let body = "";
     for await (const chunk of req) body += chunk;
     const { method, id, params } = JSON.parse(body);
-    calls.push([method, req.headers["mcp-session-id"]]);
+    assert.ok(req.headers["user-agent"].includes("PenpotSpec/" + manifest.version));
+    calls.push([method, req.headers["mcp-session-id"], params]);
     res.setHeader("mcp-session-id", "local-test");
     if (!id) {
       res.writeHead(202);
@@ -61,6 +64,11 @@ test("MCP HTTP, SSE, session reuse and error redaction", async (t) => {
     "http://127.0.0.1:" + server.address().port + "/?userToken=token-private";
   const mcp = await connect("page-tab");
   assert.equal(await mcp.execute("return null"), "page-tab");
+  assert.equal(claude.version, manifest.version);
+  assert.deepEqual(calls[0][2].clientInfo, {
+    name: manifest.name,
+    version: manifest.version,
+  });
   assert.equal(calls[1][1], "local-test");
   await assert.rejects(
     mcp.call("high_level_overview"),
