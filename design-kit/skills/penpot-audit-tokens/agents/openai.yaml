@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Audit Tokens"
+  short_description: "Find unbound values and inconsistent token use"
+policy:
+  allow_implicit_invocation: false

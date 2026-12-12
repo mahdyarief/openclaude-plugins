@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Sync"
+  short_description: "Compare component inventories in Penpot and code"
+policy:
+  allow_implicit_invocation: false

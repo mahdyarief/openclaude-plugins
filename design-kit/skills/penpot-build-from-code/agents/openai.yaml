@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Build From Code"
+  short_description: "Recreate a code-based layout as editable Penpot layers"
+policy:
+  allow_implicit_invocation: false

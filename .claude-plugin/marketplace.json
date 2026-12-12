@@ -8,6 +8,12 @@
   },
   "plugins": [
     {
+      "name": "design-kit",
+      "source": "./design-kit",
+      "description": "Design and review in Penpot with a single router and manual design tools.",
+      "category": "development"
+    },
+    {
       "name": "penpot-spec",
       "source": "./penpot-spec",
       "description": "Export approved Penpot designs and verify implementations offline.",

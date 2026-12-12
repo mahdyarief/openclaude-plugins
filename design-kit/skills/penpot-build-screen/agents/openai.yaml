@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Build Screen"
+  short_description: "Build an editable screen from a design brief"
+policy:
+  allow_implicit_invocation: false

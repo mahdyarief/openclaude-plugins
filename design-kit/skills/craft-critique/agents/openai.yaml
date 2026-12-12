@@ -1,0 +1,5 @@
+interface:
+  display_name: "Craft Critique"
+  short_description: "Critique a rendered interface and prioritize fixes"
+policy:
+  allow_implicit_invocation: false

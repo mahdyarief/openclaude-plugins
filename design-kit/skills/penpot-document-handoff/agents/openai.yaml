@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Document Handoff"
+  short_description: "Prepare developer handoff notes for Penpot"
+policy:
+  allow_implicit_invocation: false

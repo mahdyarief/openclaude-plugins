@@ -1,0 +1,5 @@
+interface:
+  display_name: "Craft States"
+  short_description: "Map screen states and recovery paths before implementation"
+policy:
+  allow_implicit_invocation: false

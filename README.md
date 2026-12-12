@@ -2,6 +2,10 @@
 
 Plugin marketplace for [OpenClaude](https://github.com/Gitlawb/openclaude) — MCP server plugins and a skill for building your own.
 
+## Penpot workflow
+
+[design-kit](design-kit/README.md) supports creation and revision in Penpot. [penpot-spec](penpot-spec/README.md) exports approved snapshots and verifies the implementation offline. Both run in Codex and Claude Code.
+
 ## Prerequisites
 
 All plugins run on **Windows** and **Linux/Ubuntu**.

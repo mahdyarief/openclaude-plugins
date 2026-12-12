@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Router"
+  short_description: "Route live Penpot work to a single design workflow"
+policy:
+  allow_implicit_invocation: true

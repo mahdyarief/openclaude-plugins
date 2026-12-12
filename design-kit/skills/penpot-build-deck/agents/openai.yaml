@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Build Deck"
+  short_description: "Build a presentation from a brief in Penpot"
+policy:
+  allow_implicit_invocation: false

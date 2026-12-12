@@ -3,6 +3,12 @@
   "interface": { "displayName": "mahdyarief" },
   "plugins": [
     {
+      "name": "design-kit",
+      "source": { "source": "local", "path": "./design-kit" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Design"
+    },
+    {
       "name": "penpot-spec",
       "source": { "source": "local", "path": "./penpot-spec" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },

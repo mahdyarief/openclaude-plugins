@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Audit Accessibility"
+  short_description: "Audit accessibility in Penpot designs"
+policy:
+  allow_implicit_invocation: false

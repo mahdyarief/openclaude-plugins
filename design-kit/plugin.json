@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "design-kit",
+  "version": "0.1.0",
+  "description": "Design and review in Penpot with one automatic router, manual design tools and an offline palette checker."
+}

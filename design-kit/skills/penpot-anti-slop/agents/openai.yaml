@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Anti Slop"
+  short_description: "Review visual direction and recurring design defaults"
+policy:
+  allow_implicit_invocation: false

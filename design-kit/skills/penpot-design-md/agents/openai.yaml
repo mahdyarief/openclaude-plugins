@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Design Md"
+  short_description: "Extract design guidelines from a Penpot file"
+policy:
+  allow_implicit_invocation: false

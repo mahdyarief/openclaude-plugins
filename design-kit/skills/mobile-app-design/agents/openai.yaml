@@ -1,0 +1,5 @@
+interface:
+  display_name: "Mobile App Design"
+  short_description: "Review mobile flows, touch targets and keyboard behavior"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Component Factory"
+  short_description: "Create reusable components and variants"
+policy:
+  allow_implicit_invocation: false

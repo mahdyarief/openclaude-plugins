@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Foundations"
+  short_description: "Build semantic tokens, themes and styles in Penpot"
+policy:
+  allow_implicit_invocation: false

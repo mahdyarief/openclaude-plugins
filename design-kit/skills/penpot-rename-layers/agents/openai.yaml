@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Rename Layers"
+  short_description: "Rename layers by purpose and hierarchy"
+policy:
+  allow_implicit_invocation: false

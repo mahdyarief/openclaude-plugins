@@ -1,0 +1,5 @@
+interface:
+  display_name: "Hallmark"
+  short_description: "Design and audit original website layouts"
+policy:
+  allow_implicit_invocation: false

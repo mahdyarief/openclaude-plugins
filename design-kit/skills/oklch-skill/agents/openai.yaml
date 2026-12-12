@@ -1,0 +1,5 @@
+interface:
+  display_name: "Oklch Skill"
+  short_description: "Check palette contrast and OKLCH gamut"
+policy:
+  allow_implicit_invocation: false

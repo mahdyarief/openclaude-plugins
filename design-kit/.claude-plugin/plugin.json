@@ -1,0 +1,9 @@
+{
+  "name": "design-kit",
+  "version": "0.1.0",
+  "description": "Design and review in Penpot with one automatic router, manual design tools and an offline palette checker.",
+  "author": {
+    "name": "mahdyarief"
+  },
+  "skills": "./skills/"
+}

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Migrate"
+  short_description: "Plan and verify migration from Figma"
+policy:
+  allow_implicit_invocation: false

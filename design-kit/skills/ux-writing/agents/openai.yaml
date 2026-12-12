@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ux Writing"
+  short_description: "Write clear labels, feedback and recovery messages"
+policy:
+  allow_implicit_invocation: false

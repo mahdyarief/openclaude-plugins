@@ -1,0 +1,5 @@
+interface:
+  display_name: "Penpot Design To Code Review"
+  short_description: "Compare a Penpot component to its implementation"
+policy:
+  allow_implicit_invocation: false
