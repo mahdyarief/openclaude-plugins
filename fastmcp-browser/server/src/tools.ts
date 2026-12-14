@@ -53,17 +53,31 @@ type JsonSchema = Record<string, unknown>;
 type Tool = { name: string; description: string; inputSchema: JsonSchema };
 
 export const TOOL_NAMES = [
-  'browser_connect', 'browser_status', 'browser_tabs', 'browser_open', 'browser_close', 'browser_focus',
-  'browser_snapshot', 'browser_find', 'browser_inventory', 'browser_click', 'browser_pointer_move', 'browser_pointer_click',
-  'browser_pointer_drag', 'browser_fill', 'browser_type', 'browser_press', 'browser_select', 'browser_fill_form', 'browser_act', 'browser_run', 'browser_scroll',
-  'browser_wait', 'browser_wait_for', 'browser_screenshot', 'browser_image', 'browser_upload', 'browser_network', 'browser_download', 'browser_cookies',
-  'browser_storage', 'browser_evaluate', 'browser_inspect', 'browser_instances', 'browser_use_instance', 'browser_disconnect',
-  'browser_workspace_info', 'browser_workspace_select', 'browser_workspace_write', 'browser_workspace_read', 'browser_state'
+  'browser_status', 'browser_tab', 'browser_snapshot', 'browser_find', 'browser_inventory', 'browser_state',
+  'browser_fill_form', 'browser_run',
+  'browser_screenshot', 'browser_image', 'browser_upload', 'browser_network', 'browser_download', 'browser_cookies',
+  'browser_storage', 'browser_evaluate', 'browser_inspect', 'browser_instances', 'browser_workspace', 'browser_cdp'
 ] as const;
+
+const LEGACY_TOOL_NAMES = [
+  'browser_connect', 'browser_disconnect', 'browser_extensions',
+  'browser_tabs', 'browser_open', 'browser_close', 'browser_focus', 'browser_reload', 'browser_back', 'browser_forward',
+  'browser_act', 'browser_pointer', 'browser_scroll', 'browser_wait_for',
+  'browser_click', 'browser_pointer_move', 'browser_pointer_click', 'browser_pointer_drag',
+  'browser_fill', 'browser_type', 'browser_press', 'browser_select', 'browser_wait',
+  'browser_use_instance', 'browser_workspace_info', 'browser_workspace_select',
+  'browser_workspace_write', 'browser_workspace_read'
+] as const;
+
+export const ALL_CALLABLE_TOOLS = new Set<string>([...TOOL_NAMES, ...LEGACY_TOOL_NAMES]);
 
 export const TOOL_DOCS: Record<string, string> = {
   browser_connect: 'Open the WebSocket bridge to the extension and verify the handshake; returns bridge connectivity and capabilities. Keep payloads light during a session. For orienting on a page, call browser_snapshot with format:"digest" first — it returns just the interactive controls with refs and their state, which is enough to act without a full element list; reach for a plain browser_snapshot only when you need structure the digest omits (headings, non-interactive text, exact DOM order). Use browser_find for a single element, browser_inventory with a narrow filter for a grouped overview, a small limit on browser_network, and have browser_evaluate return only the few values you actually need.',
-  browser_status: 'Report bridge status, authorized tab count, active session group, browser identity, and supported capabilities.',
+  browser_status: 'Report bridge status, authorized tab count, active session group, browser identity, and supported capabilities; or connect, disconnect, or list installed extensions (action:"extensions") via action.',
+  browser_tab: 'Manage browser tabs inside the Automation group: list open tabs, open a URL, close a tab, focus a tab, reload a tab, or navigate back/forward.',
+  browser_pointer: 'Dispatch raw viewport-coordinate pointer actions (move, click, or drag) in the active tab.',
+  browser_workspace: 'Interact with a canvas-backed Google Docs or Google Sheets tab (info, read, write, or select). Load the automating-google-sheets or automating-google-docs skill for full workflow guidance.',
+  browser_cdp: 'Run any Chrome DevTools Protocol (CDP) command on an authorized Chromium tab as a fallback when standard extension tools cannot complete the task. The tool brings the tab to the foreground for the command and restores the prior active tab afterward. Pass any CDP method (e.g. "Input.synthesizeScrollGesture", "Input.dispatchMouseEvent", "DOM.getDocument", "Page.captureScreenshot", "Runtime.evaluate") and optional params object; for Input.synthesizeScrollGesture, negative yDistance moves the page down and positive moves it up. The required debugger permission is granted during installation.',
   browser_tabs: 'List the tabs inside the current Automation group as compact entries (id, title, url, active, groupId, windowId); authorizes exactly those group tabs for this session and revokes anything no longer in the group. Tabs outside the group are never listed and cannot be targeted — the group is the session sandbox. Avoid full:true unless raw tab fields are required — it returns a much larger payload.',
   browser_open: 'Open a URL in the live Automation tab by default. If a tab in the group already shows that URL it is returned as-is (reused:true) without reloading, and a second distinct URL reuses the live tab rather than opening duplicates — pass newTab:true only when you truly need a parallel tab. The result always carries tabs: a compact summary (id, title, url, active) of every tab now open in the group, so you can see what exists and target a tabId instead of opening the same page again. browser_tabs re-lists them later.',
   browser_close: 'Close the given tab and revoke its session authorization so it cannot be targeted again.',
@@ -78,9 +92,9 @@ export const TOOL_DOCS: Record<string, string> = {
   browser_type: 'Set text into a field by ref (with optional revision) or by selector, emitting input events like real typing.',
   browser_press: 'Dispatch a keyboard key press on the page, optionally targeting an element ref or selector first.',
   browser_select: 'Choose an option on a native select or an ARIA combobox/listbox (MUI Autocomplete, React Select, custom listboxes) targeted by ref (with optional revision) or selector: pass the option value or visible label; for non-native controls the listbox is opened and the matching role="option" is clicked.',
-  browser_fill_form: 'Fill multiple form fields in one call instead of one browser_fill per field: pass fields as ref/value or selector/value pairs, and an optional submit ref (or submitSelector) to click afterward. Prefer this over clicking each field first — everything happens in a single call, so there is no gap between calls for a stray user click to move the caret and misfile a value. Each field is re-resolved against the live DOM, so a rerender between fields is recovered automatically. Inputs, textareas, contenteditable, native selects, ARIA comboboxes, and checkboxes/radios are handled by element type; every field reports its own success or error so a single bad target does not waste the whole call. The response carries a compact DOM diff.',
+  browser_fill_form: 'Fill multiple form fields in one call instead of one browser_fill per field: pass fields as ref/value or selector/value pairs, and an optional submit ref (or submitSelector) to click afterward. Prefer this over clicking each field first — everything happens in a single call, so there is no gap between calls for a stray user click to move the caret and misfile a value. Each field is re-resolved against the live DOM, so a rerender between fields is recovered automatically. Inputs, textareas, contenteditable, native selects, ARIA comboboxes, native checkboxes/radios, and custom ARIA checkboxes/switches (via aria-checked toggle click) are handled by element type; every field reports its own success or error so a single bad target does not waste the whole call. The response carries a compact DOM diff.',
   browser_act: 'One call that finds the target, acts, waits for the DOM to settle, then reports whether anything changed plus a compact diff and the element new ref — so a follow-up snapshot is usually unnecessary. Pass action (click, fill, type, press, select, hover) with a target ref or selector; stale refs are re-resolved automatically. Set waitAfter:false to skip the settle wait, or waitState:"network_idle" when the effect is network-driven. The response carries refs for every element that appeared or changed, so you can act on them without re-snapshotting. refresh defaults to "auto": a compact post-action snapshot is attached whenever the page navigated, the target disappeared, or the diff shows a large rerender; use "digest" to always attach the light interactive-control digest (the cheapest way to see the post-action state), "snapshot" for a full one, "none" for refs only. The response also carries target (the acted-on element read back: role, name, value, checked, disabled) and, when the target sits in a form, form (its named field values, hidden inputs included) — so you can confirm the answer actually landed instead of trusting changed:true, which a hidden input never sets.',
-  browser_run: 'Run a list of browser tool calls in one request. Pass steps as an ordered array of { method, params }, where method is any browser_* tool (browser_click, browser_fill, browser_act, browser_snapshot, browser_wait_for, and so on); the server executes them sequentially against the live tab, so a whole multi-step workflow lands in a single round-trip. Refs and selectors inside each step must come from the latest browser_snapshot digest, and a browser_open step auto-pins later tab-less steps to the tab it returned, so the batch stays on the right page; pass browser/profile at the top level to route the whole batch to one instance. Returns { ok, completed, results }, where results[index] is { index, method, ok, result } or { index, method, ok:false, error:{code,message} }. A failing step does not throw: with stopOnError:true (default) the batch halts and returns ok:false with completed set to the number of steps that ran, so inspect results rather than expecting an exception; with stopOnError:false every step runs and is reported. Each step is recorded individually to the active run file. browser_run must not nest another browser_run. When to use it: a workflow whose steps are already known (open page, fill a fixed form, publish N items of the same shape, click A then B then C) — saves one round-trip per step. When NOT to use it: exploratory navigation, or any batch that mixes a heavy browser_snapshot format:"markdown" step with light actions — the heavy response dominates the batch payload and the model cannot adapt mid-batch. Split into a snapshot batch and an action batch in that case.',
+  browser_run: 'Run one or more browser tool steps in a single turn. Pass steps as an ordered array of { method, params }. Supported step methods include: browser_act (action: click|fill|type|press|select|hover), browser_fill_form, browser_scroll, browser_wait_for (including milliseconds delay), browser_pointer (action: move|click|drag), browser_tab (action: list|open|close|focus), browser_snapshot, browser_find, browser_state, browser_inspect, browser_evaluate, plus legacy names (browser_click, browser_fill, browser_open, etc.). The server executes them sequentially against the live tab, so a whole multi-step workflow lands in a single round-trip. Refs and selectors inside each step must come from the latest browser_snapshot digest, and a browser_open step auto-pins later tab-less steps to the tab it returned, so the batch stays on the right page; pass browser/profile at the top level to route the whole batch to one instance. Returns { ok, completed, results }, where results[index] is { index, method, ok, result } or { index, method, ok:false, error:{code,message} }. A failing step does not throw: with stopOnError:true (default) the batch halts and returns ok:false with completed set to the number of steps that ran, so inspect results rather than expecting an exception; with stopOnError:false every step runs and is reported. Each step is recorded individually to the active run file. browser_run must not nest another browser_run. When to use it: a workflow whose steps are already known (open page, fill a fixed form, publish N items of the same shape, click A then B then C) — saves one round-trip per step. When NOT to use it: exploratory navigation, or any batch that mixes a heavy browser_snapshot format:"markdown" step with light actions — the heavy response dominates the batch payload and the model cannot adapt mid-batch. Split into a snapshot batch and an action batch in that case.',
   browser_find: 'Search the current page for text or a regular expression and return only the matching elements with their ref plus a short ancestor path — far cheaper than a snapshot when you need one element on a large page. Pass exactly one of text (case-insensitive substring) or regex, plus a small limit; matches carry refs usable by any action tool.',
   browser_inspect: 'Read the framework state behind an element by ref or selector, resolved in the page MAIN world: returns the tag, the controlling React/Vue/Angular marker, up to 10 enclosing React component names, and the React props. Pass path to read one property of the element (e.g. "props.children"). A selector skips the ref store entirely, so it also works on pages whose CSP blocks browser_evaluate and on DOMs that rerender constantly. Use it to understand what a control represents, not to act.',
   browser_scroll: 'Scroll the page of the given tab. Prefer a target over a guess: pass ref or selector (optionally with intoView:true) and the element is scrolled to the middle of the viewport, using its nearest scrollable container — many pages (LinkedIn, chat apps) scroll inside a container, not the window, so a window y-delta moves nothing. With x/y deltas the window is scrolled first; if it cannot move, the largest scrollable container is scrolled instead. The result always reports moved (did anything actually scroll), container (which element was scrolled, when it was not the window), hint (what to do when moved is false), and geometry { scrollY, viewportHeight, pageHeight, belowFold } — belowFold:true means content still waits off-screen, typically because a lazy-loaded section has not rendered yet; scroll toward it and re-read instead of repeating the same delta.',
@@ -90,15 +104,15 @@ export const TOOL_DOCS: Record<string, string> = {
   browser_image: 'Fetch an image and return it as an actual picture the model can see, not a description. Pass url for any image address, or pass ref (or selector) of an <img> — or of the label/button wrapping one — and its resolved source URL is used. Use this to read picture-based content a snapshot cannot: an image answer choice, a diagram question, a chart, a captcha-style prompt, or a logo you need to identify. A snapshot only reports the control (e.g. radio "a.") with no pixels, so this is the read that tells them apart. Relative URLs are resolved against the page, and the bytes are fetched from the background script with the tab session cookies, so a login-gated image loads as it does in the page. Images up to 8MB; the response carries the image plus its alt text, URL, and dimensions.',
   browser_upload: 'Read local files from disk (paths) and attach them to a file input identified by ref (with optional revision) or by selector, or to the page\'s single file input when neither is given; files are read on the MCP host and set via DataTransfer, no OS dialog.',
   browser_network: 'Observe live requests for the given tab, including request and response headers plus available upload-body data. Firefox also captures up to 64 KB of text response bodies per request; Chromium does not capture response bodies. Authorization, Cookie, Proxy-Authorization, and Set-Cookie headers are omitted. Upload data is capped at 8 KB per request and the in-memory buffer holds at most 200 requests per tab. Requests cannot be blocked or modified. Each record is heavy, so pass a small limit (5-10) and only raise it when you really need more records; the default is 50.',
-  browser_download: 'Trigger a file download in the given tab and return the downloadId and url.',
+  browser_download: 'Trigger a file download in the given tab (action:"download", returning downloadId and url) or check download progress and status (action:"status").',
   browser_cookies: 'Get, set, or remove cookies for the URL of the given tab.',
-  browser_storage: 'Read, write, or delete storage keys in the extension storage area for session state.',
+  browser_storage: 'Read, write, delete, or clear storage keys in the extension storage area (scope:"extension", default) or in the open page\'s window.localStorage / window.sessionStorage (scope:"local" | "session").',
   browser_evaluate: 'Run a single, small JavaScript expression (1-10000 characters) in the page MAIN world of the given tab and return its JSON result. This is a last-resort escape hatch, not a way to read a page and not a way to automate. It needs fallback, one sentence naming what the extension tools could not give you, and it is refused with FALLBACK_REQUIRED without it; it is also refused with ORIENT_FIRST until you have read the tab with browser_snapshot format:"digest" (or browser_inventory/browser_find), because the extension returns the interactive controls with refs faster than a hand-rolled DOM dump. Most reads never need browser_evaluate: use browser_snapshot, browser_find, browser_inventory, or browser_inspect — and every interaction (click, fill, type, select, press, hover, scroll) belongs in browser_act, browser_click, browser_fill, or browser_fill_form. Do NOT install helper libraries, define window.* globals, or wrap a multi-step script in an IIFE: that pattern is fragile, pollutes the page, and usually ends in a syntax error. Keep the expression to a handful of lines that returns exactly the few values you need (a field, a count, a boolean) — avoid dumping large DOM subtrees or whole documents; results can reach 1 MB and will slow the session. Pass ref and revision from the latest snapshot to bind the resolved element as `element` (a function expression receives it as its argument), so the script targets a specific element without a selector and stale refs are rejected. On pages whose CSP blocks eval it fails with UNSUPPORTED_CAPABILITY; use browser_inspect with a selector instead.',
   browser_instances: 'List connected browser extension instances (one per browser profile) with id, browser brand, active-tab hint, which profile currently has OS window focus, and which instance the bridge currently routes session commands to. Use `focused` to see which profile the user is looking at; focus is informational only and does not change routing, so select an instance explicitly when multiple profiles are connected.',
   browser_use_instance: 'Switch the bridge to a different connected extension instance (browser profile) so subsequent tab and snapshot commands target that browser session.',
   browser_disconnect: 'Close the WebSocket bridge connection from the extension to this server.',
   browser_workspace_info: 'Detect whether the tab is a Google Workspace app (Sheets, Docs, Slides) and report which editing surface is available. Google Sheets paints its grid to a canvas and Google Docs renders text through an event-target iframe, so browser_snapshot sees almost nothing there; call this first to learn which workspace tool applies before reading or writing. Then load the matching project skill: automating-google-sheets for Sheets, automating-google-docs for Docs. Returns app, document id, sheet gid, and booleans for canvas/nameBox/formulaBar/docsTarget.',
-  browser_state: 'Return a compact summary of what the agent has already done on this page: snapshot revision/age, scroll position, captured form values, and a bounded action history (last 20 actions with success/failure). Use this between snapshots to answer "where am I?" and "what have I accomplished?" without re-reading the page. Call it after a sequence of actions, or whenever the agent needs context to decide the next step without a fresh snapshot.',
+  browser_state: 'Return a compact summary of what has happened on this page: snapshot revision/age, scroll position, captured form values, recent action history, plus captured console logs, uncaught page errors, and native dialogs (alert/confirm/prompt). Optionally configure dialogPolicy ("accept" | "dismiss") or clearConsole.',
   browser_workspace_select: 'Google Sheets only: move the cell selection in the given tab by typing an A1 range into the Name Box and pressing Enter (e.g. "B2" or "A1:D5"). This is the deterministic way into a canvas grid — no pixel guessing. Returns the selected range and the formula bar value.',
   browser_workspace_write: 'Write into a Google Workspace document in the given tab through the app\'s own editing surfaces instead of the canvas. On Sheets, pass range (A1 notation) plus either value (one cell/formula) or values (a 2D array or TSV string, written cell by cell); the Name Box selects the target and the formula bar commits each edit, so formulas and formatting behave like a typed edit. On Docs, pass value to replace the document body (set replace:false to append at the caret). Returns what was written plus the read-back state.',
   browser_workspace_read: 'Read a Google Workspace document that the DOM snapshot cannot see. On Sheets the CSV export is fetched in the background with the tab\'s session cookies and parsed into rows; when that export returns an empty body (some accounts) the grid is read cell by cell through the Name Box and formula bar for a bounded range (default A1:J50). Pass range in A1 notation to slice either path, e.g. "A1:D20". On Docs the plain-text export is fetched the same way, because the body itself is canvas-rendered. Returns rows with rowCount/colCount and a source field, or the document text.'
@@ -131,7 +145,49 @@ function refProps(extra: Record<string, JsonSchema> = {}): Record<string, JsonSc
 
 const schemas: Record<string, JsonSchema> = {
   browser_connect: object({}),
-  browser_status: object({}),
+  browser_status: object({
+    action: { type: 'string', enum: ['status', 'connect', 'disconnect', 'extensions'], description: 'Action to perform (default "status"). Use "extensions" to list installed browser extensions.' }
+  }),
+  browser_tab: object({
+    action: { type: 'string', enum: ['list', 'open', 'close', 'focus', 'reload', 'back', 'forward'], description: 'Tab operation to perform.' },
+    tabId: TAB_ID,
+    url: { type: 'string', format: 'uri', description: 'Absolute URL to open (for action:"open").' },
+    newTab: { type: 'boolean', description: 'Open in a separate background tab instead of reusing the live Automation tab.' },
+    full: { type: 'boolean', description: 'Return raw tab objects instead of the compact summary (for action:"list").' },
+    bypassCache: { type: 'boolean', description: 'Bypass the browser cache on reload (for action:"reload").' }
+  }, ['action']),
+  browser_pointer: object({
+    action: { type: 'string', enum: ['move', 'click', 'drag'], description: 'Pointer operation to perform.' },
+    tabId: TAB_ID,
+    x: { type: 'number', description: 'Viewport X coordinate in CSS pixels (for move/click).' },
+    y: { type: 'number', description: 'Viewport Y coordinate in CSS pixels (for move/click).' },
+    buttons: { type: 'integer', description: 'Optional mouse button bitmask (for move).' },
+    button: { type: 'string', enum: ['left', 'middle', 'right'], description: 'Mouse button (for click).' },
+    clickCount: { type: 'integer', minimum: 1, description: 'Click count (for click).' },
+    from: { type: 'object', properties: { x: { type: 'number', description: 'Start viewport X coordinate in CSS pixels.' }, y: { type: 'number', description: 'Start viewport Y coordinate in CSS pixels.' }, ref: { type: 'string', description: 'Start element ref.' } }, description: 'Drag start point (for action:"drag").' },
+    to: { type: 'object', properties: { x: { type: 'number', description: 'End viewport X coordinate in CSS pixels.' }, y: { type: 'number', description: 'End viewport Y coordinate in CSS pixels.' }, ref: { type: 'string', description: 'End element ref.' } }, description: 'Drag end point (for action:"drag").' },
+    revision: REVISION,
+    steps: { type: 'integer', minimum: 1, maximum: 64, description: 'Drag interpolation steps.' },
+    scrollIntoView: { type: 'boolean', description: 'Scroll each ref endpoint to the middle of the viewport before reading its center.' },
+    stealth: { type: 'boolean', description: 'Use stealth pointer trajectory.' }
+  }, ['action']),
+  browser_cdp: object({
+    tabId: { ...TAB_ID, description: 'Target tab ID, previously authorized by browser_tabs (omit to use the session default tab).' },
+    method: { type: 'string', minLength: 1, description: 'CDP protocol command name (e.g. "Input.synthesizeScrollGesture", "DOM.getDocument", "Page.captureScreenshot", "Runtime.evaluate").' },
+    params: { type: 'object', additionalProperties: true, description: 'Optional parameters object passed directly to the CDP command.' }
+  }, ['method']),
+  browser_workspace: object({
+    action: { type: 'string', enum: ['info', 'select', 'write', 'read'], description: 'Workspace operation to perform.' },
+    tabId: TAB_ID,
+    range: { type: 'string', description: 'Sheets: A1 range (e.g. "B2" or "A1:D5").' },
+    value: { type: 'string', description: 'Sheets: value/formula for range. Docs: text to write.' },
+    values: { description: 'Sheets: 2D array of rows or TSV string.' },
+    replace: { type: 'boolean', description: 'Docs only: replace the whole body (default true) or append at caret when false.' },
+    gid: { type: 'string', description: 'Sheets: numeric sheet id; defaults to the gid in the tab URL.' },
+    sheets: { type: 'boolean', description: 'Set false to skip the CSV export path and read the page surface instead.' },
+    maxRows: { type: 'integer', minimum: 1, maximum: 1000, description: 'Formula-bar fallback: maximum rows to walk (default 200).' },
+    maxCols: { type: 'integer', minimum: 1, maximum: 200, description: 'Formula-bar fallback: maximum columns to walk (default 50).' }
+  }, ['action']),
   browser_tabs: object({ full: { type: 'boolean', description: 'Return raw tab objects instead of the compact summary.' } }),
   browser_open: object({
     url: { type: 'string', format: 'uri', description: 'Absolute URL to open.' },
@@ -146,16 +202,18 @@ const schemas: Record<string, JsonSchema> = {
     selector: SELECTOR,
     interactiveOnly: { type: 'boolean', description: 'Return only interactive roles (buttons, links, inputs, and so on).' },
     maxDepth: { type: 'integer', minimum: 1, maximum: 50, description: 'Maximum ancestor depth from the document root.' },
-    limit: { type: 'integer', minimum: 1, maximum: 1000, description: 'Maximum number of elements to return.' },
+    limit: { type: 'integer', minimum: 1, maximum: 20000, description: 'Maximum number of elements to return.' },
     boundingBox: { type: 'boolean', description: 'Include each element bounding box (set automatically in visual mode).' },
     format: { type: 'string', enum: ['compact', 'digest', 'text', 'markdown', 'aria'], description: 'compact: one line per element instead of a JSON array. digest: only the interactive controls with refs and their value/checked/disabled state, kept warm as the DOM settles — the light way to orient before acting. text: the rendered text of the detected main content, the light way to read a page\'s words without a screenshot. markdown: the main content as structured markdown (headings, lists, links, tables) — the best read for a content page, roughly 80% fewer tokens than HTML. aria: a hierarchical YAML-style tree (indentation = nesting) like Playwright\'s aria snapshot, when the grouping of controls matters.' },
     includeText: { type: 'boolean', description: 'With format:"digest", also attach the page text (same as format:"text") in one call. Off by default so the warm digest stays cheap.' },
-    maxChars: { type: 'integer', minimum: 200, maximum: 100000, description: 'Cap on characters returned by format:"text", format:"markdown", or includeText (default 20000).' },
+    maxChars: { type: 'integer', minimum: 200, maximum: 100000, description: 'Mandatory character budget per snapshot chunk across all formats (default 20000). When exceeded, truncated:true and nextOffset are returned.' },
+    offset: { type: 'integer', minimum: 0, description: 'Element offset (for element snapshots) or character offset (for text/markdown/includeText) to paginate large pages; use nextOffset from a truncated read.' },
     maxNameChars: { type: 'integer', minimum: 40, maximum: 100000, description: 'Raise the per-element name cap for this call (default 160). A text-heavy page keeps its whole body in one block element (main, article), so the default truncates it in compact and full formats; set this higher to read that block in place instead of format:"text".' },
     delta: { type: 'boolean', description: 'Return only what changed since the previous snapshot on this tab (added/removed/changed controls) instead of the whole element list. The first delta call returns the full snapshot and sets the baseline; later calls are cheap, for polling loops.' },
     outline: { type: 'boolean', description: 'With format:"text" or "markdown", include a compact heading outline (h1-h6) for orientation. On by default; pass false to drop it.' },
     outlineLimit: { type: 'integer', minimum: 1, maximum: 200, description: 'Maximum headings in the outline (default 50).' },
     frames: { type: 'boolean', description: 'Merge snapshots from every readable frame; subframe refs are prefixed <frameId>:eN so actions route back to that frame.' },
+    frameId: { type: 'integer', description: 'Target one specific subframe by frame ID to read its text, markdown, digest, or elements directly.' },
     mode: { type: 'string', enum: ['visual'], description: 'Return a viewport screenshot with numbered boxes over each candidate plus a mark→ref coordinate map for canvas/WebGL targets.' },
     goal: GOAL,
     keywords: { type: 'array', items: { type: 'string' }, description: 'Extra relevance terms used with goal when ranking candidates.' },
@@ -236,6 +294,7 @@ const schemas: Record<string, JsonSchema> = {
     goal: GOAL,
     keywords: { type: 'array', items: { type: 'string' }, description: 'Extra relevance terms used with goal when ranking matches.' },
     relevantOnly: RELEVANT_ONLY,
+    frameId: { type: 'integer', description: 'Optional. Target one subframe by frame ID.' },
     selector: SELECTOR
   }),
   browser_inspect: object({
@@ -243,15 +302,17 @@ const schemas: Record<string, JsonSchema> = {
     ref: REF,
     revision: REVISION,
     selector: SELECTOR,
-    path: { type: 'string', description: 'Optional dot-path read from the resolved element (e.g. "props.children").' }
+    path: { type: 'string', description: 'Optional dot-path read from the resolved element (e.g. "props.children").' },
+    frameId: { type: 'integer', description: 'Optional. Target one subframe by frame ID (e.g. a cross-origin iframe composer). Discover IDs with browser_snapshot frames:true; subframe refs are prefixed <frameId>:eN.' }
   }),
-  browser_scroll: object({ tabId: TAB_ID, x: NUM, y: { type: 'number', description: 'Vertical scroll delta in CSS pixels.' }, ref: REF, revision: REVISION, selector: SELECTOR, intoView: { type: 'boolean', description: 'With ref or selector, scroll the element to the middle of its nearest scrollable container (not just the window). Use this to reach an element below the fold instead of guessing a y delta.' } }),
+  browser_scroll: object({ tabId: TAB_ID, x: NUM, y: { type: 'number', description: 'Vertical scroll delta in CSS pixels.' }, ref: REF, revision: REVISION, selector: SELECTOR, intoView: { type: 'boolean', description: 'With ref or selector, scroll the element to the middle of its nearest scrollable container (not just the window). Use this to reach an element below the fold instead of guessing a y delta.' }, untilStable: { type: 'boolean', description: 'Scroll repeatedly until a virtualised list stops growing (three passes with no increase in page height or interactive-element count), then return { iterations, stableAtEnd, finalPageHeight, finalElementCount, growth }. Use this for long lists that render one batch at a time; a single scroll followed by a read returns only the batch that happened to be mounted.' }, stepY: NUM, maxIterations: { type: 'integer', minimum: 1, maximum: 100, description: 'With untilStable, the pass cap (default 30, max 100).' }, settleMs: NUM }),
   browser_wait: object({ tabId: TAB_ID, milliseconds: { type: 'integer', minimum: 0, maximum: 120000, description: 'Pause duration in milliseconds (0-120000).' } }, ['milliseconds']),
   browser_wait_for: object({
     tabId: TAB_ID,
     selector: SELECTOR,
     text: { type: 'string', description: 'Page text to wait for (state defaults to "text").' },
-    state: { type: 'string', enum: ['visible', 'attached', 'text', 'dom_stable', 'network_idle', 'digest-changes'], description: 'Condition to wait for; defaults to visible when selector is set, text when text is set, otherwise dom_stable. "digest-changes" resolves when the AI-readable control digest changes.' },
+    state: { type: 'string', enum: ['visible', 'attached', 'text', 'dom_stable', 'network_idle', 'digest-changes', 'delay'], description: 'Condition to wait for; defaults to visible when selector is set, text when text is set, "delay" when milliseconds is set, otherwise dom_stable.' },
+    milliseconds: { type: 'integer', minimum: 0, maximum: 120000, description: 'Fixed pause duration in milliseconds (0-120000) when state is "delay" or no condition is given.' },
     timeoutMs: { type: 'integer', minimum: 0, maximum: 120000, description: 'Maximum time to wait in milliseconds (default 30000).' },
     stableMs: { type: 'integer', minimum: 50, maximum: 5000, description: 'Quiet window for dom_stable/network_idle in milliseconds (default 300).' }
   }),
@@ -259,17 +320,35 @@ const schemas: Record<string, JsonSchema> = {
   browser_image: object({ tabId: TAB_ID, url: { type: 'string', description: 'Absolute or relative image URL. Omit to resolve the source from ref or selector.' }, ref: REF, revision: REVISION, selector: SELECTOR }),
   browser_upload: object({ tabId: TAB_ID, ref: REF, revision: REVISION, selector: SELECTOR, paths: { type: 'array', items: { type: 'string' }, description: 'Local file paths to upload into the file input.' } }, ['paths']),
   browser_network: object({ tabId: TAB_ID, limit: { type: 'integer', minimum: 1, maximum: 500, description: 'Maximum number of most recent live request records to return.' } }),
-  browser_download: object({ tabId: TAB_ID, url: { type: 'string', format: 'uri', description: 'Download URL to save through the browser.' } }, ['url']),
+  browser_download: object({
+    tabId: TAB_ID,
+    action: { type: 'string', enum: ['download', 'status'], description: 'Operation to perform (default "download"). Use "status" to query recent or specific downloads.' },
+    url: { type: 'string', format: 'uri', description: 'Download URL to save through the browser (required for action:"download").' },
+    filename: { type: 'string', description: 'Optional relative filename under the browser Downloads directory.' },
+    saveAs: { type: 'boolean', description: 'Prompt the user for a save location (default false).' },
+    downloadId: { type: 'integer', description: 'Specific downloadId to inspect (for action:"status").' },
+    limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Maximum recent downloads to return when downloadId is omitted (for action:"status", default 10).' }
+  }),
   browser_cookies: object({ tabId: TAB_ID, action: { type: 'string', enum: ['get', 'set', 'remove'], description: 'Cookie operation to perform.' }, cookie: { type: 'object', description: 'Cookie details for set; name for remove.' } }, ['action']),
-  browser_storage: object({ tabId: TAB_ID, area: { type: 'string', enum: ['local', 'session'], description: 'Storage area (defaults to local).' }, action: { type: 'string', enum: ['get', 'set', 'remove'], description: 'Storage operation to perform.' }, key: { type: 'string', description: 'Storage key for set/remove or single-key get.' }, value: { description: 'Value to store for set.' } }, ['action']),
+  browser_storage: object({
+    tabId: TAB_ID,
+    scope: { type: 'string', enum: ['extension', 'local', 'session'], description: 'Storage scope: "extension" (default, extension storage area), "local" (page window.localStorage), or "session" (page window.sessionStorage).' },
+    area: { type: 'string', enum: ['local', 'session'], description: 'Extension storage area (defaults to local, used when scope is "extension").' },
+    action: { type: 'string', enum: ['get', 'set', 'remove', 'clear'], description: 'Storage operation to perform.' },
+    key: { type: 'string', description: 'Storage key for set/remove or single-key get.' },
+    value: { description: 'Value to store for set.' }
+  }, ['action']),
   browser_evaluate: object({
     tabId: TAB_ID,
     expression: { type: 'string', minLength: 1, maxLength: 10000, description: 'A single, small JavaScript expression (1-10000 characters) evaluated in the page MAIN world. Last resort: orient with browser_snapshot format:"digest" first, or this is refused with ORIENT_FIRST. Interactions belong in browser_act/browser_click/browser_fill — do not write multi-step scripts, helper libraries, or IIFEs here. With ref, the resolved element is bound as `element`; a function expression is called with it.' },
     fallback: { type: 'string', minLength: 1, description: 'Required. One sentence naming what the extension tools (browser_snapshot format:"digest", browser_inventory, browser_find, browser_inspect) could not give you. browser_evaluate is refused with FALLBACK_REQUIRED when this is missing.' },
     ref: REF,
-    revision: REVISION
+    revision: REVISION,
+    frameId: { type: 'integer', description: 'Optional. Target one subframe by frame ID (e.g. a cross-origin iframe composer). Discover IDs with browser_snapshot frames:true; subframe refs are prefixed <frameId>:eN.' }
   }, ['expression', 'fallback']),
-  browser_instances: object({}),
+  browser_instances: object({
+    useId: { type: 'string', description: 'Optional instance id to switch to; omit to list connected browser instances.' }
+  }),
   browser_use_instance: object({ id: { type: 'string', description: 'Instance id returned by browser_instances.' } }, ['id']),
   browser_disconnect: object({}),
   browser_workspace_info: object({ tabId: TAB_ID }),
@@ -292,13 +371,20 @@ const schemas: Record<string, JsonSchema> = {
     maxRows: { type: 'integer', minimum: 1, maximum: 1000, description: 'Formula-bar fallback: maximum rows to walk (default 200).' },
     maxCols: { type: 'integer', minimum: 1, maximum: 200, description: 'Formula-bar fallback: maximum columns to walk (default 50).' }
   }),
-  browser_state: object({ tabId: TAB_ID })
+  browser_state: object({
+    tabId: TAB_ID,
+    includeConsole: { type: 'boolean', description: 'Include captured console logs, page errors, and native dialogs (default true).' },
+    clearConsole: { type: 'boolean', description: 'Clear captured console logs, errors, and dialogs after reading.' },
+    dialogPolicy: { type: 'string', enum: ['accept', 'dismiss'], description: 'Configure how future native confirm/prompt dialogs are answered automatically.' },
+    promptText: { type: 'string', description: 'Default text returned to future window.prompt calls when dialogPolicy is "accept".' }
+  })
 };
 
 const ROUTING_EXEMPT = new Set<string>(['browser_instances', 'browser_use_instance']);
 const TARGET_PROPERTIES: Record<string, JsonSchema> = {
   browser: { type: 'string', description: 'Target browser brand or family to route this call, for example Chrome, Edge, Brave, chromium, or firefox. Pass this together with profile when more than one browser profile is connected; call browser_instances to see what is available.' },
-  profile: { type: 'string', description: 'Target connected extension instance by the profile id or label reported by browser_instances. Pass this together with browser when more than one browser profile is connected.' }
+  profile: { type: 'string', description: 'Target connected extension instance by the profile id or label reported by browser_instances. Pass this together with browser when more than one browser profile is connected.' },
+  agent: { type: 'string', minLength: 1, description: 'Required unique identifier for this agent or task to isolate tabs into a dedicated tab group in multi-agent runs. Choose a distinct name for your current task and keep passing the same agent id on every call.' }
 };
 for (const [name, schema] of Object.entries(schemas)) {
   if (ROUTING_EXEMPT.has(name)) continue;
@@ -306,6 +392,9 @@ for (const [name, schema] of Object.entries(schemas)) {
   for (const [key, value] of Object.entries(TARGET_PROPERTIES)) {
     if (!(key in properties)) properties[key] = value;
   }
+  const required = Array.isArray(schema.required) ? [...(schema.required as string[])] : [];
+  if (!required.includes('agent')) required.push('agent');
+  schema.required = required;
 }
 
 export function getToolDefinitions(): Tool[] {
@@ -317,7 +406,7 @@ export function registerBrowserTools(bridge: BrowserBridge): Tool[] {
 }
 
 const READ_ONLY_METHODS = new Set([
-  'browser_snapshot', 'browser_find', 'browser_inventory', 'browser_status', 'browser_tabs', 'browser_inspect',
+  'browser_snapshot', 'browser_find', 'browser_inventory', 'browser_status', 'browser_extensions', 'browser_tabs', 'browser_inspect',
   'browser_network', 'browser_evaluate', 'browser_wait', 'browser_wait_for', 'browser_screenshot', 'browser_image',
   'browser_workspace_info', 'browser_workspace_read', 'browser_state'
 ]);
@@ -328,6 +417,7 @@ function timeoutFor(name: string, params: Record<string, unknown>): number {
   if (name === 'browser_screenshot' && params.fullPage === true) return 120000;
   if (name === 'browser_image') return 30000;
   if (name === 'browser_evaluate') return 30000;
+  if (name === 'browser_cdp') return 30000;
   if (name === 'browser_act') return Math.min(120000, Number(params.timeoutMs ?? 3000) + 15000);
   if (name === 'browser_run') return 180000;
   if (name === 'browser_workspace_write') return 120000;
@@ -386,9 +476,19 @@ const ORIENTING_TOOLS = new Set(['browser_snapshot', 'browser_inventory', 'brows
 const orientedTabs = new Set<string | number>();
 const DEFAULT_TAB = 'default';
 
+function agentScope(params: Record<string, unknown>): string {
+  return typeof params.agent === 'string' && params.agent.trim() ? params.agent.trim() : '';
+}
+
+function defaultOrientationKey(params: Record<string, unknown>): string {
+  const scope = agentScope(params);
+  return scope ? `${scope}:${DEFAULT_TAB}` : DEFAULT_TAB;
+}
+
 function orientationKey(params: Record<string, unknown>): string | number {
   const tabId = params.tabId;
-  return typeof tabId === 'number' && Number.isInteger(tabId) ? tabId : DEFAULT_TAB;
+  if (typeof tabId === 'number' && Number.isInteger(tabId)) return tabId;
+  return defaultOrientationKey(params);
 }
 
 function stripFallback(params: Record<string, unknown>): Record<string, unknown> {
@@ -402,8 +502,8 @@ function stripFallback(params: Record<string, unknown>): Record<string, unknown>
 // import cycle: after a browser_open, later tab-less steps are pinned to the
 // tab it returned so a batch keeps acting on the right page.
 const RUN_TABLESS_METHODS = new Set([
-  'browser_connect', 'browser_status', 'browser_disconnect', 'browser_tabs', 'browser_open',
-  'browser_close', 'browser_focus', 'browser_instances', 'browser_use_instance', 'browser_run'
+  'browser_connect', 'browser_status', 'browser_disconnect', 'browser_extensions', 'browser_tabs', 'browser_open',
+  'browser_close', 'browser_focus', 'browser_tab', 'browser_instances', 'browser_use_instance', 'browser_run'
 ]);
 
 function runOpenedTab(method: string, result: unknown): number | undefined {
@@ -417,15 +517,64 @@ function pinRunTab(method: string, params: Record<string, unknown>, tabId: numbe
   return { ...params, tabId };
 }
 
+function resolveConsolidatedCall(name: string, params: Record<string, unknown>): { method: string; args: Record<string, unknown> } {
+  if (name === 'browser_status') {
+    const action = params.action;
+    const { action: _action, ...rest } = params;
+    if (action === 'connect') return { method: 'browser_connect', args: rest };
+    if (action === 'disconnect') return { method: 'browser_disconnect', args: rest };
+    if (action === 'extensions') return { method: 'browser_extensions', args: rest };
+    return { method: 'browser_status', args: rest };
+  }
+  if (name === 'browser_tab') {
+    const action = params.action;
+    const { action: _action, ...rest } = params;
+    if (action === 'open') return { method: 'browser_open', args: rest };
+    if (action === 'close') return { method: 'browser_close', args: rest };
+    if (action === 'focus') return { method: 'browser_focus', args: rest };
+    if (action === 'reload') return { method: 'browser_reload', args: rest };
+    if (action === 'back') return { method: 'browser_back', args: rest };
+    if (action === 'forward') return { method: 'browser_forward', args: rest };
+    return { method: 'browser_tabs', args: rest };
+  }
+  if (name === 'browser_pointer') {
+    const action = params.action;
+    const { action: _action, ...rest } = params;
+    if (action === 'move') return { method: 'browser_pointer_move', args: rest };
+    if (action === 'drag') return { method: 'browser_pointer_drag', args: rest };
+    return { method: 'browser_pointer_click', args: rest };
+  }
+  if (name === 'browser_workspace') {
+    const action = String(params.action ?? 'info');
+    const { action: _action, ...rest } = params;
+    return { method: `browser_workspace_${action}`, args: rest };
+  }
+  if (name === 'browser_wait_for' && (params.state === 'delay' || (params.milliseconds !== undefined && !params.selector && !params.text && (!params.state || params.state === 'delay')))) {
+    const { state: _state, ...rest } = params;
+    return { method: 'browser_wait', args: rest };
+  }
+  return { method: name, args: params };
+}
+
 export async function callBrowserTool(bridge: BrowserBridge, name: string, params: Record<string, unknown>): Promise<unknown> {
-  if (!TOOL_NAMES.includes(name as typeof TOOL_NAMES[number])) throw Object.assign(new Error(`Unknown tool: ${name}`), { code: 'INVALID_ARGUMENT' });
+  if (!ALL_CALLABLE_TOOLS.has(name)) throw Object.assign(new Error(`Unknown tool: ${name}`), { code: 'INVALID_ARGUMENT' });
   params = normalizeToolParams(name, params);
-  if (name === 'browser_instances') return bridge.instances();
+  if (name === 'browser_instances') {
+    if (typeof params.useId === 'string' && params.useId) {
+      const result = bridge.useInstance(params.useId);
+      maybeRecord('browser_use_instance', { id: params.useId });
+      return result;
+    }
+    return bridge.instances();
+  }
   if (name === 'browser_use_instance') {
     const result = bridge.useInstance(String(params.id ?? ''));
     maybeRecord(name, params);
     return result;
   }
+  const resolved = resolveConsolidatedCall(name, params);
+  name = resolved.method;
+  params = resolved.args;
   if (name === 'browser_evaluate') {
     const fallback = typeof params.fallback === 'string' ? params.fallback.trim() : '';
     if (!fallback) {
@@ -450,7 +599,7 @@ export async function callBrowserTool(bridge: BrowserBridge, name: string, param
     // Top-level browser/profile select the instance for the whole batch; each
     // step inherits it unless that step names its own.
     const route: Record<string, unknown> = {};
-    for (const key of ['browser', 'profile'] as const) {
+    for (const key of ['browser', 'profile', 'agent'] as const) {
       if (typeof params[key] === 'string' && params[key]) route[key] = params[key];
     }
     const results: Array<Record<string, unknown>> = [];
@@ -458,7 +607,7 @@ export async function callBrowserTool(bridge: BrowserBridge, name: string, param
     for (let index = 0; index < steps.length; index++) {
       const raw = steps[index] as { method?: unknown; params?: unknown } | undefined;
       const method = typeof raw?.method === 'string' ? raw.method : '';
-      if (!TOOL_NAMES.includes(method as (typeof TOOL_NAMES)[number])) {
+      if (!ALL_CALLABLE_TOOLS.has(method)) {
         throw Object.assign(new Error(`browser_run step ${index + 1} has an unknown tool method ${JSON.stringify(method)}`), { code: 'INVALID_ARGUMENT', retryable: false });
       }
       if (method === 'browser_run') {
@@ -467,13 +616,16 @@ export async function callBrowserTool(bridge: BrowserBridge, name: string, param
       const stepParams = raw && typeof raw.params === 'object' && raw.params !== null && !Array.isArray(raw.params)
         ? raw.params as Record<string, unknown>
         : {};
+      // Wall time per step, so a slow or timing-out step in a batch is visible
+      // without re-running the whole sequence to time it.
+      const startedAt = Date.now();
       try {
         const result = await callBrowserTool(bridge, method as (typeof TOOL_NAMES)[number], pinRunTab(method, { ...route, ...stepParams }, pinnedTab));
         pinnedTab = runOpenedTab(method, result) ?? pinnedTab;
-        results.push({ index, method, ok: true, result });
+        results.push({ index, method, ok: true, latencyMs: Date.now() - startedAt, result });
       } catch (error) {
         const err = error as { code?: string; message?: string };
-        results.push({ index, method, ok: false, error: { code: err.code ?? 'ACTION_TIMEOUT', message: err.message ?? String(error) } });
+        results.push({ index, method, ok: false, latencyMs: Date.now() - startedAt, error: { code: err.code ?? 'ACTION_TIMEOUT', message: err.message ?? String(error) } });
         if (stopOnError) return { ok: false, completed: index, results };
       }
     }
@@ -486,14 +638,15 @@ export async function callBrowserTool(bridge: BrowserBridge, name: string, param
   } else if (name === 'browser_open') {
     const id = (result as { id?: unknown } | null)?.id;
     if (typeof id === 'number' && Number.isInteger(id)) orientedTabs.delete(id);
-    if (params.newTab !== true) orientedTabs.delete(DEFAULT_TAB);
+    if (params.newTab !== true) orientedTabs.delete(defaultOrientationKey(params));
   } else if (name === 'browser_close') {
     orientedTabs.delete(orientationKey(params));
-    orientedTabs.delete(DEFAULT_TAB);
+    orientedTabs.delete(defaultOrientationKey(params));
   } else if (name === 'browser_focus') {
     const key = orientationKey(params);
-    if (orientedTabs.has(key)) orientedTabs.add(DEFAULT_TAB);
-    else orientedTabs.delete(DEFAULT_TAB);
+    const defKey = defaultOrientationKey(params);
+    if (orientedTabs.has(key)) orientedTabs.add(defKey);
+    else orientedTabs.delete(defKey);
   }
   return result;
 }

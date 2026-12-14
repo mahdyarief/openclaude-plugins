@@ -10,6 +10,72 @@ is the source of truth for what changed in each version.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-07
+
+### Added
+
+- **Console logs, page errors, and native dialog telemetry in `browser_state`.** Injects a MAIN-world collector (`telemetry.js`) that captures `console.log`/`info`/`warn`/`error`, `error`/`unhandledrejection` events, and `alert`/`confirm`/`prompt` dialogs with configurable `dialogPolicy` (`accept` | `dismiss`), `promptText`, and `clearConsole`.
+- **Page `localStorage` and `sessionStorage` access in `browser_storage`.** Adds `scope` (`extension` | `local` | `session`) and `action: "clear"` so agents can inspect and modify web page storage with automatic redaction.
+- **Tab navigation actions in `browser_tab`.** Adds `reload` (with optional `bypassCache`), `back`, and `forward`.
+- **Download status tracking in `browser_download`.** Adds `action: "status"` (with `downloadId` / `limit`) alongside `filename` and `saveAs` options for `action: "download"`.
+- **Read-only extension listing in `browser_status`.** Grants the `management` permission in both Chromium and Firefox manifests and adds `action: "extensions"` to list installed browser extensions.
+- **Result guidance hint on MCP responses.** Appends `RESULT_HINT` to tool results and errors to encourage sticking with working approaches, batching steps via `browser_run`, and switching or escalating methods quickly on repeated failure.
+- **Required per-agent tab isolation for multi-agent runs.** Adds a required `agent` identifier to all non-exempt MCP tool schemas so each agent gets its own isolated tab list and dedicated `Automation · <agent>` tab group, per-agent `browser_evaluate` orientation state, `browser_run` forwarding, and an `[agent: "..."]` reminder appended to every tool response.
+
+### Changed
+
+- **Simplified extension manifest description.** Updated `manifest.chromium.json` and `manifest.firefox.json` descriptions to `"Extension-native browser automation bridge."`.
+
+## [0.11.0] - 2026-12-03
+
+### Added
+
+- **Universal `browser_cdp` fallback for Chromium.** One tool forwards CDP methods and parameters to an authorized tab when the extension-native tools cannot complete a task. It requires the install-time `debugger` permission and remains restricted to tabs in the Automation group.
+- **Frame-targeted reads.** `browser_inspect` and `browser_evaluate` accept `frameId` so callers can target cross-origin subframes directly.
+- **`browser_run` step latency and access diagnostics.** Results expose per-step `latencyMs`; inaccessible-tab errors identify the injection stage and include a lightweight liveness probe when available.
+
+### Changed
+
+- **Consolidated the MCP registry from 19 to 20 tools.** Single-step and legacy tools remain callable inside `browser_run` and for compatibility.
+- **Scrolling reports real container movement and waits for virtualized lists to settle.** Geometry and landing fingerprints include scrollable containers, stealth scrolling verifies the resulting offset, and `untilStable` can wait for physical scrolling and lazy-loaded content to finish.
+- **Actions recognize late SPA navigations.** A route change that lands shortly after an action is reported as a successful navigation rather than an inaccessible tab.
+
+### Fixed
+
+- **Heavy SPA render drops no longer turn landed actions into errors.** A synchronous page fingerprint detects when an action changed the page even if the browser drops its long-running injected response.
+- **Container-scrolled pages report accurate `belowFold` and scroll results.** Inner-list scrolling is no longer mistaken for an unchanged window.
+
+## [0.10.0] - 2026-12-01
+
+### Added
+
+- **Cross-origin iframe support without CDP.**
+  - `manifest.chromium.json` and `manifest.firefox.json` now inject
+    `src/content/engine.js` across all frames (`all_frames: true`,
+    `match_about_blank: true`), while keeping fingerprint patches top-frame only.
+  - `browser_inspect` and `browser_evaluate` accept an optional `frameId` to
+    target subframes directly.
+
+### Changed
+
+- **Streamlined MCP tool registry from 40 to 19 tools.**
+  - Consolidated `browser_connect` / `browser_disconnect` into `browser_status`,
+    `browser_tabs` / `browser_open` / `browser_close` / `browser_focus` into
+    `browser_tab`, `browser_use_instance` into `browser_instances`, and
+    `browser_workspace_*` into `browser_workspace`.
+  - Moved single-step action tools (`browser_act`, `browser_pointer`,
+    `browser_scroll`, `browser_wait_for`, and legacy `browser_click`/`browser_fill`/etc.)
+    out of `TOOL_NAMES` into `ALL_CALLABLE_TOOLS` so AI agents batch multi-step
+    workflows through `browser_run` and `browser_fill_form` without losing any
+    capability or breaking CLI/replay compatibility.
+
+### Fixed
+
+- **`browser_find` banner & regex matching.**
+  - `find()` in `extension/src/content/snapshot.js` now matches against
+    `role + name + path` (ancestor path) and respects `caseSensitive: true`
+    for regex queries.
+
 ## [0.9.0] - 2026-11-20
 
 ### Added
@@ -558,7 +624,9 @@ is the source of truth for what changed in each version.
   added.
 - **0.1.0** (2026-09-23) — first release.
 
-[Unreleased]: https://github.com/rayss868/fastmcp-browser/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/rayss868/fastmcp-browser/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/rayss868/fastmcp-browser/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/rayss868/fastmcp-browser/releases/tag/v0.10.0
 [0.9.0]: https://github.com/rayss868/fastmcp-browser/releases/tag/v0.9.0
 [0.8.0]: https://github.com/rayss868/fastmcp-browser/releases/tag/v0.8.0
 [0.7.1]: https://github.com/rayss868/fastmcp-browser/releases/tag/v0.7.1

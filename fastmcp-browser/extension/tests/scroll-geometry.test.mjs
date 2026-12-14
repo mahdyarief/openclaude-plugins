@@ -29,7 +29,10 @@ const container = {
 
 globalThis.document = {
   title: 'Fixture',
-  querySelectorAll: () => nodes,
+  // The scroller must be reachable from a plain element query too: pageGeometry
+  // looks up the largest scrollable element, which is how it discovers a
+  // container that the one-viewport-tall document hides.
+  querySelectorAll: selector => (String(selector).includes('div') ? [container] : nodes),
   querySelector: () => null,
   getElementById: () => null,
   documentElement: { scrollHeight: 900 },
@@ -58,6 +61,14 @@ globalThis.MutationObserver = class {
   observe() {}
   disconnect() {}
 };
+// The stealth scroller emits raw WheelEvents; the fixture has no DOM classes.
+globalThis.WheelEvent = class {
+  constructor(type, init = {}) {
+    this.type = type;
+    this.deltaY = init.deltaY ?? 0;
+    this.deltaX = init.deltaX ?? 0;
+  }
+};
 
 await import('../src/content/engine.js');
 const engine = globalThis.window.__fastMcp;
@@ -76,9 +87,9 @@ test('scroll always reports geometry so lazy-load state is visible', () => {
 
   assert.equal(typeof result.geometry.scrollY, 'number');
   assert.equal(result.geometry.viewportHeight, 700);
-  assert.equal(result.geometry.pageHeight, 900);
-  // 900 - 0 - 700 = 200px of content still below the fold: the model should not
-  // conclude the snapshot covered everything.
+  // The inner container holds 4000px of content behind a 900px-tall document,
+  // so the container height is the honest page height.
+  assert.equal(result.geometry.pageHeight, 4000);
   assert.equal(result.geometry.belowFold, true);
 });
 
@@ -89,6 +100,62 @@ test('a no-op delta comes back with moved:false and a hint, never a silent y:0',
   assert.equal(result.moved, false);
   assert.equal(typeof result.hint, 'string');
   assert.ok(result.hint.length > 0);
+});
+
+test('stealth scroll caps its step count so a large delta cannot stall the call', async () => {
+  // Each step awaits a sleep that Chrome stretches in a background tab, so an
+  // uncapped ceil(delta / 100) made a 1500px stealth scroll take ~15 s and one
+  // call timed out at 15 s outright.
+  let wheelEvents = 0;
+  const originalDispatch = container.dispatchEvent;
+  container.dispatchEvent = () => { wheelEvents += 1; return true; };
+  try {
+    const started = Date.now();
+    const result = await engine.scroll({ stealth: true, y: 1500 });
+    const elapsed = Date.now() - started;
+    assert.ok(wheelEvents <= 8 * 3, `step count must be capped, saw ${wheelEvents} wheel events`);
+    assert.ok(elapsed < 1200, `stealth scroll must not stall, took ${elapsed} ms`);
+    assert.equal(typeof result.moved, 'boolean');
+  } finally {
+    container.dispatchEvent = originalDispatch;
+  }
+});
+
+test('geometry reads the inner scroller when the document is only one viewport tall', () => {
+  // Container-scrolled SPA: document.scrollHeight === innerHeight, so the old
+  // pageGeometry reported belowFold:false while thousands of pixels of content
+  // still waited below inside the list container.
+  container.scrollTop = 0;
+  const result = engine.scroll({ y: 0 });
+  assert.equal(result.geometry.pageHeight, 4000, 'pageHeight must come from the inner scroller');
+  assert.equal(result.geometry.belowFold, true, 'content still waits below the fold');
+});
+
+test('a ref target reports movement of its scroll container, not the window', () => {
+  // LinkedIn's certifications list renders inside a scrollable container that
+  // the window-level check never sees: window.scrollY stays 0 while the list
+  // really moves. The old code read that as moved:false and the caller retried
+  // a scroll that had already worked.
+  const inner = { ...container, scrollTop: 0, parentElement: container };
+  container.scrollTop = 0;
+  const target = {
+    tagName: 'DIV', role: null, text: 'Certification', isConnected: true,
+    parentElement: inner,
+    getAttribute: () => null,
+    getBoundingClientRect: () => ({ x: 0, y: 0, width: 10, height: 10 }),
+    textContent: 'Certification',
+    scrollIntoView() { container.scrollTop = 250; }
+  };
+  const originalQuerySelector = globalThis.document.querySelector;
+  globalThis.document.querySelector = selector => (selector === '#cert' ? target : originalQuerySelector.call(globalThis.document, selector));
+  try {
+    const result = engine.scroll({ selector: '#cert' });
+    assert.equal(result.moved, true, 'the container moved, so the scroll succeeded');
+    assert.equal(result.container, true, 'the caller learns a container, not the window, moved');
+    assert.equal(result.y, 250, 'the reported offset is the container scrollTop');
+  } finally {
+    globalThis.document.querySelector = originalQuerySelector;
+  }
 });
 
 test('a ref/selector target scrolls via scrollIntoView', () => {

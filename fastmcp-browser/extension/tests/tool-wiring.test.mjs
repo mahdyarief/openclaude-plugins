@@ -8,6 +8,25 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 // engine). Miss one and the tool is rejected at runtime with
 // UNSUPPORTED_CAPABILITY despite existing in the registry — a failure no unit
 // test of any single layer would catch.
+test('browser_cdp dispatches arbitrary CDP commands to authorized tabs without method allowlist', async () => {
+  const background = await read('../src/background.js');
+  const router = await read('../src/router.js');
+  const runtime = await read('../src/adapters/runtime.js');
+  assert.ok(router.includes("'browser_cdp'"), 'router must authorize browser_cdp tabs');
+  assert.ok(background.includes('async function browserCdp('), 'background must implement browser_cdp');
+  assert.ok(!background.includes('CDP_METHODS'), 'CDP methods must not be restricted by an allowlist');
+  assert.ok(!background.includes('CDP method is not allowed'), 'CDP must not reject methods via allowlist');
+  assert.ok(background.includes('if (method === \'browser_cdp\') return browserCdp(params)'), 'background must dispatch browser_cdp');
+  assert.ok(!background.includes('debugger.permission.request'), 'debugger permission is not handled as a popup message');
+  assert.ok(!background.includes('debugger_permission_required'), 'debugger permission is install-time, not optional');
+  assert.ok(background.includes('router.authorizedTabs.has(tabId)'), 'CDP must stay within authorized tabs');
+  assert.ok(background.includes("'browser_screenshot', 'browser_image', 'browser_cdp'"), 'CDP must be classified as a foreground operation');
+  assert.ok(background.includes('return withForegroundTab(tabId, () => runCommand(method, params)'), 'foreground operations must restore the previous active tab');
+  assert.ok(runtime.includes('api.permissions.contains'), 'CDP use must check the installed permission before attach');
+  assert.ok(!runtime.includes('permissions.request'), 'runtime must not request the install-time permission again');
+  assert.ok(background.includes('api.debugger.detach(target)'), 'CDP attachment must be detached after each command');
+});
+
 test('browser_find is wired from the command router through to the page engine', async () => {
   const router = await read('../src/router.js');
   const background = await read('../src/background.js');
@@ -190,6 +209,59 @@ test('an action that navigated reports success instead of TAB_NOT_ACCESSIBLE', a
   assert.ok(background.includes('navigatedSince(urlBefore, tab)'), 'callPage must recognize an action-triggered navigation');
   assert.ok(background.includes("const urlBefore = ACTION_METHODS.has(method)"), 'the pre-action URL must be captured for actions only');
   assert.ok(background.includes('navigated: true'), 'a navigation result must be distinguishable from a plain success');
+});
+
+test('action calls re-check for late SPA navigations after a brief grace window', async () => {
+  // React / modern SPAs can pushState a few ms after an injected call already
+  // came back empty, making the early navigatedSince check miss it. After the
+  // first check the code waits briefly and checks once more; a late route
+  // change is still treated as a landed action.
+  const background = await read('../src/background.js');
+  assert.ok(background.includes('NAVIGATION_GRACE_MS'), 'background must define a navigation grace constant');
+  assert.ok(background.includes('await delay(NAVIGATION_GRACE_MS)'), 'background must wait a grace period for late navigations');
+  assert.ok(background.includes('settledTab') && background.includes('navigatedSince(urlBefore, settledTab)'), 'background must re-check navigation after the grace window');
+  assert.ok(background.includes('async function probePageLiveness('), 'background must have a liveness probe helper');
+});
+
+test('TAB_NOT_ACCESSIBLE carries injection-layer diagnostics for debugging', async () => {
+  // When an injected action returns no result and no error, the raw message is
+  // useless for agents. A diagnostic hint (what layer dropped the call) keeps
+  // the agent from spinning blindly on a frozen renderer.
+  const pageResult = await read('../src/page-result.js');
+  const background = await read('../src/background.js');
+  assert.ok(pageResult.includes('describeInjectionResult'), 'page-result must expose describeInjectionResult');
+  assert.ok(background.includes('describeInjectionResult(result)'), 'background must use the injection diagnostics');
+  assert.ok(background.includes('injectLayer') || background.includes('layer ') || background.includes('Injected layer:') || background.includes('"not-injected"') || background.includes('"empty-after-injection"') || background.includes('"returned"'), 'background must surface the injection layer');
+});
+
+test('browser_scroll untilStable loops in the background until the list stops growing', async () => {
+  // Virtualised lists render one batch per scroll, so a single scroll plus a
+  // read returns only the mounted batch. The loop must be background-side so
+  // each page call stays short enough to survive Chrome's promise capture.
+  const background = await read('../src/background.js');
+  const engine = await read('../src/content/engine.js');
+  assert.ok(background.includes('async function scrollUntilStable('), 'background must own the untilStable loop');
+  assert.ok(background.includes("params.untilStable === true"), 'the loop must be routed before the generic page call');
+  assert.ok(background.includes('neededStable'), 'the loop must require consecutive stable passes');
+  assert.ok(background.includes('finalElementCount'), 'the loop must report the final element count');
+  assert.ok(background.includes('metrics.atEnd'), 'stable passes must not stop before the scroller reaches its edge');
+  assert.ok(background.includes('maxScrollTop'), 'the metrics probe must report the physical scroll limit');
+  assert.ok(engine.includes('pageMetrics: pageGeometry'), 'the engine must expose pageMetrics for the loop to measure');
+});
+
+test('actions compare a pre-action fingerprint and report hinted success when the page moved', async () => {
+  // Heavy SPAs like LinkedIn fire long waitFor calls inside engine.act().
+  // Chrome sometimes drops that promise capture mid-render-tick even though
+  // the click already landed, which surfaced as TAB_NOT_ACCESSIBLE while the
+  // UI already moved. The background now captures a synchronous page
+  // fingerprint before the action and re-reads it afterward; if revision,
+  // catalog size, or checksum moved it reports a landed success so the AI
+  // does not double-click.
+  const background = await read('../src/background.js');
+  assert.ok(background.includes('fingerprintPage'), 'background must own a page-fingerprint helper');
+  assert.ok(background.includes('detectLanding'), 'background must use the landing detector');
+  assert.ok(background.includes('beforeFingerprint'), 'callPage must capture the pre-action fingerprint');
+  assert.ok(background.includes('await detectLanding(beforeFingerprint, tabId)'), 'the landing probe must compare before vs after');
 });
 
 test('browser_image is wired from the router through the page engine and background fetch', async () => {

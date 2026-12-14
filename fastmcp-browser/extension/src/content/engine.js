@@ -202,6 +202,9 @@ function targetState(element) {
     else if (element.value !== undefined) entry.value = element.value;
     if (tag === 'input' && (type === 'checkbox' || type === 'radio')) entry.checked = Boolean(element.checked);
     if (element.disabled) entry.disabled = true;
+  } else if (['checkbox', 'switch', 'menuitemcheckbox', 'radio', 'menuitemradio'].includes(role)) {
+    const ariaChecked = element.getAttribute?.('aria-checked');
+    if (ariaChecked === 'true' || ariaChecked === 'false') entry.checked = ariaChecked === 'true';
   }
   return entry;
 }
@@ -273,13 +276,17 @@ function clampChars(value) {
   return Math.max(200, Math.min(Number.isFinite(requested) ? requested : MAX_PAGE_TEXT_CHARS, 100000));
 }
 
-function boundedText(collapsed, maxChars) {
-  const lines = collapsed.split('\n');
+function boundedText(collapsed, maxChars, offset = 0) {
+  const start = Math.max(0, Math.min(Number.isFinite(Number(offset)) ? Math.floor(Number(offset)) : 0, collapsed.length));
+  const sliced = start > 0 ? collapsed.slice(start) : collapsed;
+  const lines = sliced.split('\n');
   const truncatedByLines = lines.length > MAX_PAGE_TEXT_LINES;
-  let text = truncatedByLines ? lines.slice(0, MAX_PAGE_TEXT_LINES).join('\n') : collapsed;
+  let text = truncatedByLines ? lines.slice(0, MAX_PAGE_TEXT_LINES).join('\n') : sliced;
   const truncatedByChars = text.length > maxChars;
   if (truncatedByChars) text = text.slice(0, maxChars);
-  return { text, truncated: truncatedByLines || truncatedByChars, charCount: collapsed.length };
+  const truncated = truncatedByLines || truncatedByChars;
+  const nextOffset = truncated ? start + text.length : null;
+  return { text, truncated, charCount: collapsed.length, offset: start, maxChars, ...(nextOffset !== null ? { nextOffset } : {}) };
 }
 
 // The text read the agent should reach for instead of a screenshot. The root is
@@ -292,7 +299,7 @@ function pageText(options = {}) {
   // nav that textContent would include, so it matches what the page shows.
   const raw = typeof root.innerText === 'string' ? root.innerText : (root.textContent ?? '');
   const collapsed = String(raw).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-  return boundedText(collapsed, clampChars(options.maxChars));
+  return boundedText(collapsed, clampChars(options.maxChars), options.offset);
 }
 
 // Structured markdown of the main content: headings, lists, links, and tables
@@ -301,7 +308,7 @@ function pageText(options = {}) {
 function pageMarkdown(options = {}) {
   const root = findReadableRoot(document) ?? document.body;
   const markdown = root ? toMarkdown(root) : '';
-  return boundedText(markdown, clampChars(options.maxChars));
+  return boundedText(markdown, clampChars(options.maxChars), options.offset);
 }
 
 // Shared shape for the text and markdown reads: outline for orientation, an
@@ -319,7 +326,10 @@ function readSnapshot(options = {}, body, kind) {
     text: wrapUntrusted(body.text, marker),
     marker,
     charCount: body.charCount,
-    truncated: body.truncated
+    offset: body.offset,
+    maxChars: body.maxChars,
+    truncated: body.truncated,
+    ...(body.truncated ? { nextOffset: body.nextOffset } : {})
   };
 }
 
@@ -345,13 +355,17 @@ function digestDialog(dialog) {
 // each already carrying a ref, so a caller can act without a snapshot first.
 function buildDigest(input = {}) {
   const limit = Math.max(1, Math.min(Number(input.limit ?? 60) || 60, 200));
+  const offset = Math.max(0, Number(input.offset) || 0);
+  const maxChars = Math.max(200, Math.min(Number(input.maxChars ?? 20000) || 20000, 100000));
   const dialog = dialogRoot();
   // With a modal open the actionable controls live inside it, so scope the walk
   // to the dialog rather than returning the whole page behind it (whose DOM
   // order would otherwise push the dialog's own controls past the limit).
   const entries = discovery.catalogEntries({
-    limit: 400,
+    limit: 2000,
     scope: dialog ? 'dialog' : undefined,
+    ...(input.scope ? { scope: input.scope } : {}),
+    ...(input.selector ? { selector: input.selector } : {}),
     goal: input.goal,
     keywords: input.keywords,
     relevantOnly: input.relevantOnly
@@ -359,13 +373,16 @@ function buildDigest(input = {}) {
   const elements = [];
   const seenCounts = new Map();
   let total = 0;
+  let usedChars = 0;
   for (const { item, element } of entries) {
     if (!DIGEST_INTERACTIVE_ROLES.has(item.role) && item.value === undefined) continue;
+    const currentIndex = total;
     total += 1;
     // Position among same role+name lets a stale ref recover to the right
     // duplicate (e.g. which Likert radio "4") instead of the first match.
     const index = seenCounts.get(`${item.role}|${item.name}`) ?? 0;
     seenCounts.set(`${item.role}|${item.name}`, index + 1);
+    if (currentIndex < offset) continue;
     if (elements.length >= limit) continue;
     const entry = {
       ref: refs.refFor(element, 'e', { role: item.role, name: item.name, index }),
@@ -384,6 +401,8 @@ function buildDigest(input = {}) {
     }
     // Same ARIA state the full snapshot carries, so a digest-only caller learns
     // whether a menu is open or a toggle is pressed without an extra snapshot.
+    const ariaChecked = element.getAttribute?.('aria-checked');
+    if (ariaChecked === 'true') entry.checked = true;
     for (const attr of ['expanded', 'pressed', 'selected', 'invalid', 'current', 'haspopup']) {
       const value = element.getAttribute?.(`aria-${attr}`);
       if (value != null && value !== '' && value !== 'false') entry[attr] = value;
@@ -392,12 +411,16 @@ function buildDigest(input = {}) {
     // radio "a." and "b." with no way to know an image decides the answer.
     const image = discovery.imageInfo(element);
     if (image) Object.assign(entry, image);
+    const entryChars = JSON.stringify(entry).length + 1;
+    if (elements.length > 0 && usedChars + entryChars > maxChars) continue;
+    usedChars += entryChars;
     elements.push(entry);
   }
   // `elementCount` is how many controls exist; `shown` how many fit under the
   // limit. Without this the caller saw a 60-element list next to elementCount
   // 394 and had no way to know the list was cut — so a button past the limit
   // looked absent and the model fell back to browser_evaluate to hunt for it.
+  const hasMore = offset + elements.length < total;
   return {
     url: location.href,
     title: document.title,
@@ -405,7 +428,10 @@ function buildDigest(input = {}) {
     revision: refs.revision,
     elementCount: total,
     shown: elements.length,
-    truncated: total > elements.length,
+    charCount: usedChars,
+    maxChars,
+    truncated: hasMore,
+    ...(hasMore ? { nextOffset: offset + elements.length } : {}),
     geometry: pageGeometry(),
     elements
   };
@@ -441,13 +467,14 @@ function digest(input = {}) {
   // cost that made the session feel slow. A text request on a warm digest reuses
   // the warm control list and only adds the text; the text is never stored in the
   // warm digest, so neither the refresh nor the signature pays for it.
+  const offset = Math.max(0, Number(input.offset) || 0);
   const wantText = input.includeText === true;
   const warm = state.lastDigest;
-  const reusable = warm && !ranked && warm.revision === refs.revision
+  const reusable = warm && !ranked && offset === 0 && warm.revision === refs.revision
     && state.lastDigestLimit === limit && Date.now() - state.digestAt < 3000
     && state.digestInvalidated !== true;
   if (reusable) return wantText ? { ...warm, ...textSnapshot(input) } : warm;
-  const result = buildDigest({ limit, goal: input.goal, keywords: input.keywords, relevantOnly: input.relevantOnly });
+  const result = buildDigest({ limit, offset, scope: input.scope, selector: input.selector, goal: input.goal, keywords: input.keywords, relevantOnly: input.relevantOnly });
   state.lastDigest = result;
   state.lastDigestLimit = limit;
   state.lastDigestSignature = digestSignature(result);
@@ -728,6 +755,10 @@ async function fillForm(input = {}) {
         setter?.call(element, checked);
         element.dispatchEvent(new Event('input', { bubbles: true }));
         element.dispatchEvent(new Event('change', { bubbles: true }));
+      } else if (element.getAttribute?.('role') === 'checkbox' || element.getAttribute?.('role') === 'switch' || element.getAttribute?.('role') === 'menuitemcheckbox') {
+        const desired = typeof value === 'boolean' ? value : !(value === 'false' || value === '0' || value === '' || value == null);
+        const current = element.getAttribute?.('aria-checked') === 'true';
+        if (current !== desired) element.click();
       } else if (element.getAttribute?.('role') === 'radio') {
         // Google Forms uses div[role="radio"], not native <input type="radio">.
         // A radio cannot be unchecked — selecting it checks it.
@@ -967,11 +998,31 @@ function screenshotTarget(input = {}) { const element = input.ref || input.selec
 // Where the page sits in its scroll range, cheap enough to attach to every
 // read. belowFold is the lazy-load signal: the model learns content still
 // exists past the viewport instead of assuming the snapshot showed everything.
+// Where the page sits in its scroll range. On a container-scrolled SPA the
+// document is exactly one viewport tall and the real content lives in an inner
+// scroller, so reading only window/document reported pageHeight === viewport and
+// belowFold:false on a page with thousands of pixels still below. Fall back to
+// the largest scrollable element when it holds more content than the document.
 function pageGeometry() {
   const root = document.documentElement;
-  const scrollY = Number(window.scrollY) || 0;
   const viewportHeight = Number(window.innerHeight) || 0;
-  const pageHeight = Math.max(Number(root?.scrollHeight) || 0, Number(document.body?.scrollHeight) || 0);
+  let scrollY = Number(window.scrollY) || 0;
+  let pageHeight = Math.max(Number(root?.scrollHeight) || 0, Number(document.body?.scrollHeight) || 0);
+
+  let best = null;
+  let bestArea = 0;
+  for (const node of document.querySelectorAll('div, section, main')) {
+    if (!isScrollable(node)) continue;
+    const area = (Number(node.clientHeight) || 0) * (Number(node.clientWidth) || 0);
+    if (area > bestArea) { best = node; bestArea = area; }
+  }
+  if (best) {
+    const containerHeight = Number(best.scrollHeight) || 0;
+    if (containerHeight > pageHeight) {
+      scrollY = Math.max(scrollY, Number(best.scrollTop) || 0);
+      pageHeight = containerHeight;
+    }
+  }
   return { scrollY, viewportHeight, pageHeight, belowFold: pageHeight > scrollY + viewportHeight + 1 };
 }
 
@@ -984,10 +1035,37 @@ function isScrollable(node) {
     || (Number(node.scrollWidth) || 0) > (Number(node.clientWidth) || 0) + 1;
 }
 
+// Walk up from a specific node looking for the nearest scrollable ancestor that
+// still has room left to move in the requested direction. A page like LinkedIn's
+// certifications view scrolls inside a list container, and the element the
+// caller named sits inside that container: walking up from it finds the scroller
+// even when the viewport center lands on a fixed header that never scrolls.
+function scrollableAncestor(start, dx = 0, dy = 0) {
+  let node = start;
+  while (node) {
+    if (isScrollable(node)) {
+      if (dx === 0 && dy === 0) return node;
+      const roomY = dy > 0
+        ? (Number(node.scrollHeight) || 0) - (Number(node.scrollTop) || 0) - (Number(node.clientHeight) || 0)
+        : (Number(node.scrollTop) || 0);
+      const roomX = dx > 0
+        ? (Number(node.scrollWidth) || 0) - (Number(node.scrollLeft) || 0) - (Number(node.clientWidth) || 0)
+        : (Number(node.scrollLeft) || 0);
+      const hasRoom = (dy === 0 || roomY > 1) && (dx === 0 || roomX > 1);
+      if (hasRoom) return node;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
 // SPA pages like LinkedIn scroll inside a container, not the window, so
-// window.scrollBy silently no-ops. Walk up from the focused element or the
-// viewport center to find the element that actually can scroll.
-function findScrollable() {
+// window.scrollBy silently no-ops. Prefer an ancestor of the given start node,
+// then the focused element, then the viewport center, and finally the largest
+// scrollable element on the page.
+function findScrollable(startNode = null) {
+  const fromAncestor = startNode ? scrollableAncestor(startNode) : null;
+  if (fromAncestor) return fromAncestor;
   for (const start of [document.activeElement, document.elementFromPoint?.(Math.floor((Number(window.innerWidth) || 0) / 2), Math.floor((Number(window.innerHeight) || 0) / 2)) ?? null]) {
     let node = start;
     while (node) {
@@ -1005,37 +1083,108 @@ function findScrollable() {
   return best;
 }
 
-function scroll(input = {}) {
-  if (input.stealth) {
-    return stealthLayer.humanScroll.scroll(null, input.y ?? 0, input.x ?? 0)
-      .then(() => ({ x: window.scrollX, y: window.scrollY, moved: true, revision: state.revision, stealth: true, geometry: pageGeometry() }));
+// Move a specific scroll container and report whether it actually moved.
+// Offsets are assigned directly rather than going through scrollBy: that call
+// has two incompatible signatures across engines (options object vs dx/dy) and
+// a mismatch silently yields NaN, which then reads as "moved" while the page
+// stayed put. Assignment is clamped by the browser and always observable.
+function scrollNodeBy(node, dx, dy) {
+  if (!node) return { moved: false, before: { top: 0, left: 0 }, after: { top: 0, left: 0 } };
+  const beforeTop = Number(node.scrollTop) || 0;
+  const beforeLeft = Number(node.scrollLeft) || 0;
+  // Clamp to the real scroll range up front: a browser clamps an over-scroll
+  // assignment, but the value must match what the element actually held so a
+  // park-at-the-edge no-op is reported as untouched rather than as movement.
+  const maxTop = Math.max(0, (Number(node.scrollHeight) || 0) - (Number(node.clientHeight) || 0));
+  const maxLeft = Math.max(0, (Number(node.scrollWidth) || 0) - (Number(node.clientWidth) || 0));
+  const targetTop = Math.max(0, Math.min(beforeTop + dy, maxTop));
+  const targetLeft = Math.max(0, Math.min(beforeLeft + dx, maxLeft));
+  try {
+    node.scrollTop = targetTop;
+    node.scrollLeft = targetLeft;
+  } catch {
+    // A non-writable offset: leave the node alone and report no movement.
   }
+  const afterTop = Number(node.scrollTop) || 0;
+  const afterLeft = Number(node.scrollLeft) || 0;
+  return {
+    moved: afterTop !== beforeTop || afterLeft !== beforeLeft,
+    before: { top: beforeTop, left: beforeLeft },
+    after: { top: afterTop, left: afterLeft }
+  };
+}
+
+function scroll(input = {}) {
   const target = input.ref || input.selector ? targetOf(input) : null;
+  const dx = Number(input.x) || 0;
+  const dy = Number(input.amount) || Number(input.y) || 0;
+
+  if (input.stealth) {
+    // A wheel event lands wherever the pointer currently is, so on a container-
+    // scrolled SPA it can report success while nothing moved. Compare the
+    // container offsets before and after and report the real movement.
+    const scroller = findScrollable(target) ?? document.scrollingElement ?? document.documentElement;
+    const beforeTop = Number(scroller?.scrollTop) || 0;
+    return stealthLayer.humanScroll.scroll(scroller === document.documentElement ? null : scroller, dy, dx)
+      .then(() => {
+        const afterTop = Number(scroller?.scrollTop) || 0;
+        const moved = afterTop !== beforeTop || (Number(scroller?.scrollLeft) || 0) !== 0;
+        const result = {
+          x: Number(scroller?.scrollLeft) || window.scrollX,
+          y: afterTop,
+          moved,
+          revision: state.revision,
+          stealth: true,
+          geometry: pageGeometry()
+        };
+        if (!moved) result.hint = 'Stealth wheel events did not move the nearest scroll container; the pointer may sit outside it or the range is at its edge.';
+        state.pageStore?.noteScroll(result.x, result.y);
+        return result;
+      });
+  }
+
   if (target) {
-    const beforeX = window.scrollX;
-    const beforeY = window.scrollY;
+    // scrollIntoView pans the window, but on a container-scrolled SPA it pans
+    // the container instead — and window.scrollY stays 0 either way, which the
+    // old check read as failure. Read the nearest scrollable ancestor too.
+    const scroller = scrollableAncestor(target, 0, 1) ?? scrollableAncestor(target);
+    const before = scroller
+      ? { top: Number(scroller.scrollTop) || 0, left: Number(scroller.scrollLeft) || 0 }
+      : { top: window.scrollY, left: window.scrollX };
     target.scrollIntoView?.({ block: input.intoView === false ? 'nearest' : 'center' });
-    const moved = window.scrollX !== beforeX || window.scrollY !== beforeY;
-    const result = { x: window.scrollX, y: window.scrollY, moved, geometry: pageGeometry(), revision: state.revision };
-    if (!moved) result.hint = 'scrollIntoView did not move the window; the element may already be visible inside a scrollable container.';
+    const after = scroller
+      ? { top: Number(scroller.scrollTop) || 0, left: Number(scroller.scrollLeft) || 0 }
+      : { top: window.scrollY, left: window.scrollX };
+    const moved = after.top !== before.top || after.left !== before.left;
+    const result = {
+      x: scroller ? after.left : window.scrollX,
+      y: scroller ? after.top : window.scrollY,
+      moved,
+      geometry: pageGeometry(),
+      revision: state.revision
+    };
+    if (scroller) result.container = true;
+    if (!moved) result.hint = 'The element did not move within any scroll container; it may already be fully visible or its container is at its edge.';
+    state.pageStore?.noteScroll(result.x, result.y);
     return result;
   }
-  const dx = Number(input.x) || 0;
-  const dy = Number(input.y) || 0;
+
   const beforeX = window.scrollX;
   const beforeY = window.scrollY;
   window.scrollBy?.(dx, dy);
   let moved = window.scrollX !== beforeX || window.scrollY !== beforeY;
   let container = false;
   let hint = null;
+  let x = window.scrollX;
+  let y = window.scrollY;
   if (!moved && (dx !== 0 || dy !== 0)) {
     const scroller = findScrollable();
     if (scroller) {
-      const scrollerBeforeX = scroller.scrollLeft;
-      const scrollerBeforeY = scroller.scrollTop;
-      scroller.scrollBy?.(dx, dy);
-      moved = scroller.scrollLeft !== scrollerBeforeX || scroller.scrollTop !== scrollerBeforeY;
+      const step = scrollNodeBy(scroller, dx, dy);
+      moved = step.moved;
       container = true;
+      x = step.after.left;
+      y = step.after.top;
       hint = moved
         ? 'The window did not scroll; the page scrolls inside a container, which was scrolled instead.'
         : 'Neither the window nor the nearest scrollable container moved; the scroll range is likely already at its edge.';
@@ -1043,7 +1192,7 @@ function scroll(input = {}) {
       hint = 'The window did not scroll and no scrollable container was found; the visible content may already be complete, or the scrollable area lives in an iframe.';
     }
   }
-  const result = { x: window.scrollX, y: window.scrollY, moved, geometry: pageGeometry(), revision: state.revision };
+  const result = { x, y, moved, geometry: pageGeometry(), revision: state.revision };
   if (container) result.container = true;
   if (hint) result.hint = hint;
   state.pageStore?.noteScroll(result.x, result.y);
@@ -1136,7 +1285,7 @@ function pageState() {
   return { url: location.href, title: document.title, revision: state.revision, ...state.pageStore.summary() };
 }
 
-window.__fastMcp = { snapshot, inventory, catalog: discovery.catalog, catalogEntries: discovery.catalogEntries, find, resolve, locate, targetOf, applySelect, actionClick, fill, fillForm, press, select, wait, waitFor, act, digest, screenshotTarget, imageSource, scroll, pointer, upload, network, workspaceInfo, workspaceSelect, workspaceWrite, workspaceRead, pageState, stealth: stealthLayer, stealthConfig, state };
+window.__fastMcp = { snapshot, inventory, catalog: discovery.catalog, catalogEntries: discovery.catalogEntries, find, resolve, locate, targetOf, applySelect, actionClick, fill, fillForm, press, select, wait, waitFor, act, digest, screenshotTarget, imageSource, scroll, pageMetrics: pageGeometry, pointer, upload, network, workspaceInfo, workspaceSelect, workspaceWrite, workspaceRead, pageState, stealth: stealthLayer, stealthConfig, state };
 if (!state.observer) {
   // Re-injection would otherwise stack one observer per MCP call.
   state.observer = new MutationObserver(() => {
